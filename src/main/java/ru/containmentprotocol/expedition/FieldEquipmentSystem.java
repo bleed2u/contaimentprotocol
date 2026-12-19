@@ -40,6 +40,11 @@ public final class FieldEquipmentSystem {
             }
             if (stack.isOf(ModItems.MOTION_DETECTOR)) {
                 if (!world.isClient && player instanceof ServerPlayerEntity serverPlayer) {
+                    if (player.getItemCooldownManager().isCoolingDown(ModItems.MOTION_DETECTOR)) {
+                        serverPlayer.sendMessage(Text.literal("§7[ДАТЧИК] Сенсор перезаряжается."), true);
+                        return TypedActionResult.fail(stack);
+                    }
+                    player.getItemCooldownManager().set(ModItems.MOTION_DETECTOR, 100);
                     Box area = player.getBoundingBox().expand(24.0);
                     List<HostileEntity> contacts = world.getEntitiesByClass(HostileEntity.class, area,
                             FieldEquipmentSystem::isBio);
