@@ -71,12 +71,10 @@ public class ContainmentProtocol implements ModInitializer {
 
         if (state.getPhase() == ExpeditionPhase.EXPLORATION
                 || state.getPhase() == ExpeditionPhase.EXTRACTION) {
-            boolean hasParticipants = false;
+            boolean hasParticipants = !server.getPlayerManager().getPlayerList().isEmpty();
             boolean hasLivingParticipant = false;
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-                if (player.isSpectator()) continue;
-                hasParticipants = true;
-                if (player.isAlive()) {
+                if (!player.isSpectator() && player.isAlive()) {
                     hasLivingParticipant = true;
                     break;
                 }
