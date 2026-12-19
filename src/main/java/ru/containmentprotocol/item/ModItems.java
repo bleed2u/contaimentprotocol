@@ -31,6 +31,8 @@ public final class ModItems {
     public static final Item MEDKIT = registerEquipment("medkit");
     public static final Item MOTION_DETECTOR = registerEquipment("motion_detector");
     public static final Item SUPPRESSION_DEVICE = registerEquipment("suppression_device");
+    public static final Item NOISE_LURE = registerEquipment("noise_lure");
+    public static final Item REINFORCED_CONTAINER = registerEquipment("reinforced_container");
     public static final Item PROTECTIVE_MASK = Registry.register(Registries.ITEM,
             new Identifier(ContainmentProtocol.MOD_ID, "protective_mask"),
             new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET, new Item.Settings().maxCount(1)));
@@ -70,6 +72,8 @@ public final class ModItems {
                         entries.add(MOTION_DETECTOR);
                         entries.add(PROTECTIVE_MASK);
                         entries.add(SUPPRESSION_DEVICE);
+                        entries.add(NOISE_LURE);
+                        entries.add(REINFORCED_CONTAINER);
                         entries.add(ModBlocks.FACILITY_TERMINAL);
                         entries.add(ModBlocks.FACILITY_POWER_SWITCH);
                         entries.add(ModBlocks.FACILITY_CAMERA);
