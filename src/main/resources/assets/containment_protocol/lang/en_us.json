@@ -29,5 +29,8 @@
   "item.containment_protocol.incident_report_01": "Incident Report #07",
   "item.containment_protocol.security_memo_01": "Security Memo",
   "item.containment_protocol.noise_lure": "Noise Lure",
-  "item.containment_protocol.reinforced_container": "Reinforced Container"
+  "item.containment_protocol.reinforced_container": "Reinforced Container",
+  "block.containment_protocol.biomass_growth": "Organic Biomass",
+  "block.containment_protocol.biomass_node": "Biomass Node",
+  "block.containment_protocol.genesis_purification_console": "GENESIS Purification Console"
 }
