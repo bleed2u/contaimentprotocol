@@ -76,7 +76,9 @@ public final class FacilityTerminalSystem {
                 } else player.sendMessage(Text.literal("§c[CP] Эвакуация сейчас недоступна."), true);
             }
             case "power" -> {
-                if (state.getPhase() == ExpeditionPhase.EXPLORATION) {
+                if (!state.getActiveMajorEvent().isEmpty() && !state.getActiveMajorEvent().equals("power_outage")) {
+                    player.sendMessage(Text.literal("§c[CP] Нельзя менять питание во время другого аварийного события."), true);
+                } else if (state.getPhase() == ExpeditionPhase.EXPLORATION) {
                     boolean online = !state.isFacilityPowerOnline();
                     state.setFacilityPowerOnline(online);
                     server.getPlayerManager().broadcast(Text.literal(online
@@ -85,7 +87,9 @@ public final class FacilityTerminalSystem {
                 } else player.sendMessage(Text.literal("§7[CP] Управление питанием доступно во время исследования."), true);
             }
             case "lockdown" -> {
-                if (state.getPhase() != ExpeditionPhase.EXPLORATION || !state.isFacilityPowerOnline()) {
+                if (!state.getActiveMajorEvent().isEmpty() && !state.getActiveMajorEvent().equals("lockdown")) {
+                    player.sendMessage(Text.literal("§c[CP] Нельзя менять блокировку во время другого аварийного события."), true);
+                } else if (state.getPhase() != ExpeditionPhase.EXPLORATION || !state.isFacilityPowerOnline()) {
                     player.sendMessage(Text.literal("§c[CP] Блокировка доступна во время исследования при наличии питания."), true);
                 } else {
                     boolean active = !state.isFacilityLockdown();
