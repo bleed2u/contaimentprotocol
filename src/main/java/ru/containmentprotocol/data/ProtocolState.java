@@ -61,7 +61,7 @@ public class ProtocolState extends PersistentState {
     public int getMajorEventTicks() { return majorEventTicks; }
     public void setCameraSystemOnline(boolean online) { cameraSystemOnline = online; markDirty(); }
     public void beginMajorEvent(String id, int durationTicks) { activeMajorEvent = id == null ? "" : id; majorEventTicks = Math.max(0, durationTicks); markDirty(); }
-    public void tickMajorEvent() { if (majorEventTicks > 0) { majorEventTicks--; if (majorEventTicks == 0 && !activeMajorEvent.equals("power_outage") && !activeMajorEvent.equals("lockdown")) activeMajorEvent = ""; markDirty(); } }
+    public void tickMajorEvent() { if (majorEventTicks > 0) { majorEventTicks--; if (majorEventTicks == 0 && !activeMajorEvent.equals("power_outage") && !activeMajorEvent.equals("lockdown")) activeMajorEvent = ""; if (majorEventTicks % 20 == 0 || majorEventTicks == 0) markDirty(); } }
     public void clearMajorEvent() { activeMajorEvent = ""; majorEventTicks = 0; markDirty(); }
     public FacilityProfile getFacilityProfile() { return facilityProfile; }
 
@@ -273,7 +273,8 @@ public class ProtocolState extends PersistentState {
                 + " §8| §dОБЪЕКТ " + facilityProfile.displayName()
                 + " §8| §4УГРОЗА " + threatLevel + "%"
                 + " §8| " + (facilityPowerOnline ? "§aПИТАНИЕ ON" : "§4ПИТАНИЕ OFF")
-                + " §8| " + (facilityLockdown ? "§4БЛОКИРОВКА ON" : "§7БЛОКИРОВКА OFF") + suffix;
+                + " §8| " + (facilityLockdown ? "§4БЛОКИРОВКА ON" : "§7БЛОКИРОВКА OFF")
+                + (activeMajorEvent.isEmpty() ? "" : " §8| §cСОБЫТИЕ " + activeMajorEvent.toUpperCase()) + suffix;
     }
 
     @Override
