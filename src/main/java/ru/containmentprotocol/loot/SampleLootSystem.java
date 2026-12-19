@@ -20,6 +20,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import ru.containmentprotocol.data.ProtocolState;
 import ru.containmentprotocol.expedition.ExpeditionPhase;
+import ru.containmentprotocol.expedition.FacilityProfile;
 import ru.containmentprotocol.item.ModItems;
 
 import java.util.ArrayList;
@@ -175,16 +176,17 @@ public final class SampleLootSystem {
         }
 
         List<String> weightedPool = new ArrayList<>();
-        add(weightedPool, "tissue", 5);
-        add(weightedPool, "blood", 4);
-        add(weightedPool, "parasite", 3);
+        boolean genesis = state.getFacilityProfile() == FacilityProfile.GENESIS;
+        add(weightedPool, "tissue", genesis ? 3 : 5);
+        add(weightedPool, "blood", genesis ? 2 : 4);
+        add(weightedPool, "parasite", genesis ? 2 : 3);
 
         int level = state.getDifficultyLevel();
         int threat = state.getThreatLevel();
 
-        if (level >= 3) add(weightedPool, "organ", 2 + threat / 35);
-        if (level >= 5) add(weightedPool, "infected_core", 1 + threat / 40);
-        if (level >= 7) add(weightedPool, "primary_culture", 1 + threat / 50);
+        if (level >= 3) add(weightedPool, "organ", (genesis ? 4 : 2) + threat / 35);
+        if (level >= 5) add(weightedPool, "infected_core", (genesis ? 2 : 1) + threat / 40);
+        if (level >= 7) add(weightedPool, "primary_culture", (genesis ? 4 : 1) + threat / 50);
 
         int maxFinds = Math.min(emptySlots.size(), 1 + world.getRandom().nextInt(4));
         int filled = 0;
@@ -202,7 +204,7 @@ public final class SampleLootSystem {
         }
 
         boolean documentFound = false;
-        if (level >= 2 && !emptySlots.isEmpty() && world.getRandom().nextFloat() < 0.22f) {
+        if (level >= 2 && !emptySlots.isEmpty() && world.getRandom().nextFloat() < (genesis ? 0.30f : 0.22f)) {
             Item[] archive = {ModItems.RESEARCH_LOG_01, ModItems.RESEARCH_LOG_02,
                     ModItems.INCIDENT_REPORT_01, ModItems.SECURITY_MEMO_01};
             Item document = archive[world.getRandom().nextInt(archive.length)];
