@@ -30,6 +30,12 @@ public final class ModCommands {
         root.then(CommandManager.literal("extract").executes(c -> extract(c.getSource())));
         root.then(CommandManager.literal("reset").executes(c -> reset(c.getSource())));
 
+        LiteralArgumentBuilder<ServerCommandSource> power = CommandManager.literal("power");
+        power.then(CommandManager.literal("status").executes(c -> powerStatus(c.getSource())));
+        power.then(CommandManager.literal("restore").executes(c -> setPower(c.getSource(), true)));
+        power.then(CommandManager.literal("cut").executes(c -> setPower(c.getSource(), false)));
+        root.then(power);
+
         root.then(CommandManager.literal("level")
                 .then(CommandManager.literal("set")
                         .then(CommandManager.argument("level", IntegerArgumentType.integer(1, 10))
@@ -88,7 +94,25 @@ public final class ModCommands {
                 + " | money=$" + s.getTeamMoney() + " | quota=$" + s.getQuota()
                 + " | cargo=$" + s.getCargoValue() + " | threat=" + s.getThreatLevel()
                 + "% | expedition=" + s.getExpeditionNumber()
-                + " | extraction=" + (s.getExtractionTicks() / 20) + "s"), false);
+                + " | extraction=" + (s.getExtractionTicks() / 20) + "s"
+                + " | power=" + (s.isFacilityPowerOnline() ? "ONLINE" : "OFFLINE")), false);
+        return 1;
+    }
+
+    private static int powerStatus(ServerCommandSource source) {
+        ProtocolState state = ProtocolState.get(source.getServer());
+        source.sendFeedback(() -> Text.literal("[CP] Питание комплекса: "
+                + (state.isFacilityPowerOnline() ? "§aВОССТАНОВЛЕНО" : "§cОТКЛЮЧЕНО")), false);
+        return 1;
+    }
+
+    private static int setPower(ServerCommandSource source, boolean online) {
+        ProtocolState state = ProtocolState.get(source.getServer());
+        state.setFacilityPowerOnline(online);
+        String message = online
+                ? "§a[CP] Питание комплекса восстановлено."
+                : "§4[CP] Питание комплекса отключено. Активность BIO возрастёт.";
+        source.getServer().getPlayerManager().broadcast(Text.literal(message), false);
         return 1;
     }
 
