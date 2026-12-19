@@ -13,16 +13,18 @@ import ru.containmentprotocol.expedition.FacilityTerminalSystem;
 public class FacilityTerminalScreen extends Screen {
     private final BlockPos terminalPos;
     private final String phase;
+    private final String facilityProfile;
     private final int expedition, difficulty, threat, samples, quota, cargo, balance, extractionSeconds, onlinePlayers;
     private final int[] sampleCounts;
     private final boolean powerOnline, lockdown;
 
-    public FacilityTerminalScreen(BlockPos terminalPos, String phase, int expedition, int difficulty, int threat,
+    public FacilityTerminalScreen(BlockPos terminalPos, String phase, String facilityProfile, int expedition, int difficulty, int threat,
                                   int samples, int quota, int cargo, int balance,
                                   int extractionSeconds, boolean powerOnline, boolean lockdown, int onlinePlayers, int[] sampleCounts) {
         super(Text.literal("CONTAINMENT PROTOCOL — Facility Terminal"));
         this.terminalPos = terminalPos;
         this.phase = phase;
+        this.facilityProfile = facilityProfile;
         this.expedition = expedition;
         this.difficulty = difficulty;
         this.threat = threat;
@@ -117,7 +119,7 @@ public class FacilityTerminalScreen extends Screen {
         context.fill(left + 14, top + 43, left + 322, top + 44, 0xFF39434F);
 
         context.drawTextWithShadow(textRenderer, "CONTAINMENT PROTOCOL", left + 14, top + 12, 0xFFE7E9EC);
-        context.drawTextWithShadow(textRenderer, "FACILITY TERMINAL  /  EXPEDITION #" + expedition,
+        context.drawTextWithShadow(textRenderer, "FACILITY " + facilityProfile.toUpperCase() + "  /  EXPEDITION #" + expedition,
                 left + 14, top + 28, 0xFF9AA6B2);
         context.drawTextWithShadow(textRenderer, "EXPEDITION STATUS", left + 14, top + 53, 0xFF8F9BA8);
         context.drawTextWithShadow(textRenderer, phase.replace('_', ' ').toUpperCase(), left + 14, top + 67, 0xFFFFFFFF);
