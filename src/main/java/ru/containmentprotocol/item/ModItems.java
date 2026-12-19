@@ -21,13 +21,17 @@ public final class ModItems {
     public static final Item SAMPLE_ORGAN = register("sample_organ");
     public static final Item SAMPLE_INFECTED_CORE = register("sample_infected_core");
     public static final Item SAMPLE_PRIMARY_CULTURE = register("sample_primary_culture");
+    public static final Item FIELD_SCANNER = Registry.register(Registries.ITEM,
+            new Identifier(ContainmentProtocol.MOD_ID, "field_scanner"),
+            new Item(new Item.Settings().maxCount(1)));
 
     public static final ItemGroup ITEM_GROUP = Registry.register(Registries.ITEM_GROUP,
             new Identifier(ContainmentProtocol.MOD_ID, "samples"),
             FabricItemGroup.builder()
                     .displayName(Text.translatable("itemGroup.containment_protocol.samples"))
-                    .icon(() -> new ItemStack(SAMPLE_TISSUE))
+                    .icon(() -> new ItemStack(FIELD_SCANNER))
                     .entries((context, entries) -> {
+                        entries.add(FIELD_SCANNER);
                         entries.add(SAMPLE_TISSUE);
                         entries.add(SAMPLE_BLOOD);
                         entries.add(SAMPLE_PARASITE);
@@ -56,6 +60,6 @@ public final class ModItems {
     }
 
     public static void register() {
-        ContainmentProtocol.LOGGER.info("Registered containment protocol sample items.");
+        ContainmentProtocol.LOGGER.info("Registered containment protocol sample items and field scanner.");
     }
 }
