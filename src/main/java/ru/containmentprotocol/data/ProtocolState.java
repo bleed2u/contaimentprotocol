@@ -59,6 +59,13 @@ public class ProtocolState extends PersistentState {
         markDirty();
     }
 
+    public boolean unregisterLootCrate(long pos) {
+        boolean changed = lootCrates.remove(pos);
+        lootedCrates.remove(pos);
+        if (changed) markDirty();
+        return changed;
+    }
+
     public boolean isLootCrate(long pos) { return lootCrates.contains(pos); }
     public boolean isLootedCrate(long pos) { return lootedCrates.contains(pos); }
 
