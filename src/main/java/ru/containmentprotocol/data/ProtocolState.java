@@ -123,6 +123,16 @@ public class ProtocolState extends PersistentState {
         markDirty();
     }
 
+    public void failExpedition() {
+        if (phase != ExpeditionPhase.EXPLORATION && phase != ExpeditionPhase.EXTRACTION) return;
+        phase = ExpeditionPhase.TEAM_WIPE;
+        extractionTicks = 0;
+        lastPayout = 0;
+        quotaMet = false;
+        samples.clear();
+        markDirty();
+    }
+
     public void resetExpedition() {
         phase = ExpeditionPhase.IDLE;
         expeditionTicks = 0;
