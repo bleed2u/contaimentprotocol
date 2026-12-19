@@ -81,6 +81,16 @@ public final class FacilityTerminalSystem {
                             : "§4[CP] АВАРИЯ ПИТАНИЯ: СИСТЕМЫ КОМПЛЕКСА ОТКЛЮЧЕНЫ."), false);
                 } else player.sendMessage(Text.literal("§7[CP] Управление питанием доступно во время исследования."), true);
             }
+            case "difficulty_down", "difficulty_up" -> {
+                if (state.getPhase().isActive()) {
+                    player.sendMessage(Text.literal("§c[CP] Сложность нельзя менять во время активной экспедиции."), true);
+                } else {
+                    int delta = "difficulty_up".equals(action) ? 1 : -1;
+                    state.setDifficultyLevel(state.getDifficultyLevel() + delta);
+                    server.getPlayerManager().broadcast(Text.literal("§e[CP] Уровень сложности установлен: "
+                            + state.getDifficultyLevel() + " / 10."), false);
+                }
+            }
             case "refresh" -> { }
             default -> player.sendMessage(Text.literal("§c[CP] Неизвестная команда терминала."), true);
         }
