@@ -4,7 +4,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
@@ -12,93 +11,80 @@ import net.minecraft.util.math.BlockPos;
 import ru.containmentprotocol.data.ProtocolState;
 import ru.containmentprotocol.economy.SampleRegistry;
 import ru.containmentprotocol.entity.ModEntities;
+import ru.containmentprotocol.expedition.ExpeditionPhase;
 
 public final class ModCommands {
     private ModCommands() {}
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-        dispatcher.register(CommandManager.literal("cp")
-                .requires(source -> source.hasPermissionLevel(2))
-                .then(CommandManager.literal("status")
-                        .executes(context -> status(context.getSource())))
-                .then(CommandManager.literal("start")
-                        .executes(context -> start(context.getSource())))
-                .then(CommandManager.literal("explore")
-                        .executes(context -> explore(context.getSource())))
-                .then(CommandManager.literal("extract")
-                        .executes(context -> extract(context.getSource())))
-                .then(CommandManager.literal("reset")
-                        .executes(context -> reset(context.getSource())))
-                .then(CommandManager.literal("bio")
-                        .then(CommandManager.literal("spawn")
-                                .then(CommandManager.literal("bio_01")
-                                        .executes(context -> spawnBio01(context.getSource())))))
-                .then(CommandManager.literal("quota")
-                        .then(CommandManager.literal("set")
-                                .then(CommandManager.argument("amount", IntegerArgumentType.integer(0))
-                                        .executes(context -> setQuota(context.getSource(),
-                                                IntegerArgumentType.getInteger(context, "amount"))))))
+        dispatcher.register(CommandManager.literal("cp").requires(s -> s.hasPermissionLevel(2))
+                .then(CommandManager.literal("status").executes(c -> status(c.getSource())))
+                .then(CommandManager.literal("start").executes(c -> start(c.getSource())))
+                .then(CommandManager.literal("explore").executes(c -> explore(c.getSource())))
+                .then(CommandManager.literal("extract").executes(c -> extract(c.getSource())))
+                .then(CommandManager.literal("reset").executes(c -> reset(c.getSource())))
+                .then(CommandManager.literal("bio").then(CommandManager.literal("spawn")
+                        .then(CommandManager.literal("bio_01").executes(c -> spawnBio01(c.getSource())))))
+                .then(CommandManager.literal("quota").then(CommandManager.literal("set")
+                        .then(CommandManager.argument("amount", IntegerArgumentType.integer(0))
+                                .executes(c -> setQuota(c.getSource(), IntegerArgumentType.getInteger(c, "amount"))))))
                 .then(CommandManager.literal("money")
-                        .then(CommandManager.literal("add")
-                                .then(CommandManager.argument("amount", IntegerArgumentType.integer())
-                                        .executes(context -> addMoney(context.getSource(),
-                                                IntegerArgumentType.getInteger(context, "amount")))))
-                        .then(CommandManager.literal("set")
-                                .then(CommandManager.argument("amount", IntegerArgumentType.integer(0))
-                                        .executes(context -> setMoney(context.getSource(),
-                                                IntegerArgumentType.getInteger(context, "amount"))))))
+                        .then(CommandManager.literal("add").then(CommandManager.argument("amount", IntegerArgumentType.integer())
+                                .executes(c -> addMoney(c.getSource(), IntegerArgumentType.getInteger(c, "amount")))))
+                        .then(CommandManager.literal("set").then(CommandManager.argument("amount", IntegerArgumentType.integer(0))
+                                .executes(c -> setMoney(c.getSource(), IntegerArgumentType.getInteger(c, "amount"))))))
                 .then(CommandManager.literal("sample")
-                        .then(CommandManager.literal("add")
-                                .then(CommandManager.argument("sample_id", StringArgumentType.word())
-                                        .executes(context -> addSample(context.getSource(),
-                                                StringArgumentType.getString(context, "sample_id"), 1))
-                                        .then(CommandManager.argument("count", IntegerArgumentType.integer(1, 64))
-                                                .executes(context -> addSample(context.getSource(),
-                                                        StringArgumentType.getString(context, "sample_id"),
-                                                        IntegerArgumentType.getInteger(context, "count"))))))
-                        .then(CommandManager.literal("sell")
-                                .executes(context -> sellSamples(context.getSource())))));
+                        .then(CommandManager.literal("add").then(CommandManager.argument("sample_id", StringArgumentType.word())
+                                .executes(c -> addSample(c.getSource(), StringArgumentType.getString(c, "sample_id"), 1))
+                                .then(CommandManager.argument("count", IntegerArgumentType.integer(1, 64))
+                                        .executes(c -> addSample(c.getSource(), StringArgumentType.getString(c, "sample_id"),
+                                                IntegerArgumentType.getInteger(c, "count"))))))
+                        .then(CommandManager.literal("sell").executes(c -> sellSamples(c.getSource()))));
     }
 
     private static int status(ServerCommandSource source) {
-        ProtocolState state = ProtocolState.get(source.getServer());
-        source.sendFeedback(() -> Text.literal("CONTAINMENT PROTOCOL | phase=" + state.getPhase().id()
-                + " | money=$" + state.getTeamMoney() + " | quota=$" + state.getQuota()
-                + " | cargo=$" + state.getCargoValue() + " | threat=" + state.getThreatLevel() + "%"
-                + " | expedition=" + state.getExpeditionNumber()), false);
+        ProtocolState s = ProtocolState.get(source.getServer());
+        source.sendFeedback(() -> Text.literal("CONTAINMENT PROTOCOL | phase=" + s.getPhase().id()
+                + " | money=$" + s.getTeamMoney() + " | quota=$" + s.getQuota()
+                + " | cargo=$" + s.getCargoValue() + " | threat=" + s.getThreatLevel()
+                + "% | expedition=" + s.getExpeditionNumber()
+                + " | extraction=" + (s.getExtractionTicks() / 20) + "s"), false);
         return 1;
     }
 
     private static int start(ServerCommandSource source) {
-        ProtocolState state = ProtocolState.get(source.getServer());
-        state.startExpedition();
-        source.sendFeedback(() -> Text.literal("§c[CP] Экспедиция №" + state.getExpeditionNumber()
-                + " запущена. Используй /cp explore для начала исследования."), true);
+        ProtocolState s = ProtocolState.get(source.getServer());
+        if (s.getPhase().isActive()) {
+            source.sendError(Text.literal("[CP] Экспедиция уже активна."));
+            return 0;
+        }
+        s.startExpedition();
+        source.sendFeedback(() -> Text.literal("§c[CP] Экспедиция №" + s.getExpeditionNumber()
+                + " начата. Используй /cp explore."), true);
         return 1;
     }
 
     private static int explore(ServerCommandSource source) {
-        ProtocolState state = ProtocolState.get(source.getServer());
-        if (state.getPhase() != ru.containmentprotocol.expedition.ExpeditionPhase.DEPLOYMENT) {
-            source.sendError(Text.literal("[CP] Начать исследование можно только после запуска экспедиции."));
+        ProtocolState s = ProtocolState.get(source.getServer());
+        if (s.getPhase() != ExpeditionPhase.DEPLOYMENT) {
+            source.sendError(Text.literal("[CP] Исследование доступно только после запуска экспедиции."));
             return 0;
         }
-        state.beginExploration();
-        source.sendFeedback(() -> Text.literal("§c[CP] Исследование комплекса началось."), true);
+        s.beginExploration();
+        source.sendFeedback(() -> Text.literal("§c[CP] Исследование комплекса началось. Собирайте образцы!"), true);
         return 1;
     }
 
     private static int extract(ServerCommandSource source) {
-        ProtocolState state = ProtocolState.get(source.getServer());
-        if (state.getPhase() != ru.containmentprotocol.expedition.ExpeditionPhase.EXPLORATION) {
+        ProtocolState s = ProtocolState.get(source.getServer());
+        if (s.getPhase() != ExpeditionPhase.EXPLORATION) {
             source.sendError(Text.literal("[CP] Эвакуация доступна только во время исследования."));
             return 0;
         }
-        state.beginExtraction();
-        int value = state.getCargoValue();
-        state.finishExpedition();
-        source.sendFeedback(() -> Text.literal("§e[CP] Экспедиция завершена. Стоимость груза: $" + value
-                + ". Квота: $" + state.getQuota() + ". Баланс: $" + state.getTeamMoney()), true);
+        int collected = s.collectPlayerInventories(source.getServer());
+        s.beginExtraction();
+        source.getServer().getPlayerManager().broadcast(Text.literal("§e[CP] ЭВАКУАЦИЯ НАЧАЛАСЬ! "
+                + "Собрано образцов: " + collected + ". Удерживайте позицию 10 секунд."), false);
         return 1;
     }
 
@@ -109,8 +95,7 @@ public final class ModCommands {
             return 0;
         }
         BlockPos pos = BlockPos.ofFloored(source.getPosition()).offset(source.getPlayer() == null
-                ? net.minecraft.util.math.Direction.SOUTH
-                : source.getPlayer().getHorizontalFacing(), 3);
+                ? net.minecraft.util.math.Direction.SOUTH : source.getPlayer().getHorizontalFacing(), 3);
         entity.refreshPositionAndAngles(pos, source.getRotation().y, 0.0f);
         entity.setCustomName(Text.translatable("entity.containment_protocol.bio_01"));
         entity.setCustomNameVisible(true);
@@ -148,21 +133,21 @@ public final class ModCommands {
     }
 
     private static int addSample(ServerCommandSource source, String id, int count) {
-        ProtocolState state = ProtocolState.get(source.getServer());
-        if (!state.addSample(id, count)) {
+        ProtocolState s = ProtocolState.get(source.getServer());
+        if (!s.addSample(id, count)) {
             source.sendError(Text.literal("Неизвестный образец. Доступно: " + String.join(", ", SampleRegistry.all().keySet())));
             return 0;
         }
-        source.sendFeedback(() -> Text.literal("§b[CP] Добавлено: " + id + " x" + count
-                + ". Стоимость груза: $" + state.getCargoValue()), false);
+        source.sendFeedback(() -> Text.literal("§b[CP] Добавлено в тестовый груз: " + id + " x" + count
+                + ". Стоимость: $" + s.getCargoValue()), false);
         return 1;
     }
 
     private static int sellSamples(ServerCommandSource source) {
-        ProtocolState state = ProtocolState.get(source.getServer());
-        int sold = state.sellSamples();
-        source.sendFeedback(() -> Text.literal("§a[CP] Образцы проданы за $" + sold
-                + ". Общий баланс: $" + state.getTeamMoney()), true);
+        ProtocolState s = ProtocolState.get(source.getServer());
+        int sold = s.sellSamples();
+        source.sendFeedback(() -> Text.literal("§a[CP] Тестовый груз продан за $" + sold
+                + ". Баланс: $" + s.getTeamMoney()), true);
         return sold > 0 ? 1 : 0;
     }
 }
