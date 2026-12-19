@@ -36,11 +36,6 @@ public final class ModCommands {
         root.then(CommandManager.literal("extract").executes(c -> extract(c.getSource())));
         root.then(CommandManager.literal("reset").executes(c -> reset(c.getSource())));
 
-        root.then(CommandManager.literal("shop")
-                .then(CommandManager.literal("buy")
-                        .then(CommandManager.argument("equipment", StringArgumentType.word())
-                                .executes(c -> buyEquipment(c.getSource(), StringArgumentType.getString(c, "equipment"))))));
-
         root.then(CommandManager.literal("facility")
                 .then(CommandManager.literal("status").executes(c -> facilityStatus(c.getSource())))
                 .then(CommandManager.literal("set")
@@ -116,6 +111,10 @@ public final class ModCommands {
         root.then(sample);
 
         dispatcher.register(root);
+        dispatcher.register(CommandManager.literal("arsenal")
+                .then(CommandManager.literal("buy")
+                        .then(CommandManager.argument("equipment", StringArgumentType.word())
+                                .executes(c -> buyEquipment(c.getSource(), StringArgumentType.getString(c, "equipment"))))));
     }
 
 
@@ -141,9 +140,9 @@ public final class ModCommands {
             case "protective_mask" -> { item = ModItems.PROTECTIVE_MASK; price = 400; name = "Защитная маска"; }
             case "suppression_device" -> { item = ModItems.SUPPRESSION_DEVICE; price = 900; name = "Устройство подавления"; }
             case "field_scanner" -> { item = ModItems.FIELD_SCANNER; price = 500; name = "Биосканер"; }
-            case "access_card_1" -> { item = ModItems.ACCESS_CARD_1; price = 200; name = "Карта доступа уровня 1"; }
-            case "access_card_2" -> { item = ModItems.ACCESS_CARD_2; price = 400; name = "Карта доступа уровня 2"; }
-            case "access_card_3" -> { item = ModItems.ACCESS_CARD_3; price = 600; name = "Карта доступа уровня 3"; }
+            case "access_card_1" -> { item = ModItems.ACCESS_CARD_1; price = 600; name = "Электронный ключ — уровень 1"; }
+            case "access_card_2" -> { item = ModItems.ACCESS_CARD_2; price = 600; name = "Электронный ключ — уровень 2"; }
+            case "access_card_3" -> { item = ModItems.ACCESS_CARD_3; price = 600; name = "Электронный ключ — уровень 3"; }
             default -> {
                 source.sendError(Text.literal("[АРСЕНАЛ] Неизвестный предмет. Доступно: medkit, motion_detector, protective_mask, suppression_device, field_scanner, access_card_1, access_card_2, access_card_3."));
                 return 0;
