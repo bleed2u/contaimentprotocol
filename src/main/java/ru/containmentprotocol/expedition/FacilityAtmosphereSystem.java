@@ -57,7 +57,7 @@ public final class FacilityAtmosphereSystem {
             } else {
                 operator.sendMessage(Text.literal("§aСектор чист. Активных BIO-сигнатур не обнаружено."), false);
             }
-            operator.getServerWorld().playSound(null, camera, SoundEvents.BLOCK_NOTE_BLOCK_PLING,
+            operator.getServerWorld().playSound(null, camera, SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(),
                     SoundCategory.BLOCKS, 0.45f, 1.8f);
             return ActionResult.SUCCESS;
         });
@@ -108,7 +108,7 @@ public final class FacilityAtmosphereSystem {
             if (player.isSpectator() || player.isDead()) continue;
             player.sendMessage(Text.literal(message), true);
             player.getServerWorld().playSound(null, player.getBlockPos(),
-                    SoundEvents.BLOCK_NOTE_BLOCK_BASS, SoundCategory.AMBIENT, 0.55f, pitch);
+                    SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.AMBIENT, 0.55f, pitch);
         }
     }
 
