@@ -8,7 +8,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Direction;
 import ru.containmentprotocol.data.ProtocolState;
 import ru.containmentprotocol.expedition.ExpeditionPhase;
 
