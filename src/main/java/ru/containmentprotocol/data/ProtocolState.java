@@ -8,6 +8,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.world.PersistentState;
 import ru.containmentprotocol.economy.SampleRegistry;
 import ru.containmentprotocol.expedition.ExpeditionPhase;
+import ru.containmentprotocol.expedition.FacilityProfile;
 import ru.containmentprotocol.item.ModItems;
 
 import java.util.HashMap;
@@ -29,6 +30,7 @@ public class ProtocolState extends PersistentState {
     private int difficultyLevel = 1;
     private boolean facilityPowerOnline = true;
     private boolean facilityLockdown = false;
+    private FacilityProfile facilityProfile = FacilityProfile.BIOS;
     private final Map<String, Integer> samples = new HashMap<>();
     private final Set<Long> lootCrates = new HashSet<>();
     private final Set<Long> lootedCrates = new HashSet<>();
@@ -51,6 +53,14 @@ public class ProtocolState extends PersistentState {
     public int getDifficultyLevel() { return difficultyLevel; }
     public boolean isFacilityPowerOnline() { return facilityPowerOnline; }
     public boolean isFacilityLockdown() { return facilityLockdown; }
+    public FacilityProfile getFacilityProfile() { return facilityProfile; }
+
+    public void setFacilityProfile(FacilityProfile profile) {
+        if (profile != null && profile.isAvailable() && facilityProfile != profile) {
+            facilityProfile = profile;
+            markDirty();
+        }
+    }
     public int getDoorAccessLevel(long pos) { return securedDoors.getOrDefault(pos, 0); }
     public Map<Long, Integer> getSecuredDoors() { return Map.copyOf(securedDoors); }
 
@@ -247,6 +257,7 @@ public class ProtocolState extends PersistentState {
         return "§c[CONTAINMENT] §f" + phase.id().toUpperCase()
                 + " §8| §6$" + teamMoney + " §8| §eКВОТА $" + quota
                 + " §8| §bГРУЗ $" + getCargoValue()
+                + " §8| §dОБЪЕКТ " + facilityProfile.displayName()
                 + " §8| §4УГРОЗА " + threatLevel + "%"
                 + " §8| " + (facilityPowerOnline ? "§aПИТАНИЕ ON" : "§4ПИТАНИЕ OFF")
                 + " §8| " + (facilityLockdown ? "§4БЛОКИРОВКА ON" : "§7БЛОКИРОВКА OFF") + suffix;
@@ -266,6 +277,7 @@ public class ProtocolState extends PersistentState {
         nbt.putInt("DifficultyLevel", difficultyLevel);
         nbt.putBoolean("FacilityPowerOnline", facilityPowerOnline);
         nbt.putBoolean("FacilityLockdown", facilityLockdown);
+        nbt.putString("FacilityProfile", facilityProfile.id());
         nbt.putLongArray("LootCrates", lootCrates.stream().mapToLong(Long::longValue).toArray());
         nbt.putLongArray("LootedCrates", lootedCrates.stream().mapToLong(Long::longValue).toArray());
         NbtCompound doorsNbt = new NbtCompound();
@@ -291,6 +303,7 @@ public class ProtocolState extends PersistentState {
         if (nbt.contains("DifficultyLevel")) state.difficultyLevel = Math.max(1, Math.min(10, nbt.getInt("DifficultyLevel")));
         if (nbt.contains("FacilityPowerOnline")) state.facilityPowerOnline = nbt.getBoolean("FacilityPowerOnline");
         if (nbt.contains("FacilityLockdown")) state.facilityLockdown = nbt.getBoolean("FacilityLockdown");
+        if (nbt.contains("FacilityProfile")) state.facilityProfile = FacilityProfile.byId(nbt.getString("FacilityProfile"));
         for (long pos : nbt.getLongArray("LootCrates")) state.lootCrates.add(pos);
         for (long pos : nbt.getLongArray("LootedCrates")) state.lootedCrates.add(pos);
         NbtCompound doorsNbt = nbt.getCompound("SecuredDoors");
