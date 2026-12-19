@@ -11,6 +11,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import ru.containmentprotocol.data.ProtocolState;
 import ru.containmentprotocol.expedition.ExpeditionPhase;
+import ru.containmentprotocol.expedition.FacilityProfile;
 
 import java.util.HashSet;
 import java.util.List;
@@ -48,12 +49,11 @@ public final class EnemyDirector {
 
         if (--ticksUntilSpawn > 0) return;
 
-        int level = state.getDifficultyLevel();
         int threat = state.getThreatLevel();
         int maxActive = 3 + level / 2 + threat / 25 + (state.isFacilityPowerOnline() ? 0 : 1);
         Set<UUID> activeIds = collectActiveEnemies(server);
 
-        if (activeIds.size() < maxActive && !spawnEncounter(server, level)) {
+        if (activeIds.size() < maxActive && !spawnEncounter(server, state.getFacilityProfile())) {
             // Failed placement is retried soon instead of silently waiting
             // another full encounter interval.
             ticksUntilSpawn = RETRY_DELAY;
@@ -84,7 +84,7 @@ public final class EnemyDirector {
                 || entity instanceof Bio03Entity;
     }
 
-    private boolean spawnEncounter(MinecraftServer server, int level) {
+    private boolean spawnEncounter(MinecraftServer server, FacilityProfile profile) {
         List<ServerPlayerEntity> players = server.getPlayerManager().getPlayerList().stream()
                 .filter(player -> !player.isSpectator() && !player.isCreative() && player.isAlive())
                 .toList();
@@ -92,7 +92,7 @@ public final class EnemyDirector {
 
         ServerPlayerEntity target = players.get(server.getOverworld().getRandom().nextInt(players.size()));
         ServerWorld world = target.getServerWorld();
-        EntityType<? extends HostileEntity> type = selectEnemy(level);
+        EntityType<? extends HostileEntity> type = selectEnemy(profile);
         Entity entity = type.create(world);
         if (entity == null) return false;
 
@@ -114,10 +114,13 @@ public final class EnemyDirector {
         return true;
     }
 
-    private EntityType<? extends HostileEntity> selectEnemy(int level) {
-        if (level <= 2) return ModEntities.BIO_01;
-        if (level <= 5) return ModEntities.BIO_02;
-        return ModEntities.BIO_03;
+    private EntityType<? extends HostileEntity> selectEnemy(FacilityProfile profile) {
+        return switch (profile) {
+            case BIOS -> ModEntities.BIO_01;       // Наблюдатель
+            case GENESIS -> ModEntities.BIO_03;    // Слепой
+            case MEDEA -> ModEntities.BIO_02;      // Эхо
+            case ZERO -> ModEntities.BIO_01;       // Искажённый Наблюдатель — отдельная форма будет добавлена на этапе НУЛЬ
+        };
     }
 
     private BlockPos findSpawnPosition(ServerWorld world, ServerPlayerEntity player, Entity entity) {
