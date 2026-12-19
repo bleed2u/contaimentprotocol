@@ -13,6 +13,7 @@ import ru.containmentprotocol.command.ModCommands;
 import ru.containmentprotocol.data.ProtocolState;
 import ru.containmentprotocol.item.ModItems;
 import ru.containmentprotocol.entity.ModEntities;
+import ru.containmentprotocol.loot.SampleLootSystem;
 
 public class ContainmentProtocol implements ModInitializer {
     public static final String MOD_ID = "containment_protocol";
@@ -22,6 +23,7 @@ public class ContainmentProtocol implements ModInitializer {
     public void onInitialize() {
         ModItems.register();
         ModEntities.register();
+        SampleLootSystem.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 ModCommands.register(dispatcher));
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
