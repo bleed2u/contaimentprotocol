@@ -303,7 +303,10 @@ public class ProtocolState extends PersistentState {
         if (nbt.contains("DifficultyLevel")) state.difficultyLevel = Math.max(1, Math.min(10, nbt.getInt("DifficultyLevel")));
         if (nbt.contains("FacilityPowerOnline")) state.facilityPowerOnline = nbt.getBoolean("FacilityPowerOnline");
         if (nbt.contains("FacilityLockdown")) state.facilityLockdown = nbt.getBoolean("FacilityLockdown");
-        if (nbt.contains("FacilityProfile")) state.facilityProfile = FacilityProfile.byId(nbt.getString("FacilityProfile"));
+        if (nbt.contains("FacilityProfile")) {
+            FacilityProfile savedProfile = FacilityProfile.byId(nbt.getString("FacilityProfile"));
+            state.facilityProfile = savedProfile == null || !savedProfile.isAvailable() ? FacilityProfile.BIOS : savedProfile;
+        }
         for (long pos : nbt.getLongArray("LootCrates")) state.lootCrates.add(pos);
         for (long pos : nbt.getLongArray("LootedCrates")) state.lootedCrates.add(pos);
         NbtCompound doorsNbt = nbt.getCompound("SecuredDoors");
