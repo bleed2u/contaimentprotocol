@@ -33,6 +33,14 @@ public final class FacilityAccessSystem {
             if (required <= 0) return ActionResult.PASS;
 
             if (state.isFacilityLockdown()) {
+                BlockState lockedLower = world.getBlockState(lower);
+                if (lockedLower.getBlock() instanceof DoorBlock && lockedLower.get(DoorBlock.OPEN)) {
+                    world.setBlockState(lower, lockedLower.with(DoorBlock.OPEN, false), 3);
+                }
+                BlockState lockedUpper = world.getBlockState(upper);
+                if (lockedUpper.getBlock() instanceof DoorBlock && lockedUpper.get(DoorBlock.OPEN)) {
+                    world.setBlockState(upper, lockedUpper.with(DoorBlock.OPEN, false), 3);
+                }
                 serverPlayer.sendMessage(Text.literal("§4[ACCESS DENIED] КОМПЛЕКС ЗАБЛОКИРОВАН. Доступ временно запрещён."), true);
                 world.playSound(null, clicked, net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,
                         net.minecraft.sound.SoundCategory.BLOCKS, 0.6f, 0.55f);
