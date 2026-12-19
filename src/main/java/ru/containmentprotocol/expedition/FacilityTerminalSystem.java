@@ -112,6 +112,8 @@ public final class FacilityTerminalSystem {
         buf.writeInt(state.getExtractionTicks() / 20);
         buf.writeBoolean(state.isFacilityPowerOnline());
         buf.writeInt(player.getServer().getPlayerManager().getPlayerList().size());
+        String[] sampleIds = {"tissue", "blood", "parasite", "organ", "infected_core", "primary_culture"};
+        for (String id : sampleIds) buf.writeInt(state.getSamples().getOrDefault(id, 0));
         ServerPlayNetworking.send(player, OPEN_TERMINAL, buf);
     }
 }
