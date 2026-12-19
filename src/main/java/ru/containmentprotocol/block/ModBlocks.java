@@ -19,6 +19,18 @@ public final class ModBlocks {
             new Block(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
                     .strength(4.0f, 6.0f).requiresTool().sounds(BlockSoundGroup.METAL)));
 
+    public static final GenesisBiomassBlock BIOMASS_GROWTH = (GenesisBiomassBlock) register("biomass_growth",
+            new GenesisBiomassBlock(false, AbstractBlock.Settings.copy(Blocks.NETHER_WART_BLOCK)
+                    .strength(0.8f).ticksRandomly().sounds(BlockSoundGroup.SLIME)));
+
+    public static final GenesisBiomassBlock BIOMASS_NODE = (GenesisBiomassBlock) register("biomass_node",
+            new GenesisBiomassBlock(true, AbstractBlock.Settings.copy(Blocks.CRYING_OBSIDIAN)
+                    .strength(2.5f, 3.0f).requiresTool().ticksRandomly().sounds(BlockSoundGroup.SLIME)));
+
+    public static final Block GENESIS_PURIFICATION_CONSOLE = register("genesis_purification_console",
+            new Block(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
+                    .strength(4.0f, 6.0f).requiresTool().sounds(BlockSoundGroup.METAL)));
+
     public static final FacilityPowerSwitchBlock FACILITY_POWER_SWITCH =
             (FacilityPowerSwitchBlock) register("facility_power_switch",
                     new FacilityPowerSwitchBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
