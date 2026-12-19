@@ -1,11 +1,14 @@
 package ru.containmentprotocol.expedition;
 
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.DoorBlock;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
@@ -87,6 +90,7 @@ public final class FacilityTerminalSystem {
                 } else {
                     boolean active = !state.isFacilityLockdown();
                     state.setFacilityLockdown(active);
+                    if (active) closeSecuredDoors(server, state);
                     server.getPlayerManager().broadcast(Text.literal(active
                             ? "§4[CONTAINMENT] ПРОТОКОЛ БЛОКИРОВКИ АКТИВИРОВАН. Защищённые двери закрыты для всех."
                             : "§a[CONTAINMENT] ПРОТОКОЛ БЛОКИРОВКИ СНЯТ."), false);
@@ -106,6 +110,25 @@ public final class FacilityTerminalSystem {
             default -> player.sendMessage(Text.literal("§c[CP] Неизвестная команда терминала."), true);
         }
         sendSnapshot(player, pos);
+    }
+
+    private static void closeSecuredDoors(MinecraftServer server, ProtocolState state) {
+        for (ServerWorld world : server.getWorlds()) {
+            for (long packedPos : state.getSecuredDoors().keySet()) {
+                BlockPos lower = BlockPos.fromLong(packedPos);
+                if (!world.isChunkLoaded(lower)) continue;
+                BlockState lowerState = world.getBlockState(lower);
+                if (!(lowerState.getBlock() instanceof DoorBlock)) continue;
+                if (lowerState.get(DoorBlock.OPEN)) {
+                    world.setBlockState(lower, lowerState.with(DoorBlock.OPEN, false), 3);
+                }
+                BlockPos upper = lower.up();
+                BlockState upperState = world.getBlockState(upper);
+                if (upperState.getBlock() instanceof DoorBlock && upperState.get(DoorBlock.OPEN)) {
+                    world.setBlockState(upper, upperState.with(DoorBlock.OPEN, false), 3);
+                }
+            }
+        }
     }
 
     private static void sendSnapshot(ServerPlayerEntity player, BlockPos pos) {
