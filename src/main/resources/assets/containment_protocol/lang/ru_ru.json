@@ -27,5 +27,7 @@
   "item.containment_protocol.research_log_01": "Журнал исследователя №01",
   "item.containment_protocol.research_log_02": "Журнал исследователя №02",
   "item.containment_protocol.incident_report_01": "Отчёт об инциденте №07",
-  "item.containment_protocol.security_memo_01": "Служебная записка охраны"
+  "item.containment_protocol.security_memo_01": "Служебная записка охраны",
+  "item.containment_protocol.noise_lure": "Шумовая приманка",
+  "item.containment_protocol.reinforced_container": "Усиленный контейнер"
 }
