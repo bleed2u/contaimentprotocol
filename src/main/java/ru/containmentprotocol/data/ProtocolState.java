@@ -33,6 +33,7 @@ public class ProtocolState extends PersistentState {
     private boolean cameraSystemOnline = true;
     private String activeMajorEvent = "";
     private int majorEventTicks = 0;
+    private int genesisPurificationTicks = 0;
     private FacilityProfile facilityProfile = FacilityProfile.BIOS;
     private final Map<String, Integer> samples = new HashMap<>();
     private final Set<Long> lootCrates = new HashSet<>();
@@ -59,6 +60,9 @@ public class ProtocolState extends PersistentState {
     public boolean isCameraSystemOnline() { return cameraSystemOnline; }
     public String getActiveMajorEvent() { return activeMajorEvent; }
     public int getMajorEventTicks() { return majorEventTicks; }
+    public boolean isGenesisPurificationActive() { return genesisPurificationTicks > 0; }
+    public int getGenesisPurificationSeconds() { return genesisPurificationTicks / 20; }
+    public void activateGenesisPurification(int ticks) { genesisPurificationTicks = Math.max(genesisPurificationTicks, ticks); markDirty(); }
     public void setCameraSystemOnline(boolean online) { cameraSystemOnline = online; markDirty(); }
     public void beginMajorEvent(String id, int durationTicks) { activeMajorEvent = id == null ? "" : id; majorEventTicks = Math.max(0, durationTicks); markDirty(); }
     public void tickMajorEvent() { if (majorEventTicks > 0) { majorEventTicks--; if (majorEventTicks == 0 && !activeMajorEvent.equals("power_outage") && !activeMajorEvent.equals("lockdown")) activeMajorEvent = ""; if (majorEventTicks % 20 == 0 || majorEventTicks == 0) markDirty(); } }
@@ -135,6 +139,7 @@ public class ProtocolState extends PersistentState {
         cameraSystemOnline = true;
         activeMajorEvent = "";
         majorEventTicks = 0;
+        genesisPurificationTicks = 0;
         samples.clear();
         expeditionNumber++;
         markDirty();
@@ -157,6 +162,10 @@ public class ProtocolState extends PersistentState {
 
     public boolean tickExpedition() {
         expeditionTicks++;
+        if (genesisPurificationTicks > 0) {
+            genesisPurificationTicks--;
+            if (genesisPurificationTicks % 20 == 0 || genesisPurificationTicks == 0) markDirty();
+        }
         if (phase == ExpeditionPhase.EXTRACTION && extractionTicks > 0) {
             extractionTicks--;
             if (extractionTicks == 0) return true;
@@ -294,6 +303,7 @@ public class ProtocolState extends PersistentState {
         nbt.putBoolean("CameraSystemOnline", cameraSystemOnline);
         nbt.putString("ActiveMajorEvent", activeMajorEvent);
         nbt.putInt("MajorEventTicks", majorEventTicks);
+        nbt.putInt("GenesisPurificationTicks", genesisPurificationTicks);
         nbt.putString("FacilityProfile", facilityProfile.id());
         nbt.putLongArray("LootCrates", lootCrates.stream().mapToLong(Long::longValue).toArray());
         nbt.putLongArray("LootedCrates", lootedCrates.stream().mapToLong(Long::longValue).toArray());
@@ -323,6 +333,7 @@ public class ProtocolState extends PersistentState {
         if (nbt.contains("CameraSystemOnline")) state.cameraSystemOnline = nbt.getBoolean("CameraSystemOnline");
         if (nbt.contains("ActiveMajorEvent")) state.activeMajorEvent = nbt.getString("ActiveMajorEvent");
         if (nbt.contains("MajorEventTicks")) state.majorEventTicks = Math.max(0, nbt.getInt("MajorEventTicks"));
+        if (nbt.contains("GenesisPurificationTicks")) state.genesisPurificationTicks = Math.max(0, nbt.getInt("GenesisPurificationTicks"));
         if (nbt.contains("FacilityProfile")) {
             FacilityProfile savedProfile = FacilityProfile.byId(nbt.getString("FacilityProfile"));
             state.facilityProfile = savedProfile == null || !savedProfile.isAvailable() ? FacilityProfile.BIOS : savedProfile;
