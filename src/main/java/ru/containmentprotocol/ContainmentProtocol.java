@@ -58,7 +58,7 @@ public class ContainmentProtocol implements ModInitializer {
             LOGGER.info("CONTAINMENT PROTOCOL initialized. Phase: {}", state.getPhase().id());
         });
         ServerTickEvents.END_SERVER_TICK.register(this::tickServer);
-        LOGGER.info("CONTAINMENT PROTOCOL v0.25.0 BIO Behavior & Genesis Systems loaded.");
+        LOGGER.info("CONTAINMENT PROTOCOL v0.27.0 BIO-07 / BIO-08 systems loaded.");
     }
 
     private void tickServer(MinecraftServer server) {
