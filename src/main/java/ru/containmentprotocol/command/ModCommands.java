@@ -3,11 +3,15 @@ package ru.containmentprotocol.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.SpawnReason;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
 import ru.containmentprotocol.data.ProtocolState;
 import ru.containmentprotocol.economy.SampleRegistry;
+import ru.containmentprotocol.entity.ModEntities;
 
 public final class ModCommands {
     private ModCommands() {}
@@ -25,6 +29,10 @@ public final class ModCommands {
                         .executes(context -> extract(context.getSource())))
                 .then(CommandManager.literal("reset")
                         .executes(context -> reset(context.getSource())))
+                .then(CommandManager.literal("bio")
+                        .then(CommandManager.literal("spawn")
+                                .then(CommandManager.literal("bio_01")
+                                        .executes(context -> spawnBio01(context.getSource())))))
                 .then(CommandManager.literal("quota")
                         .then(CommandManager.literal("set")
                                 .then(CommandManager.argument("amount", IntegerArgumentType.integer(0))
@@ -65,12 +73,16 @@ public final class ModCommands {
         ProtocolState state = ProtocolState.get(source.getServer());
         state.startExpedition();
         source.sendFeedback(() -> Text.literal("§c[CP] Экспедиция №" + state.getExpeditionNumber()
-                + " запущена. Используй /cp extract для эвакуации."), true);
+                + " запущена. Используй /cp explore для начала исследования."), true);
         return 1;
     }
 
     private static int explore(ServerCommandSource source) {
         ProtocolState state = ProtocolState.get(source.getServer());
+        if (state.getPhase() != ru.containmentprotocol.expedition.ExpeditionPhase.DEPLOYMENT) {
+            source.sendError(Text.literal("[CP] Начать исследование можно только после запуска экспедиции."));
+            return 0;
+        }
         state.beginExploration();
         source.sendFeedback(() -> Text.literal("§c[CP] Исследование комплекса началось."), true);
         return 1;
@@ -78,11 +90,36 @@ public final class ModCommands {
 
     private static int extract(ServerCommandSource source) {
         ProtocolState state = ProtocolState.get(source.getServer());
+        if (state.getPhase() != ru.containmentprotocol.expedition.ExpeditionPhase.EXPLORATION) {
+            source.sendError(Text.literal("[CP] Эвакуация доступна только во время исследования."));
+            return 0;
+        }
         state.beginExtraction();
         int value = state.getCargoValue();
         state.finishExpedition();
         source.sendFeedback(() -> Text.literal("§e[CP] Экспедиция завершена. Стоимость груза: $" + value
                 + ". Квота: $" + state.getQuota() + ". Баланс: $" + state.getTeamMoney()), true);
+        return 1;
+    }
+
+    private static int spawnBio01(ServerCommandSource source) {
+        Entity entity = ModEntities.BIO_01.create(source.getWorld());
+        if (entity == null) {
+            source.sendError(Text.literal("[CP] Не удалось создать BIO-01."));
+            return 0;
+        }
+        BlockPos pos = BlockPos.ofFloored(source.getPosition()).offset(source.getPlayer() == null
+                ? net.minecraft.util.math.Direction.SOUTH
+                : source.getPlayer().getHorizontalFacing(), 3);
+        entity.refreshPositionAndAngles(pos, source.getRotation().y, 0.0f);
+        entity.setCustomName(Text.translatable("entity.containment_protocol.bio_01"));
+        entity.setCustomNameVisible(true);
+        entity.setPersistent();
+        if (!source.getWorld().spawnEntity(entity)) {
+            source.sendError(Text.literal("[CP] Не удалось заспавнить BIO-01."));
+            return 0;
+        }
+        source.sendFeedback(() -> Text.literal("§4[CP] BIO-01 обнаружен. Держи дистанцию."), true);
         return 1;
     }
 
