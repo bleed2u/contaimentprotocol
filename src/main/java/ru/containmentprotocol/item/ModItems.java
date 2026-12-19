@@ -4,6 +4,9 @@ import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.ArmorItem;
+import net.minecraft.item.ArmorMaterials;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.text.Text;
@@ -25,6 +28,12 @@ public final class ModItems {
     public static final Item ACCESS_CARD_1 = registerEquipment("access_card_1");
     public static final Item ACCESS_CARD_2 = registerEquipment("access_card_2");
     public static final Item ACCESS_CARD_3 = registerEquipment("access_card_3");
+    public static final Item MEDKIT = registerEquipment("medkit");
+    public static final Item MOTION_DETECTOR = registerEquipment("motion_detector");
+    public static final Item SUPPRESSION_DEVICE = registerEquipment("suppression_device");
+    public static final Item PROTECTIVE_MASK = Registry.register(Registries.ITEM,
+            new Identifier(ContainmentProtocol.MOD_ID, "protective_mask"),
+            new ArmorItem(ArmorMaterials.IRON, EquipmentSlot.HEAD, new Item.Settings().maxCount(1)));
     public static final Item FIELD_SCANNER = Registry.register(Registries.ITEM,
             new Identifier(ContainmentProtocol.MOD_ID, "field_scanner"),
             new Item(new Item.Settings().maxCount(1)));
@@ -57,6 +66,10 @@ public final class ModItems {
                     .icon(() -> new ItemStack(FIELD_SCANNER))
                     .entries((context, entries) -> {
                         entries.add(FIELD_SCANNER);
+                        entries.add(MEDKIT);
+                        entries.add(MOTION_DETECTOR);
+                        entries.add(PROTECTIVE_MASK);
+                        entries.add(SUPPRESSION_DEVICE);
                         entries.add(ModBlocks.FACILITY_TERMINAL);
                         entries.add(ModBlocks.FACILITY_POWER_SWITCH);
                         entries.add(ModBlocks.FACILITY_CAMERA);
