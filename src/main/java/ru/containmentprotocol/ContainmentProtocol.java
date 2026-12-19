@@ -24,6 +24,7 @@ import ru.containmentprotocol.expedition.FacilityTerminalSystem;
 import ru.containmentprotocol.expedition.FacilityAtmosphereSystem;
 import ru.containmentprotocol.expedition.FacilityEmergencySystem;
 import ru.containmentprotocol.expedition.FieldEquipmentSystem;
+import ru.containmentprotocol.expedition.PlayerInjurySystem;
 import ru.containmentprotocol.loot.SampleLootSystem;
 
 public class ContainmentProtocol implements ModInitializer {
@@ -45,6 +46,7 @@ public class ContainmentProtocol implements ModInitializer {
         FacilityAtmosphereSystem.register();
         FacilityEmergencySystem.register();
         FieldEquipmentSystem.register();
+        PlayerInjurySystem.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 ModCommands.register(dispatcher));
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
