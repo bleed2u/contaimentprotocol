@@ -1,9 +1,10 @@
 {
+  "itemGroup.containment_protocol.samples": "CONTAINMENT PROTOCOL — Samples",
   "item.containment_protocol.sample_tissue": "Tissue Sample",
   "item.containment_protocol.sample_blood": "Blood Sample",
   "item.containment_protocol.sample_parasite": "Parasite Sample",
   "item.containment_protocol.sample_organ": "Organ Sample",
   "item.containment_protocol.sample_infected_core": "Infected Core",
   "item.containment_protocol.sample_primary_culture": "Primary Culture",
-  "itemGroup.containment_protocol.samples": "Containment Samples"
+  "entity.containment_protocol.bio_01": "BIO-01 — Stalker"
 }
