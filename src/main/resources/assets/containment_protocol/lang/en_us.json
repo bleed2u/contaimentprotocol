@@ -27,5 +27,7 @@
   "item.containment_protocol.research_log_01": "Research Log #01",
   "item.containment_protocol.research_log_02": "Research Log #02",
   "item.containment_protocol.incident_report_01": "Incident Report #07",
-  "item.containment_protocol.security_memo_01": "Security Memo"
+  "item.containment_protocol.security_memo_01": "Security Memo",
+  "item.containment_protocol.noise_lure": "Noise Lure",
+  "item.containment_protocol.reinforced_container": "Reinforced Container"
 }
