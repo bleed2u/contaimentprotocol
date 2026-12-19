@@ -33,7 +33,7 @@ public final class ModItems {
     public static final Item SUPPRESSION_DEVICE = registerEquipment("suppression_device");
     public static final Item PROTECTIVE_MASK = Registry.register(Registries.ITEM,
             new Identifier(ContainmentProtocol.MOD_ID, "protective_mask"),
-            new ArmorItem(ArmorMaterials.IRON, EquipmentSlot.HEAD, new Item.Settings().maxCount(1)));
+            new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET, new Item.Settings().maxCount(1)));
     public static final Item FIELD_SCANNER = Registry.register(Registries.ITEM,
             new Identifier(ContainmentProtocol.MOD_ID, "field_scanner"),
             new Item(new Item.Settings().maxCount(1)));
