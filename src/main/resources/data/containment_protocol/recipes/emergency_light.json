@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","pattern":["IGI","RGR","III"],"key":{"I":{"item":"minecraft:iron_ingot"},"G":{"item":"minecraft:glowstone_dust"},"R":{"item":"minecraft:redstone"}},"result":{"item":"containment_protocol:emergency_light","count":2}}
