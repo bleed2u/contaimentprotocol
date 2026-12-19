@@ -15,11 +15,11 @@ public class FacilityTerminalScreen extends Screen {
     private final String phase;
     private final int expedition, difficulty, threat, samples, quota, cargo, balance, extractionSeconds, onlinePlayers;
     private final int[] sampleCounts;
-    private final boolean powerOnline;
+    private final boolean powerOnline, lockdown;
 
     public FacilityTerminalScreen(BlockPos terminalPos, String phase, int expedition, int difficulty, int threat,
                                   int samples, int quota, int cargo, int balance,
-                                  int extractionSeconds, boolean powerOnline, int onlinePlayers, int[] sampleCounts) {
+                                  int extractionSeconds, boolean powerOnline, boolean lockdown, int onlinePlayers, int[] sampleCounts) {
         super(Text.literal("CONTAINMENT PROTOCOL — Facility Terminal"));
         this.terminalPos = terminalPos;
         this.phase = phase;
@@ -32,6 +32,7 @@ public class FacilityTerminalScreen extends Screen {
         this.balance = balance;
         this.extractionSeconds = extractionSeconds;
         this.powerOnline = powerOnline;
+        this.lockdown = lockdown;
         this.onlinePlayers = onlinePlayers;
         this.sampleCounts = sampleCounts.clone();
     }
@@ -39,7 +40,7 @@ public class FacilityTerminalScreen extends Screen {
     @Override
     protected void init() {
         int left = (width - 336) / 2;
-        int top = (height - 328) / 2;
+        int top = (height - 352) / 2;
         int buttonWidth = 150;
         int gap = 12;
 
@@ -82,6 +83,13 @@ public class FacilityTerminalScreen extends Screen {
                 .dimensions(left + 14 + buttonWidth + gap, top + 304, buttonWidth, 20).build();
         power.active = "exploration".equals(phase);
         addDrawableChild(power);
+
+        ButtonWidget lockdownButton = ButtonWidget.builder(
+                Text.literal(lockdown ? "СНЯТЬ БЛОКИРОВКУ КОМПЛЕКСА" : "АКТИВИРОВАТЬ БЛОКИРОВКУ"),
+                button -> sendAction("lockdown"))
+                .dimensions(left + 14, top + 328, 308, 20).build();
+        lockdownButton.active = "exploration".equals(phase) && powerOnline;
+        addDrawableChild(lockdownButton);
     }
 
     private boolean isActivePhase() {
@@ -103,8 +111,8 @@ public class FacilityTerminalScreen extends Screen {
         renderBackground(context);
         int left = (width - 336) / 2;
         int top = (height - 328) / 2;
-        context.fill(left - 2, top - 2, left + 338, top + 330, 0xFF080B10);
-        context.fill(left, top, left + 336, top + 328, 0xFF151B23);
+        context.fill(left - 2, top - 2, left + 338, top + 354, 0xFF080B10);
+        context.fill(left, top, left + 336, top + 352, 0xFF151B23);
         context.fill(left, top, left + 336, top + 3, 0xFFB52B36);
         context.fill(left + 14, top + 43, left + 322, top + 44, 0xFF39434F);
 
@@ -141,9 +149,11 @@ public class FacilityTerminalScreen extends Screen {
         context.drawTextWithShadow(textRenderer, "БАЛАНС КОМАНДЫ  $" + balance, left + 14, top + 188, 0xFFD8DDE3);
         context.drawTextWithShadow(textRenderer, "СОТРУДНИКОВ В СЕТИ: " + onlinePlayers,
                 left + 190, top + 188, 0xFF9AA6B2);
+        context.drawTextWithShadow(textRenderer, lockdown ? "LOCKDOWN: ACTIVE" : "LOCKDOWN: INACTIVE",
+                left + 14, top + 202, lockdown ? 0xFFFF626B : 0xFF72D69A);
         if ("extraction".equalsIgnoreCase(phase))
             context.drawTextWithShadow(textRenderer, "ЭВАКУАЦИЯ: " + extractionSeconds + " сек.",
-                    left + 14, top + 202, 0xFFFF7777);
+                    left + 190, top + 202, 0xFFFF7777);
 
         context.fill(left + 14, top + 216, left + 322, top + 217, 0xFF39434F);
         context.drawTextWithShadow(textRenderer, "МАНИФЕСТ ОБРАЗЦОВ", left + 14, top + 222, 0xFF8F9BA8);
