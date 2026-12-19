@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "containment_protocol:item/sample_infected_core"
+  }
+}

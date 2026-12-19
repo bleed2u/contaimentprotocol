@@ -1,0 +1,9 @@
+{
+  "item.containment_protocol.sample_tissue": "Образец ткани",
+  "item.containment_protocol.sample_blood": "Образец крови",
+  "item.containment_protocol.sample_parasite": "Образец паразита",
+  "item.containment_protocol.sample_organ": "Образец органа",
+  "item.containment_protocol.sample_infected_core": "Заражённое ядро",
+  "item.containment_protocol.sample_primary_culture": "Первичная культура",
+  "itemGroup.containment_protocol.samples": "Образцы лаборатории"
+}

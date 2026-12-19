@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "containment_protocol",
+  "version": "${version}",
+  "name": "CONTAINMENT PROTOCOL",
+  "description": "A cooperative biological containment horror experience.",
+  "authors": ["CONTAINMENT PROTOCOL Team"],
+  "contact": {},
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["ru.containmentprotocol.ContainmentProtocol"],
+    "client": ["ru.containmentprotocol.client.ContainmentProtocolClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
