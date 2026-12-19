@@ -7,6 +7,9 @@
   "item.containment_protocol.sample_infected_core": "Заражённое ядро",
   "item.containment_protocol.sample_primary_culture": "Первичная культура",
   "item.containment_protocol.field_scanner": "Полевой сканер",
+  "item.containment_protocol.access_card_1": "Карта доступа — уровень 1",
+  "item.containment_protocol.access_card_2": "Карта доступа — уровень 2",
+  "item.containment_protocol.access_card_3": "Карта доступа — уровень 3",
   "entity.containment_protocol.bio_01": "BIO-01 — Сталкер",
   "entity.containment_protocol.bio_02": "BIO-02 — Преследователь",
   "entity.containment_protocol.bio_03": "BIO-03 — Тяжёлый"
