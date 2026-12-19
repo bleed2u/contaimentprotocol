@@ -22,6 +22,11 @@ public final class FacilityPowerSystem {
             if (!(player instanceof ServerPlayerEntity serverPlayer)) return ActionResult.PASS;
 
             ProtocolState state = ProtocolState.get(serverPlayer.getServer());
+            if (!state.getActiveMajorEvent().isEmpty()
+                    && !state.getActiveMajorEvent().equals("power_outage")) {
+                serverPlayer.sendMessage(Text.literal("§c[CONTAINMENT] Нельзя переключить питание во время другого аварийного события."), true);
+                return ActionResult.FAIL;
+            }
             if (state.getPhase() != ExpeditionPhase.EXPLORATION) {
                 serverPlayer.sendMessage(Text.literal("§7[CONTAINMENT] Переключатель доступен только во время исследования."), true);
                 return ActionResult.FAIL;
