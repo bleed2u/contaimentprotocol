@@ -139,12 +139,14 @@ public final class ModCommands {
             case "motion_detector" -> { item = ModItems.MOTION_DETECTOR; price = 350; name = "Датчик движения"; }
             case "protective_mask" -> { item = ModItems.PROTECTIVE_MASK; price = 400; name = "Защитная маска"; }
             case "suppression_device" -> { item = ModItems.SUPPRESSION_DEVICE; price = 900; name = "Устройство подавления"; }
+            case "noise_lure" -> { item = ModItems.NOISE_LURE; price = 300; name = "Шумовая приманка"; }
+            case "reinforced_container" -> { item = ModItems.REINFORCED_CONTAINER; price = 450; name = "Усиленный контейнер"; }
             case "field_scanner" -> { item = ModItems.FIELD_SCANNER; price = 500; name = "Биосканер"; }
             case "access_card_1" -> { item = ModItems.ACCESS_CARD_1; price = 600; name = "Электронный ключ — уровень 1"; }
             case "access_card_2" -> { item = ModItems.ACCESS_CARD_2; price = 600; name = "Электронный ключ — уровень 2"; }
             case "access_card_3" -> { item = ModItems.ACCESS_CARD_3; price = 600; name = "Электронный ключ — уровень 3"; }
             default -> {
-                source.sendError(Text.literal("[АРСЕНАЛ] Неизвестный предмет. Доступно: medkit, motion_detector, protective_mask, suppression_device, field_scanner, access_card_1, access_card_2, access_card_3."));
+                source.sendError(Text.literal("[АРСЕНАЛ] Неизвестный предмет. Доступно: medkit, motion_detector, protective_mask, suppression_device, noise_lure, reinforced_container, field_scanner, access_card_1, access_card_2, access_card_3."));
                 return 0;
             }
         }
