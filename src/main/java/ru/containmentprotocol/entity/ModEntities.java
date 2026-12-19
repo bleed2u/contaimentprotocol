@@ -29,7 +29,7 @@ public final class ModEntities {
     private ModEntities() {}
 
     private static <T extends HostileEntity> EntityType<T> register(String id,
-            net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder.EntityFactory<T> factory,
+            EntityType.EntityFactory<T> factory,
             float width, float height) {
         return Registry.register(Registries.ENTITY_TYPE, new Identifier(ContainmentProtocol.MOD_ID, id),
                 FabricEntityTypeBuilder.create(SpawnGroup.MONSTER, factory)
