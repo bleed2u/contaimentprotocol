@@ -26,6 +26,7 @@ import ru.containmentprotocol.expedition.FacilityEmergencySystem;
 import ru.containmentprotocol.expedition.FieldEquipmentSystem;
 import ru.containmentprotocol.expedition.PlayerInjurySystem;
 import ru.containmentprotocol.expedition.NoiseLureSystem;
+import ru.containmentprotocol.expedition.GenesisPurificationSystem;
 import ru.containmentprotocol.loot.SampleLootSystem;
 
 public class ContainmentProtocol implements ModInitializer {
@@ -49,6 +50,7 @@ public class ContainmentProtocol implements ModInitializer {
         FieldEquipmentSystem.register();
         PlayerInjurySystem.register();
         NoiseLureSystem.register();
+        GenesisPurificationSystem.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 ModCommands.register(dispatcher));
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
@@ -56,7 +58,7 @@ public class ContainmentProtocol implements ModInitializer {
             LOGGER.info("CONTAINMENT PROTOCOL initialized. Phase: {}", state.getPhase().id());
         });
         ServerTickEvents.END_SERVER_TICK.register(this::tickServer);
-        LOGGER.info("CONTAINMENT PROTOCOL v0.24.0 Field Operations Systems loaded.");
+        LOGGER.info("CONTAINMENT PROTOCOL v0.25.0 BIO Behavior & Genesis Systems loaded.");
     }
 
     private void tickServer(MinecraftServer server) {
