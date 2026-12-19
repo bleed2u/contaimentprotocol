@@ -11,6 +11,9 @@ import ru.containmentprotocol.client.render.Bio02EntityRenderer;
 import ru.containmentprotocol.client.render.Bio03EntityRenderer;
 import ru.containmentprotocol.client.render.Bio04EntityRenderer;
 import ru.containmentprotocol.client.render.Bio05EntityRenderer;
+import ru.containmentprotocol.client.render.Bio07EntityRenderer;
+import ru.containmentprotocol.client.render.Bio08EntityRenderer;
+import ru.containmentprotocol.client.render.BioParasiteRenderer;
 import ru.containmentprotocol.entity.ModEntities;
 import ru.containmentprotocol.expedition.FacilityTerminalSystem;
 
@@ -24,6 +27,9 @@ public class ContainmentProtocolClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.BIO_03, Bio03EntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.BIO_04, Bio04EntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.BIO_05, Bio05EntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.BIO_07, Bio07EntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.BIO_08, Bio08EntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.BIO_PARASITE, BioParasiteRenderer::new);
 
         ClientPlayNetworking.registerGlobalReceiver(FacilityTerminalSystem.OPEN_TERMINAL,
                 (client, handler, buf, responseSender) -> {
