@@ -4,15 +4,20 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import ru.containmentprotocol.ContainmentProtocol;
 import ru.containmentprotocol.block.ModBlocks;
 import ru.containmentprotocol.data.ProtocolState;
 
 public final class FacilityTerminalSystem {
     public static final Identifier OPEN_TERMINAL = new Identifier(ContainmentProtocol.MOD_ID, "open_terminal");
+    public static final Identifier TERMINAL_ACTION = new Identifier(ContainmentProtocol.MOD_ID, "terminal_action");
+
     private FacilityTerminalSystem() {}
 
     public static void register() {
@@ -20,20 +25,83 @@ public final class FacilityTerminalSystem {
             if (!world.getBlockState(hit.getBlockPos()).isOf(ModBlocks.FACILITY_TERMINAL)) return ActionResult.PASS;
             if (world.isClient) return ActionResult.SUCCESS;
             if (!(player instanceof ServerPlayerEntity serverPlayer)) return ActionResult.PASS;
-            ProtocolState state = ProtocolState.get(serverPlayer.getServer());
-            PacketByteBuf buf = PacketByteBufs.create();
-            buf.writeString(state.getPhase().id());
-            buf.writeInt(state.getExpeditionNumber());
-            buf.writeInt(state.getDifficultyLevel());
-            buf.writeInt(state.getThreatLevel());
-            buf.writeInt(state.getSamples().values().stream().mapToInt(Integer::intValue).sum());
-            buf.writeInt(state.getQuota());
-            buf.writeInt(state.getCargoValue());
-            buf.writeInt(state.getTeamMoney());
-            buf.writeInt(state.getExtractionTicks() / 20);
-            buf.writeBoolean(state.isFacilityPowerOnline());
-            ServerPlayNetworking.send(serverPlayer, OPEN_TERMINAL, buf);
+            sendSnapshot(serverPlayer, hit.getBlockPos());
             return ActionResult.SUCCESS;
         });
+
+        ServerPlayNetworking.registerGlobalReceiver(TERMINAL_ACTION,
+                (server, player, handler, buf, responseSender) -> {
+                    BlockPos terminalPos = buf.readBlockPos();
+                    String action = buf.readString(32);
+                    server.execute(() -> handleAction(player, terminalPos, action));
+                });
+    }
+
+    private static void handleAction(ServerPlayerEntity player, BlockPos pos, String action) {
+        if (!player.getServerWorld().isChunkLoaded(pos)
+                || !player.getServerWorld().getBlockState(pos).isOf(ModBlocks.FACILITY_TERMINAL)
+                || player.squaredDistanceTo(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 64.0) {
+            player.sendMessage(Text.literal("§c[CP] Терминал недоступен: подойди ближе."), true);
+            return;
+        }
+
+        MinecraftServer server = player.getServer();
+        if (server == null) return;
+        ProtocolState state = ProtocolState.get(server);
+        switch (action) {
+            case "start" -> {
+                if (state.getPhase().isActive()) {
+                    player.sendMessage(Text.literal("§c[CP] Экспедиция уже активна."), true);
+                } else {
+                    state.startExpedition();
+                    server.getPlayerManager().broadcast(Text.literal("§c[CP] Экспедиция №"
+                            + state.getExpeditionNumber() + " запущена через терминал."), false);
+                }
+            }
+            case "explore" -> {
+                if (state.getPhase() == ExpeditionPhase.DEPLOYMENT) {
+                    state.beginExploration();
+                    server.getPlayerManager().broadcast(Text.literal("§c[CP] Исследование комплекса началось."), false);
+                } else player.sendMessage(Text.literal("§c[CP] Сейчас нельзя начать исследование."), true);
+            }
+            case "extract" -> {
+                if (state.getPhase() == ExpeditionPhase.EXPLORATION) {
+                    int collected = state.collectPlayerInventories(server);
+                    state.beginExtraction();
+                    server.getPlayerManager().broadcast(Text.literal("§e[CP] ЭВАКУАЦИЯ НАЧАЛАСЬ! "
+                            + "В общий груз передано образцов: " + collected + "."), false);
+                } else player.sendMessage(Text.literal("§c[CP] Эвакуация сейчас недоступна."), true);
+            }
+            case "power" -> {
+                if (state.getPhase() == ExpeditionPhase.EXPLORATION) {
+                    boolean online = !state.isFacilityPowerOnline();
+                    state.setFacilityPowerOnline(online);
+                    server.getPlayerManager().broadcast(Text.literal(online
+                            ? "§a[CP] ПИТАНИЕ ВОССТАНОВЛЕНО ЧЕРЕЗ ТЕРМИНАЛ."
+                            : "§4[CP] АВАРИЯ ПИТАНИЯ: СИСТЕМЫ КОМПЛЕКСА ОТКЛЮЧЕНЫ."), false);
+                } else player.sendMessage(Text.literal("§7[CP] Управление питанием доступно во время исследования."), true);
+            }
+            case "refresh" -> { }
+            default -> player.sendMessage(Text.literal("§c[CP] Неизвестная команда терминала."), true);
+        }
+        sendSnapshot(player, pos);
+    }
+
+    private static void sendSnapshot(ServerPlayerEntity player, BlockPos pos) {
+        ProtocolState state = ProtocolState.get(player.getServer());
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeBlockPos(pos);
+        buf.writeString(state.getPhase().id());
+        buf.writeInt(state.getExpeditionNumber());
+        buf.writeInt(state.getDifficultyLevel());
+        buf.writeInt(state.getThreatLevel());
+        buf.writeInt(state.getSamples().values().stream().mapToInt(Integer::intValue).sum());
+        buf.writeInt(state.getQuota());
+        buf.writeInt(state.getCargoValue());
+        buf.writeInt(state.getTeamMoney());
+        buf.writeInt(state.getExtractionTicks() / 20);
+        buf.writeBoolean(state.isFacilityPowerOnline());
+        buf.writeInt(player.getServer().getPlayerManager().getPlayerList().size());
+        ServerPlayNetworking.send(player, OPEN_TERMINAL, buf);
     }
 }
