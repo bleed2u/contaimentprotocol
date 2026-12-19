@@ -6,6 +6,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.block.Blocks;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
@@ -133,16 +134,17 @@ public final class ModCommands {
         double health = 20.0 + (level - 1) * 4.0;
         double damage = 3.0 + (level - 1) * 0.75;
         double speed = 0.23 + (level - 1) * 0.012;
-        if (entity.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH) != null) {
-            entity.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(health);
+        MobEntity mob = (MobEntity) entity;
+        if (mob.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH) != null) {
+            mob.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(health);
         }
-        if (entity.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE) != null) {
-            entity.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(damage);
+        if (mob.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE) != null) {
+            mob.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(damage);
         }
-        if (entity.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED) != null) {
-            entity.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(speed);
+        if (mob.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED) != null) {
+            mob.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(speed);
         }
-        ((net.minecraft.entity.mob.MobEntity) entity).setHealth((float) health);
+        mob.setHealth((float) health);
         entity.setCustomName(Text.translatable("entity.containment_protocol.bio_01"));
         entity.setCustomNameVisible(true);
         ((net.minecraft.entity.mob.MobEntity) entity).setPersistent();
