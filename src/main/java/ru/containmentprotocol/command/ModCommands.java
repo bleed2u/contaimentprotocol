@@ -30,6 +30,18 @@ public final class ModCommands {
         root.then(CommandManager.literal("extract").executes(c -> extract(c.getSource())));
         root.then(CommandManager.literal("reset").executes(c -> reset(c.getSource())));
 
+        root.then(CommandManager.literal("door")
+                .then(CommandManager.literal("set")
+                        .then(CommandManager.argument("pos", BlockPosArgumentType.blockPos())
+                                .then(CommandManager.argument("level", IntegerArgumentType.integer(1, 3))
+                                        .executes(c -> setDoorAccess(c.getSource(),
+                                                BlockPosArgumentType.getBlockPos(c, "pos"),
+                                                IntegerArgumentType.getInteger(c, "level"))))))
+                .then(CommandManager.literal("clear")
+                        .then(CommandManager.argument("pos", BlockPosArgumentType.blockPos())
+                                .executes(c -> clearDoorAccess(c.getSource(),
+                                        BlockPosArgumentType.getBlockPos(c, "pos"))))));
+
         LiteralArgumentBuilder<ServerCommandSource> power = CommandManager.literal("power");
         power.then(CommandManager.literal("status").executes(c -> powerStatus(c.getSource())));
         power.then(CommandManager.literal("restore").executes(c -> setPower(c.getSource(), true)));
@@ -113,6 +125,23 @@ public final class ModCommands {
                 ? "§a[CP] Питание комплекса восстановлено."
                 : "§4[CP] Питание комплекса отключено. Активность BIO возрастёт.";
         source.getServer().getPlayerManager().broadcast(Text.literal(message), false);
+        return 1;
+    }
+
+    private static int setDoorAccess(ServerCommandSource source, BlockPos pos, int level) {
+        if (!(source.getWorld().getBlockState(pos).getBlock() instanceof net.minecraft.block.DoorBlock)) {
+            source.sendError(Text.literal("[CP] По указанным координатам нет двери."));
+            return 0;
+        }
+        ProtocolState.get(source.getServer()).setDoorAccessLevel(pos.asLong(), level);
+        source.sendFeedback(() -> Text.literal("§b[CP] На двери " + pos.toShortString()
+                + " установлен уровень доступа: " + level + "."), true);
+        return 1;
+    }
+
+    private static int clearDoorAccess(ServerCommandSource source, BlockPos pos) {
+        ProtocolState.get(source.getServer()).setDoorAccessLevel(pos.asLong(), 0);
+        source.sendFeedback(() -> Text.literal("§7[CP] Ограничение доступа снято с позиции " + pos.toShortString() + "."), true);
         return 1;
     }
 
