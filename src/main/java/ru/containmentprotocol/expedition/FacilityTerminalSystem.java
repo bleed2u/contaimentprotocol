@@ -136,6 +136,7 @@ public final class FacilityTerminalSystem {
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeBlockPos(pos);
         buf.writeString(state.getPhase().id());
+        buf.writeString(state.getFacilityProfile().id());
         buf.writeInt(state.getExpeditionNumber());
         buf.writeInt(state.getDifficultyLevel());
         buf.writeInt(state.getThreatLevel());
