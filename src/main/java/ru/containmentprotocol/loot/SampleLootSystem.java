@@ -84,7 +84,7 @@ public final class SampleLootSystem {
 
                 serverPlayer.swingHand(hand);
                 serverPlayer.sendMessage(Text.literal("§b[CP] Сканирование начато. Не отходи от контейнера..."), true);
-                world.playSound(null, hit.getBlockPos(), SoundEvents.BLOCK_NOTE_BLOCK_PLING,
+                world.playSound(null, hit.getBlockPos(), SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(),
                         SoundCategory.PLAYERS, 0.7F, 1.35F);
                 return ActionResult.SUCCESS;
             }
@@ -139,7 +139,7 @@ public final class SampleLootSystem {
                 BlockEntity blockEntity = world.getBlockEntity(task.pos);
                 if (blockEntity instanceof Inventory inventory && !state.isLootedCrate(task.pos.asLong())) {
                     fillContainer(player, world, inventory, task.pos, state);
-                    world.playSound(null, task.pos, SoundEvents.BLOCK_BEACON_ACTIVATE,
+                    world.playSound(null, task.pos, SoundEvents.BLOCK_BEACON_ACTIVATE.value(),
                             SoundCategory.PLAYERS, 0.45F, 1.6F);
                 } else {
                     player.sendMessage(Text.literal("§7[CP] Контейнер недоступен или уже исследован."), true);
