@@ -8,6 +8,7 @@ import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.item.Item;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
@@ -57,8 +58,9 @@ public final class FacilityAccessSystem {
             world.playSound(null, clicked, opening ? net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_OPEN
                             : net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,
                     net.minecraft.sound.SoundCategory.BLOCKS, 1.0f, 1.0f);
-            world.addParticle(ParticleTypes.ELECTRIC_SPARK, clicked.getX() + 0.5,
-                    clicked.getY() + 1.0, clicked.getZ() + 0.5, 0, 0.02, 0);
+            ((ServerWorld) world).spawnParticles(ParticleTypes.ELECTRIC_SPARK,
+                    clicked.getX() + 0.5, clicked.getY() + 1.0, clicked.getZ() + 0.5,
+                    6, 0.15, 0.2, 0.15, 0.01);
             serverPlayer.sendMessage(Text.literal(opening
                     ? "§a[ACCESS GRANTED] Доступ разрешён. Уровень карты: " + cardLevel
                     : "§7[ACCESS] Дверь закрыта."), true);
