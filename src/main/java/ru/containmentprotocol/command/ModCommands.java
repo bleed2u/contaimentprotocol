@@ -6,6 +6,8 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.command.argument.BlockPosArgumentType;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.server.command.CommandManager;
@@ -133,14 +135,20 @@ public final class ModCommands {
             source.sendError(Text.literal("[CP] По указанным координатам нет двери."));
             return 0;
         }
-        ProtocolState.get(source.getServer()).setDoorAccessLevel(pos.asLong(), level);
+        BlockPos lower = source.getWorld().getBlockState(pos).get(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? pos.down() : pos;
+        ProtocolState.get(source.getServer()).setDoorAccessLevel(lower.asLong(), level);
+        ProtocolState.get(source.getServer()).setDoorAccessLevel(lower.up().asLong(), 0);
         source.sendFeedback(() -> Text.literal("§b[CP] На двери " + pos.toShortString()
                 + " установлен уровень доступа: " + level + "."), true);
         return 1;
     }
 
     private static int clearDoorAccess(ServerCommandSource source, BlockPos pos) {
-        ProtocolState.get(source.getServer()).setDoorAccessLevel(pos.asLong(), 0);
+        BlockPos lower = pos;
+        if (source.getWorld().getBlockState(pos).getBlock() instanceof DoorBlock
+                && source.getWorld().getBlockState(pos).get(DoorBlock.HALF) == DoubleBlockHalf.UPPER) lower = pos.down();
+        ProtocolState.get(source.getServer()).setDoorAccessLevel(lower.asLong(), 0);
+        ProtocolState.get(source.getServer()).setDoorAccessLevel(lower.up().asLong(), 0);
         source.sendFeedback(() -> Text.literal("§7[CP] Ограничение доступа снято с позиции " + pos.toShortString() + "."), true);
         return 1;
     }
