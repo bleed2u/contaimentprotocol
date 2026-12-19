@@ -5,7 +5,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.Box;
 import java.util.List;
 
 /** Allows detected BIO units to alert nearby organisms. */
@@ -39,6 +38,7 @@ public final class BioAlertSystem {
     public static boolean isBio(HostileEntity entity) {
         return entity instanceof Bio01Entity || entity instanceof Bio02Entity
                 || entity instanceof Bio03Entity || entity instanceof Bio04Entity
-                || entity instanceof Bio05Entity;
+                || entity instanceof Bio05Entity || entity instanceof Bio07Entity
+                || entity instanceof Bio08Entity || entity instanceof BioParasiteEntity;
     }
 }
