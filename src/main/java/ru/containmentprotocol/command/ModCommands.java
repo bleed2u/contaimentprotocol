@@ -109,7 +109,8 @@ public final class ModCommands {
                 + " | cargo=$" + s.getCargoValue() + " | threat=" + s.getThreatLevel()
                 + "% | expedition=" + s.getExpeditionNumber()
                 + " | extraction=" + (s.getExtractionTicks() / 20) + "s"
-                + " | power=" + (s.isFacilityPowerOnline() ? "ONLINE" : "OFFLINE")), false);
+                + " | power=" + (s.isFacilityPowerOnline() ? "ONLINE" : "OFFLINE")
+                + " | lockdown=" + (s.isFacilityLockdown() ? "ACTIVE" : "INACTIVE")), false);
         return 1;
     }
 
