@@ -17,5 +17,11 @@
   "block.containment_protocol.facility_power_switch": "Переключатель питания",
   "block.containment_protocol.containment_door_1": "Защитная дверь — уровень 1",
   "block.containment_protocol.containment_door_2": "Защитная дверь — уровень 2",
-  "block.containment_protocol.containment_door_3": "Защитная дверь — уровень 3"
+  "block.containment_protocol.containment_door_3": "Защитная дверь — уровень 3",
+  "block.containment_protocol.facility_camera": "Камера наблюдения комплекса",
+  "block.containment_protocol.emergency_light": "Аварийный светильник",
+  "item.containment_protocol.research_log_01": "Журнал исследователя №01",
+  "item.containment_protocol.research_log_02": "Журнал исследователя №02",
+  "item.containment_protocol.incident_report_01": "Отчёт об инциденте №07",
+  "item.containment_protocol.security_memo_01": "Служебная записка охраны"
 }

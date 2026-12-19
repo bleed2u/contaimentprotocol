@@ -21,6 +21,7 @@ import ru.containmentprotocol.expedition.FacilityAlertSystem;
 import ru.containmentprotocol.expedition.FacilityPowerSystem;
 import ru.containmentprotocol.expedition.FacilityAccessSystem;
 import ru.containmentprotocol.expedition.FacilityTerminalSystem;
+import ru.containmentprotocol.expedition.FacilityAtmosphereSystem;
 import ru.containmentprotocol.loot.SampleLootSystem;
 
 public class ContainmentProtocol implements ModInitializer {
@@ -39,6 +40,7 @@ public class ContainmentProtocol implements ModInitializer {
         FacilityPowerSystem.register();
         FacilityAccessSystem.register();
         FacilityTerminalSystem.register();
+        FacilityAtmosphereSystem.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 ModCommands.register(dispatcher));
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
@@ -46,7 +48,7 @@ public class ContainmentProtocol implements ModInitializer {
             LOGGER.info("CONTAINMENT PROTOCOL initialized. Phase: {}", state.getPhase().id());
         });
         ServerTickEvents.END_SERVER_TICK.register(this::tickServer);
-        LOGGER.info("CONTAINMENT PROTOCOL v0.19.0 Facility Lockdown System loaded.");
+        LOGGER.info("CONTAINMENT PROTOCOL v0.21.0 Atmosphere Systems loaded.");
     }
 
     private void tickServer(MinecraftServer server) {

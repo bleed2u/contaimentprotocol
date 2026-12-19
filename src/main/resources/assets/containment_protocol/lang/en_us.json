@@ -17,5 +17,11 @@
   "block.containment_protocol.facility_power_switch": "Facility Power Switch",
   "block.containment_protocol.containment_door_1": "Containment Door — Level 1",
   "block.containment_protocol.containment_door_2": "Containment Door — Level 2",
-  "block.containment_protocol.containment_door_3": "Containment Door — Level 3"
+  "block.containment_protocol.containment_door_3": "Containment Door — Level 3",
+  "block.containment_protocol.facility_camera": "Facility Security Camera",
+  "block.containment_protocol.emergency_light": "Emergency Light",
+  "item.containment_protocol.research_log_01": "Research Log #01",
+  "item.containment_protocol.research_log_02": "Research Log #02",
+  "item.containment_protocol.incident_report_01": "Incident Report #07",
+  "item.containment_protocol.security_memo_01": "Security Memo"
 }

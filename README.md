@@ -261,3 +261,12 @@ ID образцов: tissue, blood, parasite, organ, infected_core, primary_cult
 - Each door has its own block/item registration, blockstate, models, texture, recipe and localization.
 - Level 1 accepts cards 1–3; level 2 accepts cards 2–3; level 3 accepts only card 3.
 - Facility power and lockdown rules apply automatically. No coordinate command is needed.
+
+
+## v0.21.0 — Atmosphere Systems
+
+- Added a facility security camera block. Interacting with it reports personnel positions and nearby BIO signatures in its sector.
+- Added emergency light fixtures that automatically illuminate when facility power is offline during exploration.
+- Added ambient facility events with intermittent ventilation, radio, motion-sensor and pressure-system warnings plus sound cues.
+- Added four readable archive documents. They can appear in searched containers from difficulty level 2 and are never dropped by enemies.
+- The atmosphere systems are server-side and shared across multiplayer sessions.

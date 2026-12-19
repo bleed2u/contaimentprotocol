@@ -29,6 +29,27 @@ public final class ModItems {
             new Identifier(ContainmentProtocol.MOD_ID, "field_scanner"),
             new Item(new Item.Settings().maxCount(1)));
 
+    public static final Item RESEARCH_LOG_01 = registerDocument("research_log_01",
+            "Журнал исследователя №01",
+            "Смена 14. В секторе B снова пропало питание.",
+            "Дежурный утверждает, что слышал шаги за гермодверью.",
+            "Камеры не зафиксировали движение. Проверку отложили до утра.");
+    public static final Item RESEARCH_LOG_02 = registerDocument("research_log_02",
+            "Журнал исследователя №02",
+            "Смена 19. Образцы из нижнего крыла ведут себя нестабильно.",
+            "После контакта с заражённой тканью сотрудник потерял ориентацию.",
+            "Карантин продлён. Доступ уровня 2 временно ограничен.");
+    public static final Item INCIDENT_REPORT_01 = registerDocument("incident_report_01",
+            "Отчёт об инциденте №07",
+            "Автоматическая блокировка не остановила распространение угрозы.",
+            "Персоналу запрещено открывать двери вручную.",
+            "При сигнале ALERT-3 немедленно следовать к точке эвакуации.");
+    public static final Item SECURITY_MEMO_01 = registerDocument("security_memo_01",
+            "Служебная записка охраны",
+            "Карты доступа не передавать посторонним.",
+            "При отключении основного питания аварийные светильники",
+            "должны активироваться автоматически. Проверять камеры каждые 10 минут.");
+
     public static final ItemGroup ITEM_GROUP = Registry.register(Registries.ITEM_GROUP,
             new Identifier(ContainmentProtocol.MOD_ID, "samples"),
             FabricItemGroup.builder()
@@ -38,6 +59,8 @@ public final class ModItems {
                         entries.add(FIELD_SCANNER);
                         entries.add(ModBlocks.FACILITY_TERMINAL);
                         entries.add(ModBlocks.FACILITY_POWER_SWITCH);
+                        entries.add(ModBlocks.FACILITY_CAMERA);
+                        entries.add(ModBlocks.EMERGENCY_LIGHT);
                         entries.add(ModBlocks.CONTAINMENT_DOOR_1);
                         entries.add(ModBlocks.CONTAINMENT_DOOR_2);
                         entries.add(ModBlocks.CONTAINMENT_DOOR_3);
@@ -50,6 +73,10 @@ public final class ModItems {
                         entries.add(SAMPLE_ORGAN);
                         entries.add(SAMPLE_INFECTED_CORE);
                         entries.add(SAMPLE_PRIMARY_CULTURE);
+                        entries.add(RESEARCH_LOG_01);
+                        entries.add(RESEARCH_LOG_02);
+                        entries.add(INCIDENT_REPORT_01);
+                        entries.add(SECURITY_MEMO_01);
                     }).build());
 
     private ModItems() {}
@@ -58,6 +85,12 @@ public final class ModItems {
         return Registry.register(Registries.ITEM,
                 new Identifier(ContainmentProtocol.MOD_ID, id),
                 new Item(new Item.Settings().maxCount(1)));
+    }
+
+    private static Item registerDocument(String id, String title, String... lines) {
+        return Registry.register(Registries.ITEM,
+                new Identifier(ContainmentProtocol.MOD_ID, id),
+                new FacilityDocumentItem(new Item.Settings(), title, lines));
     }
 
     private static Item register(String id) {
@@ -69,15 +102,13 @@ public final class ModItems {
     }
 
     public static String getSampleId(Item item) { return SAMPLE_IDS.get(item); }
-
     public static Item getSampleItem(String id) {
         for (Map.Entry<Item, String> entry : SAMPLE_IDS.entrySet()) {
             if (entry.getValue().equals(id)) return entry.getKey();
         }
         return null;
     }
-
     public static void register() {
-        ContainmentProtocol.LOGGER.info("Registered containment protocol sample items and field scanner.");
+        ContainmentProtocol.LOGGER.info("Registered samples, equipment and facility archive documents.");
     }
 }

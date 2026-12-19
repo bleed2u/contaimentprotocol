@@ -201,9 +201,20 @@ public final class SampleLootSystem {
             filled++;
         }
 
+        boolean documentFound = false;
+        if (level >= 2 && !emptySlots.isEmpty() && world.getRandom().nextFloat() < 0.22f) {
+            Item[] archive = {ModItems.RESEARCH_LOG_01, ModItems.RESEARCH_LOG_02,
+                    ModItems.INCIDENT_REPORT_01, ModItems.SECURITY_MEMO_01};
+            Item document = archive[world.getRandom().nextInt(archive.length)];
+            int slot = emptySlots.remove(world.getRandom().nextInt(emptySlots.size()));
+            inventory.setStack(slot, new ItemStack(document, 1));
+            documentFound = true;
+        }
+
         inventory.markDirty();
         state.markLootedCrate(packedPos);
         player.sendMessage(Text.literal("§a[CP] Сканирование завершено. Найдено образцов: " + filled
+                + (documentFound ? " §b| Найден архивный документ." : "")
                 + ". Уровень комплекса: " + level + " | Угроза: " + threat + "%"), false);
     }
 

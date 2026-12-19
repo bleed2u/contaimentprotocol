@@ -1,0 +1,1 @@
+{"variants":{"emergency=false":{"model":"containment_protocol:block/emergency_light_off"},"emergency=true":{"model":"containment_protocol:block/emergency_light_on"}}}
