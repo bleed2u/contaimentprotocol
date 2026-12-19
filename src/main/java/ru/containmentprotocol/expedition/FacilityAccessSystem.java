@@ -32,6 +32,13 @@ public final class FacilityAccessSystem {
                     state.getDoorAccessLevel(upper.asLong()));
             if (required <= 0) return ActionResult.PASS;
 
+            if (state.isFacilityLockdown()) {
+                serverPlayer.sendMessage(Text.literal("§4[ACCESS DENIED] КОМПЛЕКС ЗАБЛОКИРОВАН. Доступ временно запрещён."), true);
+                world.playSound(null, clicked, net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,
+                        net.minecraft.sound.SoundCategory.BLOCKS, 0.6f, 0.55f);
+                return ActionResult.FAIL;
+            }
+
             if (!state.isFacilityPowerOnline()) {
                 serverPlayer.sendMessage(Text.literal("§4[ACCESS DENIED] Нет питания. Электронный замок не отвечает."), true);
                 return ActionResult.FAIL;
