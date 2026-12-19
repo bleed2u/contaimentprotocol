@@ -3,6 +3,7 @@ package ru.containmentprotocol.entity;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
 
@@ -24,31 +25,28 @@ public final class BioAlertSystem {
         ticks = 0;
 
         for (ServerWorld world : server.getWorlds()) {
-            List<HostileEntity> bioUnits = world.getEntitiesByClass(
-                    HostileEntity.class,
-                    new Box(
-                            world.getWorldBorder().getBoundWest(), world.getBottomY(),
-                            world.getWorldBorder().getBoundNorth(),
-                            world.getWorldBorder().getBoundEast(), world.getTopY(),
-                            world.getWorldBorder().getBoundSouth()
-                    ),
-                    BioAlertSystem::isBio
-            );
+            for (ServerPlayerEntity player : world.getPlayers()) {
+                if (player.isSpectator()) continue;
+                List<HostileEntity> bioUnits = world.getEntitiesByClass(
+                        HostileEntity.class, player.getBoundingBox().expand(64.0),
+                        BioAlertSystem::isBio
+                );
 
-            for (HostileEntity spotter : bioUnits) {
-                if (!spotter.isAlive() || spotter.getTarget() == null
-                        || !spotter.getTarget().isAlive()
-                        || !(spotter.getTarget() instanceof PlayerEntity)) {
-                    continue;
-                }
+                for (HostileEntity spotter : bioUnits) {
+                    if (!spotter.isAlive() || spotter.getTarget() == null
+                            || !spotter.getTarget().isAlive()
+                            || !(spotter.getTarget() instanceof PlayerEntity)) {
+                        continue;
+                    }
 
-                PlayerEntity target = (PlayerEntity) spotter.getTarget();
-                Box alertArea = spotter.getBoundingBox().expand(ALERT_RADIUS);
-                for (HostileEntity ally : world.getEntitiesByClass(
-                        HostileEntity.class, alertArea, BioAlertSystem::isBio)) {
-                    if (ally == spotter || !ally.isAlive()) continue;
-                    if (ally.getTarget() == null || !ally.getTarget().isAlive()) {
-                        ally.setTarget(target);
+                    PlayerEntity target = (PlayerEntity) spotter.getTarget();
+                    Box alertArea = spotter.getBoundingBox().expand(ALERT_RADIUS);
+                    for (HostileEntity ally : world.getEntitiesByClass(
+                            HostileEntity.class, alertArea, BioAlertSystem::isBio)) {
+                        if (ally == spotter || !ally.isAlive()) continue;
+                        if (ally.getTarget() == null || !ally.getTarget().isAlive()) {
+                            ally.setTarget(target);
+                        }
                     }
                 }
             }
