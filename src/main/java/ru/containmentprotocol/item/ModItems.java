@@ -75,6 +75,9 @@ public final class ModItems {
                         entries.add(NOISE_LURE);
                         entries.add(REINFORCED_CONTAINER);
                         entries.add(ModBlocks.FACILITY_TERMINAL);
+                        entries.add(ModBlocks.BIOMASS_GROWTH);
+                        entries.add(ModBlocks.BIOMASS_NODE);
+                        entries.add(ModBlocks.GENESIS_PURIFICATION_CONSOLE);
                         entries.add(ModBlocks.FACILITY_POWER_SWITCH);
                         entries.add(ModBlocks.FACILITY_CAMERA);
                         entries.add(ModBlocks.EMERGENCY_LIGHT);
