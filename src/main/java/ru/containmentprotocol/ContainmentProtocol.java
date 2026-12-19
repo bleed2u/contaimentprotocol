@@ -36,11 +36,40 @@ public class ContainmentProtocol implements ModInitializer {
             LOGGER.info("CONTAINMENT PROTOCOL initialized. Phase: {}", state.getPhase().id());
         });
         ServerTickEvents.END_SERVER_TICK.register(this::tickServer);
-        LOGGER.info("CONTAINMENT PROTOCOL v0.7.0 Coordinated Threat loaded.");
+        LOGGER.info("CONTAINMENT PROTOCOL v0.8.0 Facility Response loaded.");
     }
 
     private void tickServer(MinecraftServer server) {
         ProtocolState state = ProtocolState.get(server);
+
+        // The director must tick independently of the expedition HUD/timer.
+        // It internally handles phase transitions and spawn scheduling.
+        enemyDirector.tick(server);
+
+        if (state.getPhase() == ExpeditionPhase.EXPLORATION) {
+            bioAlertSystem.tick(server);
+        }
+
+        if (state.getPhase() == ExpeditionPhase.EXPLORATION
+                || state.getPhase() == ExpeditionPhase.EXTRACTION) {
+            boolean hasParticipants = false;
+            boolean hasLivingParticipant = false;
+            for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                if (player.isSpectator()) continue;
+                hasParticipants = true;
+                if (player.isAlive()) {
+                    hasLivingParticipant = true;
+                    break;
+                }
+            }
+            if (hasParticipants && !hasLivingParticipant) {
+                state.failExpedition();
+                server.getPlayerManager().broadcast(Text.literal(
+                        "§4[CONTAINMENT] КОМАНДА УНИЧТОЖЕНА. Экспедиция провалена, собранные образцы потеряны."), false);
+                return;
+            }
+        }
+
         if (state.getPhase().isActive()) {
             boolean extractionComplete = state.tickExpedition();
             if (extractionComplete) {
