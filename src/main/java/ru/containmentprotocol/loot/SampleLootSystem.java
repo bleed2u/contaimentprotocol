@@ -139,7 +139,7 @@ public final class SampleLootSystem {
                 BlockEntity blockEntity = world.getBlockEntity(task.pos);
                 if (blockEntity instanceof Inventory inventory && !state.isLootedCrate(task.pos.asLong())) {
                     fillContainer(player, world, inventory, task.pos, state);
-                    world.playSound(null, task.pos, SoundEvents.BLOCK_BEACON_ACTIVATE.value(),
+                    world.playSound(null, task.pos, SoundEvents.BLOCK_BEACON_ACTIVATE,
                             SoundCategory.PLAYERS, 0.45F, 1.6F);
                 } else {
                     player.sendMessage(Text.literal("§7[CP] Контейнер недоступен или уже исследован."), true);
