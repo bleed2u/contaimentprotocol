@@ -12,6 +12,8 @@ import ru.containmentprotocol.item.ModItems;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 
 public class ProtocolState extends PersistentState {
     private static final String STORAGE_KEY = "containment_protocol_state";
@@ -24,7 +26,10 @@ public class ProtocolState extends PersistentState {
     private int extractionTicks = 0;
     private int lastPayout = 0;
     private boolean quotaMet = false;
+    private int difficultyLevel = 1;
     private final Map<String, Integer> samples = new HashMap<>();
+    private final Set<Long> lootCrates = new HashSet<>();
+    private final Set<Long> lootedCrates = new HashSet<>();
 
     public static ProtocolState get(MinecraftServer server) {
         return server.getOverworld().getPersistentStateManager().getOrCreate(
@@ -40,7 +45,29 @@ public class ProtocolState extends PersistentState {
     public int getExtractionTicks() { return extractionTicks; }
     public int getLastPayout() { return lastPayout; }
     public boolean isQuotaMet() { return quotaMet; }
+    public int getDifficultyLevel() { return difficultyLevel; }
     public Map<String, Integer> getSamples() { return Map.copyOf(samples); }
+
+    public void setDifficultyLevel(int level) {
+        difficultyLevel = Math.max(1, Math.min(10, level));
+        markDirty();
+    }
+
+    public void registerLootCrate(long pos) {
+        lootCrates.add(pos);
+        lootedCrates.remove(pos);
+        markDirty();
+    }
+
+    public boolean isLootCrate(long pos) { return lootCrates.contains(pos); }
+    public boolean isLootedCrate(long pos) { return lootedCrates.contains(pos); }
+
+    public void markLootedCrate(long pos) {
+        if (lootCrates.contains(pos)) {
+            lootedCrates.add(pos);
+            markDirty();
+        }
+    }
 
     public void startExpedition() {
         phase = ExpeditionPhase.DEPLOYMENT;
@@ -187,6 +214,9 @@ public class ProtocolState extends PersistentState {
         nbt.putInt("ExtractionTicks", extractionTicks);
         nbt.putInt("LastPayout", lastPayout);
         nbt.putBoolean("QuotaMet", quotaMet);
+        nbt.putInt("DifficultyLevel", difficultyLevel);
+        nbt.putLongArray("LootCrates", lootCrates.stream().mapToLong(Long::longValue).toArray());
+        nbt.putLongArray("LootedCrates", lootedCrates.stream().mapToLong(Long::longValue).toArray());
         NbtCompound sampleNbt = new NbtCompound();
         samples.forEach(sampleNbt::putInt);
         nbt.put("Samples", sampleNbt);
@@ -204,6 +234,9 @@ public class ProtocolState extends PersistentState {
         state.extractionTicks = nbt.getInt("ExtractionTicks");
         state.lastPayout = nbt.getInt("LastPayout");
         state.quotaMet = nbt.getBoolean("QuotaMet");
+        if (nbt.contains("DifficultyLevel")) state.difficultyLevel = Math.max(1, Math.min(10, nbt.getInt("DifficultyLevel")));
+        for (long pos : nbt.getLongArray("LootCrates")) state.lootCrates.add(pos);
+        for (long pos : nbt.getLongArray("LootedCrates")) state.lootedCrates.add(pos);
         NbtCompound sampleNbt = nbt.getCompound("Samples");
         for (String key : sampleNbt.getKeys()) state.samples.put(key, sampleNbt.getInt(key));
         return state;
