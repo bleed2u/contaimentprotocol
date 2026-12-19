@@ -3,7 +3,6 @@ package ru.containmentprotocol.expedition;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.item.Item;
 import net.minecraft.particle.ParticleTypes;
@@ -49,10 +48,17 @@ public final class FacilityAccessSystem {
 
             BlockState lowerState = world.getBlockState(lower);
             if (!(lowerState.getBlock() instanceof DoorBlock)) return ActionResult.FAIL;
-            boolean opening = !lowerState.get(DoorBlock.OPEN);
-            world.setBlockState(lower, lowerState.with(DoorBlock.OPEN, opening), 3);
             BlockState upperState = world.getBlockState(upper);
-            if (upperState.getBlock() instanceof DoorBlock) {
+            boolean hasUpperHalf = upperState.getBlock() instanceof DoorBlock
+                    && upperState.get(DoorBlock.HALF) == DoubleBlockHalf.UPPER;
+
+            // If the two halves got out of sync, prefer opening and synchronize both.
+            // Close only when both halves already report OPEN.
+            boolean opening = !(lowerState.get(DoorBlock.OPEN)
+                    && (!hasUpperHalf || upperState.get(DoorBlock.OPEN)));
+
+            world.setBlockState(lower, lowerState.with(DoorBlock.OPEN, opening), 3);
+            if (hasUpperHalf) {
                 world.setBlockState(upper, upperState.with(DoorBlock.OPEN, opening), 3);
             }
             world.playSound(null, clicked, opening ? net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_OPEN
@@ -62,7 +68,7 @@ public final class FacilityAccessSystem {
                     clicked.getX() + 0.5, clicked.getY() + 1.0, clicked.getZ() + 0.5,
                     6, 0.15, 0.2, 0.15, 0.01);
             serverPlayer.sendMessage(Text.literal(opening
-                    ? "§a[ACCESS GRANTED] Доступ разрешён. Уровень карты: " + cardLevel
+                    ? "§a[ACCESS GRANTED] Дверь открыта. Уровень карты: " + cardLevel
                     : "§7[ACCESS] Дверь закрыта."), true);
             return ActionResult.SUCCESS;
         });
