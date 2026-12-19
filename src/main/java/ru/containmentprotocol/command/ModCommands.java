@@ -18,6 +18,7 @@ import ru.containmentprotocol.data.ProtocolState;
 import ru.containmentprotocol.economy.SampleRegistry;
 import ru.containmentprotocol.entity.ModEntities;
 import ru.containmentprotocol.expedition.ExpeditionPhase;
+import ru.containmentprotocol.expedition.FacilityProfile;
 
 public final class ModCommands {
     private ModCommands() {}
@@ -31,6 +32,13 @@ public final class ModCommands {
         root.then(CommandManager.literal("explore").executes(c -> explore(c.getSource())));
         root.then(CommandManager.literal("extract").executes(c -> extract(c.getSource())));
         root.then(CommandManager.literal("reset").executes(c -> reset(c.getSource())));
+
+        root.then(CommandManager.literal("facility")
+                .then(CommandManager.literal("status").executes(c -> facilityStatus(c.getSource())))
+                .then(CommandManager.literal("set")
+                        .then(CommandManager.argument("profile", StringArgumentType.word())
+                                .executes(c -> setFacilityProfile(c.getSource(),
+                                        StringArgumentType.getString(c, "profile"))))));
 
         root.then(CommandManager.literal("door")
                 .then(CommandManager.literal("set")
@@ -102,6 +110,31 @@ public final class ModCommands {
         dispatcher.register(root);
     }
 
+
+    private static int facilityStatus(ServerCommandSource source) {
+        ProtocolState state = ProtocolState.get(source.getServer());
+        source.sendFeedback(() -> Text.literal("[CP] Активный комплекс: "
+                + state.getFacilityProfile().displayName() + " (" + state.getFacilityProfile().id() + ")"), false);
+        return 1;
+    }
+
+    private static int setFacilityProfile(ServerCommandSource source, String id) {
+        FacilityProfile profile = FacilityProfile.byId(id);
+        if (profile == null || !profile.isAvailable()) {
+            source.sendError(Text.literal("[CP] Неизвестный или пока недоступный профиль. Сейчас доступны: bios, genesis."));
+            return 0;
+        }
+        ProtocolState state = ProtocolState.get(source.getServer());
+        if (state.getPhase().isActive()) {
+            source.sendError(Text.literal("[CP] Нельзя менять комплекс во время активной экспедиции."));
+            return 0;
+        }
+        state.setFacilityProfile(profile);
+        source.sendFeedback(() -> Text.literal("§d[CP] Выбран комплекс: " + profile.displayName()
+                + ". Профиль будет применён к следующей экспедиции."), true);
+        return 1;
+    }
+
     private static int status(ServerCommandSource source) {
         ProtocolState s = ProtocolState.get(source.getServer());
         source.sendFeedback(() -> Text.literal("CONTAINMENT PROTOCOL | phase=" + s.getPhase().id()
@@ -109,6 +142,7 @@ public final class ModCommands {
                 + " | cargo=$" + s.getCargoValue() + " | threat=" + s.getThreatLevel()
                 + "% | expedition=" + s.getExpeditionNumber()
                 + " | extraction=" + (s.getExtractionTicks() / 20) + "s"
+                + " | facility=" + s.getFacilityProfile().id()
                 + " | power=" + (s.isFacilityPowerOnline() ? "ONLINE" : "OFFLINE")
                 + " | lockdown=" + (s.isFacilityLockdown() ? "ACTIVE" : "INACTIVE")), false);
         return 1;
