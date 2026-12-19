@@ -29,10 +29,25 @@ public final class SampleLootSystem {
                 return ActionResult.PASS;
             }
 
+            boolean usingScanner = player.getStackInHand(hand).isOf(ModItems.FIELD_SCANNER);
             ProtocolState state = ProtocolState.get(serverPlayer.getServer());
+
+            if (usingScanner && state.getPhase() != ExpeditionPhase.EXPLORATION) {
+                serverPlayer.sendMessage(Text.literal("§7[CP] Сканер активен только во время исследования комплекса."), true);
+                return ActionResult.PASS;
+            }
+
             long packedPos = hit.getBlockPos().asLong();
+            if (usingScanner && !state.isLootCrate(packedPos)) {
+                state.registerLootCrate(packedPos);
+                serverPlayer.sendMessage(Text.literal("§b[CP] Сканирование завершено. Обнаружен потенциальный биоматериал."), true);
+            }
+
             if (state.getPhase() != ExpeditionPhase.EXPLORATION
                     || !state.isLootCrate(packedPos) || state.isLootedCrate(packedPos)) {
+                if (usingScanner && state.isLootedCrate(packedPos)) {
+                    serverPlayer.sendMessage(Text.literal("§7[CP] Контейнер уже исследован. Новых образцов не обнаружено."), true);
+                }
                 return ActionResult.PASS;
             }
 
@@ -42,7 +57,7 @@ public final class SampleLootSystem {
             }
 
             if (emptySlots.isEmpty()) {
-                serverPlayer.sendMessage(Text.literal("§7[CP] Контейнер пуст, свободного места для находок нет."), false);
+                serverPlayer.sendMessage(Text.literal("§7[CP] Нет свободных слотов для найденных образцов. Освободите место и повторите сканирование."), false);
                 return ActionResult.PASS;
             }
 
@@ -75,7 +90,7 @@ public final class SampleLootSystem {
 
             inventory.markDirty();
             state.markLootedCrate(packedPos);
-            serverPlayer.sendMessage(Text.literal("§b[CP] Найдено образцов: " + filled
+            serverPlayer.sendMessage(Text.literal("§b[CP] Сканирование завершено. Найдено образцов: " + filled
                     + ". Уровень комплекса: " + level + " | Угроза: " + threat + "%"), false);
             return ActionResult.PASS;
         });
