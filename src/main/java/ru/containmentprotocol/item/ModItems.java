@@ -21,6 +21,9 @@ public final class ModItems {
     public static final Item SAMPLE_ORGAN = register("sample_organ");
     public static final Item SAMPLE_INFECTED_CORE = register("sample_infected_core");
     public static final Item SAMPLE_PRIMARY_CULTURE = register("sample_primary_culture");
+    public static final Item ACCESS_CARD_1 = registerEquipment("access_card_1");
+    public static final Item ACCESS_CARD_2 = registerEquipment("access_card_2");
+    public static final Item ACCESS_CARD_3 = registerEquipment("access_card_3");
     public static final Item FIELD_SCANNER = Registry.register(Registries.ITEM,
             new Identifier(ContainmentProtocol.MOD_ID, "field_scanner"),
             new Item(new Item.Settings().maxCount(1)));
@@ -32,6 +35,9 @@ public final class ModItems {
                     .icon(() -> new ItemStack(FIELD_SCANNER))
                     .entries((context, entries) -> {
                         entries.add(FIELD_SCANNER);
+                        entries.add(ACCESS_CARD_1);
+                        entries.add(ACCESS_CARD_2);
+                        entries.add(ACCESS_CARD_3);
                         entries.add(SAMPLE_TISSUE);
                         entries.add(SAMPLE_BLOOD);
                         entries.add(SAMPLE_PARASITE);
@@ -41,6 +47,12 @@ public final class ModItems {
                     }).build());
 
     private ModItems() {}
+
+    private static Item registerEquipment(String id) {
+        return Registry.register(Registries.ITEM,
+                new Identifier(ContainmentProtocol.MOD_ID, id),
+                new Item(new Item.Settings().maxCount(1)));
+    }
 
     private static Item register(String id) {
         Item item = Registry.register(Registries.ITEM,
