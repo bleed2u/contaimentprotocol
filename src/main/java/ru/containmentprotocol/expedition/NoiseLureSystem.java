@@ -53,7 +53,7 @@ public final class NoiseLureSystem {
             while (iterator.hasNext()) {
                 Map.Entry<ServerWorld, Lure> entry = iterator.next();
                 entry.getValue().ticks--;
-                if (entry.getValue().ticks <= 0 || !server.getWorlds().contains(entry.getKey())) iterator.remove();
+                if (entry.getValue().ticks <= 0) iterator.remove();
             }
         });
     }
