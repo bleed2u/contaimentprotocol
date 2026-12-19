@@ -39,7 +39,7 @@ public final class ModCommands {
                                 .then(CommandManager.argument("count", IntegerArgumentType.integer(1, 64))
                                         .executes(c -> addSample(c.getSource(), StringArgumentType.getString(c, "sample_id"),
                                                 IntegerArgumentType.getInteger(c, "count"))))))
-                        .then(CommandManager.literal("sell").executes(c -> sellSamples(c.getSource()))));
+                        .then(CommandManager.literal("sell").executes(c -> sellSamples(c.getSource())))));
     }
 
     private static int status(ServerCommandSource source) {
