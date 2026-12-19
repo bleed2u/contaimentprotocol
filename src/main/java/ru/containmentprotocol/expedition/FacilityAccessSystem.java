@@ -1,0 +1,83 @@
+package ru.containmentprotocol.expedition;
+
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.item.Item;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.math.BlockPos;
+import ru.containmentprotocol.data.ProtocolState;
+import ru.containmentprotocol.item.ModItems;
+
+public final class FacilityAccessSystem {
+    private FacilityAccessSystem() {}
+
+    public static void register() {
+        UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+            if (world.isClient || !(player instanceof ServerPlayerEntity serverPlayer)) return ActionResult.PASS;
+            BlockPos clicked = hit.getBlockPos();
+            BlockState clickedState = world.getBlockState(clicked);
+            if (!(clickedState.getBlock() instanceof DoorBlock)) return ActionResult.PASS;
+
+            BlockPos lower = clickedState.get(DoorBlock.HALF) == DoubleBlockHalf.UPPER
+                    ? clicked.down() : clicked;
+            BlockPos upper = lower.up();
+            ProtocolState state = ProtocolState.get(serverPlayer.getServer());
+            int required = Math.max(state.getDoorAccessLevel(lower.asLong()),
+                    state.getDoorAccessLevel(upper.asLong()));
+            if (required <= 0) return ActionResult.PASS;
+
+            if (!state.isFacilityPowerOnline()) {
+                serverPlayer.sendMessage(Text.literal("§4[ACCESS DENIED] Нет питания. Электронный замок не отвечает."), true);
+                return ActionResult.FAIL;
+            }
+
+            int cardLevel = getCardLevel(serverPlayer);
+            if (cardLevel < required) {
+                serverPlayer.sendMessage(Text.literal("§c[ACCESS DENIED] Требуется карта доступа уровня "
+                        + required + ". Ваш уровень: " + (cardLevel == 0 ? "нет карты" : cardLevel) + "."), true);
+                world.playSound(null, clicked, net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,
+                        net.minecraft.sound.SoundCategory.BLOCKS, 0.5f, 0.7f);
+                return ActionResult.FAIL;
+            }
+
+            BlockState lowerState = world.getBlockState(lower);
+            if (!(lowerState.getBlock() instanceof DoorBlock)) return ActionResult.FAIL;
+            boolean opening = !lowerState.get(DoorBlock.OPEN);
+            world.setBlockState(lower, lowerState.with(DoorBlock.OPEN, opening), 3);
+            BlockState upperState = world.getBlockState(upper);
+            if (upperState.getBlock() instanceof DoorBlock) {
+                world.setBlockState(upper, upperState.with(DoorBlock.OPEN, opening), 3);
+            }
+            world.playSound(null, clicked, opening ? net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_OPEN
+                            : net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,
+                    net.minecraft.sound.SoundCategory.BLOCKS, 1.0f, 1.0f);
+            world.addParticle(ParticleTypes.ELECTRIC_SPARK, clicked.getX() + 0.5,
+                    clicked.getY() + 1.0, clicked.getZ() + 0.5, 0, 0.02, 0);
+            serverPlayer.sendMessage(Text.literal(opening
+                    ? "§a[ACCESS GRANTED] Доступ разрешён. Уровень карты: " + cardLevel
+                    : "§7[ACCESS] Дверь закрыта."), true);
+            return ActionResult.SUCCESS;
+        });
+    }
+
+    private static int getCardLevel(ServerPlayerEntity player) {
+        if (has(player, ModItems.ACCESS_CARD_3)) return 3;
+        if (has(player, ModItems.ACCESS_CARD_2)) return 2;
+        if (has(player, ModItems.ACCESS_CARD_1)) return 1;
+        return 0;
+    }
+
+    private static boolean has(ServerPlayerEntity player, Item item) {
+        if (player.getMainHandStack().isOf(item) || player.getOffHandStack().isOf(item)) return true;
+        for (int slot = 0; slot < player.getInventory().size(); slot++) {
+            if (player.getInventory().getStack(slot).isOf(item)) return true;
+        }
+        return false;
+    }
+}
