@@ -79,9 +79,7 @@ public final class EnemyDirector {
     }
 
     private static boolean isProtocolEnemy(HostileEntity entity) {
-        return entity instanceof Bio01Entity
-                || entity instanceof Bio02Entity
-                || entity instanceof Bio03Entity;
+        return BioAlertSystem.isBio(entity);
     }
 
     private boolean spawnEncounter(MinecraftServer server, FacilityProfile profile) {
@@ -92,7 +90,7 @@ public final class EnemyDirector {
 
         ServerPlayerEntity target = players.get(server.getOverworld().getRandom().nextInt(players.size()));
         ServerWorld world = target.getServerWorld();
-        EntityType<? extends HostileEntity> type = selectEnemy(profile);
+        EntityType<? extends HostileEntity> type = selectEnemy(profile, world.getRandom());
         Entity entity = type.create(world);
         if (entity == null) return false;
 
@@ -114,12 +112,12 @@ public final class EnemyDirector {
         return true;
     }
 
-    private EntityType<? extends HostileEntity> selectEnemy(FacilityProfile profile) {
+    private EntityType<? extends HostileEntity> selectEnemy(FacilityProfile profile, net.minecraft.util.math.random.Random random) {
         return switch (profile) {
-            case BIOS -> ModEntities.BIO_01;       // Наблюдатель
-            case GENESIS -> ModEntities.BIO_03;    // Слепой
-            case MEDEA -> ModEntities.BIO_02;      // Эхо
-            case ZERO -> ModEntities.BIO_01;       // Искажённый Наблюдатель — отдельная форма будет добавлена на этапе НУЛЬ
+            case BIOS -> random.nextBoolean() ? ModEntities.BIO_01 : ModEntities.BIO_05;
+            case GENESIS -> random.nextBoolean() ? ModEntities.BIO_03 : ModEntities.BIO_04;
+            case MEDEA -> ModEntities.BIO_02;
+            case ZERO -> ModEntities.BIO_01;
         };
     }
 
