@@ -115,9 +115,13 @@ public final class EnemyDirector {
     private EntityType<? extends HostileEntity> selectEnemy(FacilityProfile profile, net.minecraft.util.math.random.Random random) {
         return switch (profile) {
             case BIOS -> random.nextBoolean() ? ModEntities.BIO_01 : ModEntities.BIO_05;
-            case GENESIS -> random.nextBoolean() ? ModEntities.BIO_03 : ModEntities.BIO_04;
-            case MEDEA -> ModEntities.BIO_02;
-            case ZERO -> ModEntities.BIO_01;
+            case GENESIS -> switch (random.nextInt(3)) {
+                case 0 -> ModEntities.BIO_03;
+                case 1 -> ModEntities.BIO_04;
+                default -> ModEntities.BIO_07;
+            };
+            case MEDEA -> random.nextBoolean() ? ModEntities.BIO_02 : ModEntities.BIO_08;
+            case ZERO -> random.nextBoolean() ? ModEntities.BIO_01 : ModEntities.BIO_02;
         };
     }
 
