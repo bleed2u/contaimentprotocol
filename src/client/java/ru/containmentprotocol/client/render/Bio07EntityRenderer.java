@@ -9,7 +9,7 @@ import net.minecraft.util.Identifier;
 import ru.containmentprotocol.entity.Bio07Entity;
 
 public class Bio07EntityRenderer extends MobEntityRenderer<Bio07Entity, ZombieEntityModel<Bio07Entity>> {
-    private static final Identifier TEXTURE = new Identifier("minecraft", "textures/entity/husk.png");
+    private static final Identifier TEXTURE = new Identifier("minecraft", "textures/entity/zombie/husk.png");
     public Bio07EntityRenderer(EntityRendererFactory.Context context) {
         super(context, new ZombieEntityModel<>(context.getPart(EntityModelLayers.ZOMBIE)), 1.0f);
     }
