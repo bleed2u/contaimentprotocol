@@ -1,7 +1,6 @@
 package ru.containmentprotocol.item;
 
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
@@ -11,7 +10,11 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import ru.containmentprotocol.ContainmentProtocol;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public final class ModItems {
+    private static final Map<Item, String> SAMPLE_IDS = new HashMap<>();
     public static final Item SAMPLE_TISSUE = register("sample_tissue");
     public static final Item SAMPLE_BLOOD = register("sample_blood");
     public static final Item SAMPLE_PARASITE = register("sample_parasite");
@@ -31,18 +34,28 @@ public final class ModItems {
                         entries.add(SAMPLE_ORGAN);
                         entries.add(SAMPLE_INFECTED_CORE);
                         entries.add(SAMPLE_PRIMARY_CULTURE);
-                    })
-                    .build());
+                    }).build());
 
     private ModItems() {}
 
     private static Item register(String id) {
-        return Registry.register(Registries.ITEM,
+        Item item = Registry.register(Registries.ITEM,
                 new Identifier(ContainmentProtocol.MOD_ID, id),
                 new Item(new Item.Settings().maxCount(16)));
+        SAMPLE_IDS.put(item, id.substring("sample_".length()));
+        return item;
+    }
+
+    public static String getSampleId(Item item) { return SAMPLE_IDS.get(item); }
+
+    public static Item getSampleItem(String id) {
+        for (Map.Entry<Item, String> entry : SAMPLE_IDS.entrySet()) {
+            if (entry.getValue().equals(id)) return entry.getKey();
+        }
+        return null;
     }
 
     public static void register() {
-        ContainmentProtocol.LOGGER.info("Registering containment protocol items and item group.");
+        ContainmentProtocol.LOGGER.info("Registered containment protocol sample items.");
     }
 }
