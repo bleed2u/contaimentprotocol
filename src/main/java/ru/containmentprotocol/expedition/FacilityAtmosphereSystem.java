@@ -36,6 +36,11 @@ public final class FacilityAtmosphereSystem {
             if (world.isClient) return ActionResult.SUCCESS;
             if (!(player instanceof ServerPlayerEntity operator)) return ActionResult.PASS;
 
+            ProtocolState state = ProtocolState.get(operator.getServer());
+            if (!state.isCameraSystemOnline()) {
+                operator.sendMessage(Text.literal("§c[SECURITY CAMERA] Система наблюдения отключена."), true);
+                return ActionResult.SUCCESS;
+            }
             BlockPos camera = hit.getBlockPos();
             Box view = new Box(camera).expand(32.0, 16.0, 32.0);
             List<ServerPlayerEntity> personnel = operator.getServerWorld().getPlayers(p ->
