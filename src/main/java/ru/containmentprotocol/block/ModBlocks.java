@@ -47,9 +47,8 @@ public final class ModBlocks {
     }
 
     private static DoorBlock registerDoor(String id) {
-        DoorBlock block = new DoorBlock(BlockSetType.IRON,
-                AbstractBlock.Settings.copy(Blocks.IRON_DOOR)
-                        .strength(5.0f, 6.0f).requiresTool().nonOpaque());
+        DoorBlock block = new DoorBlock(AbstractBlock.Settings.copy(Blocks.IRON_DOOR)
+                .strength(5.0f, 6.0f).requiresTool().nonOpaque(), BlockSetType.IRON);
         Identifier identifier = new Identifier(ContainmentProtocol.MOD_ID, id);
         Registry.register(Registries.BLOCK, identifier, block);
         Registry.register(Registries.ITEM, identifier, new TallBlockItem(block, new Item.Settings()));
