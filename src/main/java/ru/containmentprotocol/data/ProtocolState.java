@@ -52,6 +52,7 @@ public class ProtocolState extends PersistentState {
     public boolean isFacilityPowerOnline() { return facilityPowerOnline; }
     public boolean isFacilityLockdown() { return facilityLockdown; }
     public int getDoorAccessLevel(long pos) { return securedDoors.getOrDefault(pos, 0); }
+    public Map<Long, Integer> getSecuredDoors() { return Map.copyOf(securedDoors); }
 
     public void setDoorAccessLevel(long pos, int level) {
         if (level <= 0) securedDoors.remove(pos);
