@@ -4,6 +4,8 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.block.Blocks;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
@@ -23,6 +25,11 @@ public final class ModCommands {
                 .then(CommandManager.literal("explore").executes(c -> explore(c.getSource())))
                 .then(CommandManager.literal("extract").executes(c -> extract(c.getSource())))
                 .then(CommandManager.literal("reset").executes(c -> reset(c.getSource())))
+                .then(CommandManager.literal("level").then(CommandManager.literal("set")
+                        .then(CommandManager.argument("level", IntegerArgumentType.integer(1, 10))
+                                .executes(c -> setLevel(c.getSource(), IntegerArgumentType.getInteger(c, "level"))))))
+                .then(CommandManager.literal("loot").then(CommandManager.literal("place")
+                        .executes(c -> placeLootCrate(c.getSource())))
                 .then(CommandManager.literal("bio").then(CommandManager.literal("spawn")
                         .then(CommandManager.literal("bio_01").executes(c -> spawnBio01(c.getSource())))))
                 .then(CommandManager.literal("quota").then(CommandManager.literal("set")
@@ -97,6 +104,20 @@ public final class ModCommands {
         BlockPos pos = BlockPos.ofFloored(source.getPosition()).offset(source.getPlayer() == null
                 ? net.minecraft.util.math.Direction.SOUTH : source.getPlayer().getHorizontalFacing(), 3);
         entity.refreshPositionAndAngles(pos, source.getRotation().y, 0.0f);
+        int level = ProtocolState.get(source.getServer()).getDifficultyLevel();
+        double health = 20.0 + (level - 1) * 4.0;
+        double damage = 3.0 + (level - 1) * 0.75;
+        double speed = 0.23 + (level - 1) * 0.012;
+        if (entity.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH) != null) {
+            entity.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(health);
+        }
+        if (entity.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE) != null) {
+            entity.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(damage);
+        }
+        if (entity.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED) != null) {
+            entity.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(speed);
+        }
+        ((net.minecraft.entity.mob.MobEntity) entity).setHealth((float) health);
         entity.setCustomName(Text.translatable("entity.containment_protocol.bio_01"));
         entity.setCustomNameVisible(true);
         ((net.minecraft.entity.mob.MobEntity) entity).setPersistent();
@@ -105,6 +126,29 @@ public final class ModCommands {
             return 0;
         }
         source.sendFeedback(() -> Text.literal("§4[CP] BIO-01 обнаружен. Держи дистанцию."), true);
+        return 1;
+    }
+
+    private static int setLevel(ServerCommandSource source, int level) {
+        ProtocolState.get(source.getServer()).setDifficultyLevel(level);
+        source.sendFeedback(() -> Text.literal("§c[CP] Уровень комплекса установлен: " + level
+                + ". Сила новых BIO-01 будет соответствовать уровню."), true);
+        return 1;
+    }
+
+    private static int placeLootCrate(ServerCommandSource source) {
+        if (source.getPlayer() == null) {
+            source.sendError(Text.literal("[CP] Команду нужно выполнить игроком."));
+            return 0;
+        }
+        BlockPos pos = BlockPos.ofFloored(source.getPosition())
+                .offset(source.getPlayer().getHorizontalFacing(), 2);
+        if (!source.getWorld().setBlockState(pos, Blocks.BARREL.getDefaultState())) {
+            source.sendError(Text.literal("[CP] Не удалось разместить контейнер."));
+            return 0;
+        }
+        ProtocolState.get(source.getServer()).registerLootCrate(pos.asLong());
+        source.sendFeedback(() -> Text.literal("§b[CP] Контейнер с образцами размещён. Открой его во время исследования."), false);
         return 1;
     }
 
