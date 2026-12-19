@@ -243,3 +243,13 @@ ID образцов: tissue, blood, parasite, organ, infected_core, primary_cult
 - Facility power can be toggled from the terminal during exploration.
 - Difficulty can be raised or lowered from the terminal before an expedition (levels 1–10).
 - All terminal actions are validated server-side and require the player to remain near the actual terminal block.
+
+
+## v0.19.0 — Протокол блокировки комплекса
+
+- В терминал добавлено управление аварийной блокировкой комплекса.
+- При активной блокировке все двери, защищённые системой карт доступа, запрещают проход независимо от уровня карты.
+- Блокировку можно включать и снимать во время исследования при работающем питании.
+- Состояние блокировки сохраняется в мире, отображается в терминале, HUD и команде `/cp status`.
+- При запуске новой экспедиции или сбросе текущей блокировка снимается.
+- Терминал показывает манифест каждого типа образцов и процент выполнения квоты, а также позволяет вручную обновлять данные.
