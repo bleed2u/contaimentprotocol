@@ -9,6 +9,8 @@ import org.slf4j.LoggerFactory;
 import ru.containmentprotocol.client.render.Bio01EntityRenderer;
 import ru.containmentprotocol.client.render.Bio02EntityRenderer;
 import ru.containmentprotocol.client.render.Bio03EntityRenderer;
+import ru.containmentprotocol.client.render.Bio04EntityRenderer;
+import ru.containmentprotocol.client.render.Bio05EntityRenderer;
 import ru.containmentprotocol.entity.ModEntities;
 import ru.containmentprotocol.expedition.FacilityTerminalSystem;
 
@@ -20,6 +22,8 @@ public class ContainmentProtocolClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.BIO_01, Bio01EntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.BIO_02, Bio02EntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.BIO_03, Bio03EntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.BIO_04, Bio04EntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.BIO_05, Bio05EntityRenderer::new);
 
         ClientPlayNetworking.registerGlobalReceiver(FacilityTerminalSystem.OPEN_TERMINAL,
                 (client, handler, buf, responseSender) -> {
