@@ -41,6 +41,18 @@ public class FacilityTerminalScreen extends Screen {
         int buttonWidth = 150;
         int gap = 12;
 
+        ButtonWidget lowerDifficulty = ButtonWidget.builder(Text.literal("−"),
+                button -> sendAction("difficulty_down"))
+                .dimensions(left + 278, top + 58, 20, 20).build();
+        lowerDifficulty.active = !isActivePhase();
+        addDrawableChild(lowerDifficulty);
+
+        ButtonWidget raiseDifficulty = ButtonWidget.builder(Text.literal("+"),
+                button -> sendAction("difficulty_up"))
+                .dimensions(left + 302, top + 58, 20, 20).build();
+        raiseDifficulty.active = !isActivePhase();
+        addDrawableChild(raiseDifficulty);
+
         addDrawableChild(ButtonWidget.builder(Text.literal("ЗАПУСТИТЬ ЭКСПЕДИЦИЮ"),
                 button -> sendAction("start"))
                 .dimensions(left + 14, top + 190, buttonWidth, 20)
@@ -97,7 +109,7 @@ public class FacilityTerminalScreen extends Screen {
                 left + 14, top + 28, 0xFF9AA6B2);
         context.drawTextWithShadow(textRenderer, "EXPEDITION STATUS", left + 14, top + 53, 0xFF8F9BA8);
         context.drawTextWithShadow(textRenderer, phase.replace('_', ' ').toUpperCase(), left + 14, top + 67, 0xFFFFFFFF);
-        context.drawTextWithShadow(textRenderer, "DIFFICULTY  " + difficulty + " / 10", left + 190, top + 67, 0xFFE6C66B);
+        context.drawTextWithShadow(textRenderer, "LEVEL  " + difficulty + " / 10", left + 190, top + 67, 0xFFE6C66B);
 
         context.drawTextWithShadow(textRenderer, "FACILITY POWER", left + 14, top + 91, 0xFF8F9BA8);
         context.drawTextWithShadow(textRenderer, powerOnline ? "ONLINE" : "OFFLINE", left + 14, top + 105,
