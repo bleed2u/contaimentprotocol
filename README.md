@@ -234,3 +234,12 @@ ID образцов: tissue, blood, parasite, organ, infected_core, primary_cult
 ## Сборка
 
 Требуется JDK 17. Выполни gradle build; JAR появится в build/libs.
+
+
+## v0.18.0 — Interactive Facility Terminal
+
+- Terminal now opens a synchronized multiplayer dashboard with expedition phase, difficulty, biological threat, facility power, cargo value, quota, team balance and online player count.
+- Expedition controls are available directly in the terminal: launch an expedition, begin exploration and initiate extraction.
+- Facility power can be toggled from the terminal during exploration.
+- Difficulty can be raised or lowered from the terminal before an expedition (levels 1–10).
+- All terminal actions are validated server-side and require the player to remain near the actual terminal block.
