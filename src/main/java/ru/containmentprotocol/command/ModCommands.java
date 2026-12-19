@@ -278,40 +278,32 @@ public final class ModCommands {
     }
 
     private static int spawnBioForLevel(ServerCommandSource source) {
-        int level = ProtocolState.get(source.getServer()).getDifficultyLevel();
+        FacilityProfile profile = ProtocolState.get(source.getServer()).getFacilityProfile();
         Entity entity;
         String bioName;
-
-        if (level <= 2) {
-            entity = ModEntities.BIO_01.create(source.getWorld());
-            bioName = "BIO-01 — Сталкер";
-        } else if (level <= 5) {
-            entity = ModEntities.BIO_02.create(source.getWorld());
-            bioName = "BIO-02 — Преследователь";
-        } else {
-            entity = ModEntities.BIO_03.create(source.getWorld());
-            bioName = "BIO-03 — Тяжёлый";
+        switch (profile) {
+            case BIOS -> { entity = ModEntities.BIO_01.create(source.getWorld()); bioName = "BIO-01 — Наблюдатель"; }
+            case GENESIS -> { entity = ModEntities.BIO_03.create(source.getWorld()); bioName = "BIO-03 — Слепой"; }
+            case MEDEA -> { entity = ModEntities.BIO_02.create(source.getWorld()); bioName = "BIO-02 — Эхо"; }
+            case ZERO -> { entity = ModEntities.BIO_01.create(source.getWorld()); bioName = "BIO-01 — Искажённый Наблюдатель"; }
+            default -> { source.sendError(Text.literal("[CP] Для выбранного комплекса нет доступного BIO-профиля.")); return 0; }
         }
-
         if (entity == null) {
-            source.sendError(Text.literal("[CP] Не удалось создать противника."));
+            source.sendError(Text.literal("[CP] Не удалось создать биологический объект."));
             return 0;
         }
-
         BlockPos pos = BlockPos.ofFloored(source.getPosition()).offset(source.getPlayer() == null
                 ? net.minecraft.util.math.Direction.SOUTH : source.getPlayer().getHorizontalFacing(), 3);
         entity.refreshPositionAndAngles(pos, source.getRotation().y, 0.0f);
         entity.setCustomName(Text.literal(bioName));
         entity.setCustomNameVisible(true);
         ((net.minecraft.entity.mob.MobEntity) entity).setPersistent();
-
         if (!source.getWorld().spawnEntity(entity)) {
-            source.sendError(Text.literal("[CP] Не удалось заспавнить " + bioName + "."));
+            source.sendError(Text.literal("[CP] Не удалось создать " + bioName + "."));
             return 0;
         }
-
-        String selected = bioName;
-        source.sendFeedback(() -> Text.literal("§4[CP] Уровень " + level + ": обнаружен " + selected + "."), true);
+        source.sendFeedback(() -> Text.literal("§4[CP] Комплекс " + profile.displayName()
+                + ": обнаружен " + bioName + "."), true);
         return 1;
     }
 
