@@ -1,8 +1,8 @@
 # CONTAINMENT PROTOCOL
 
-**Minecraft Java 1.20.1 · Fabric · v0.16.0 Dedicated Facility Blocks**
+**Minecraft Java 1.20.1 · Fabric · v0.17.0 Dedicated Facility Blocks**
 
-## v0.16.0 — Dedicated Facility Blocks
+## v0.17.0 — Dedicated Facility Blocks
 
 - Добавлены отдельные блоки CONTAINMENT PROTOCOL: «Терминал комплекса» и «Переключатель питания».
 - У блоков собственные ID, предметы, модели, blockstates и пиксельные текстуры 16×16.
