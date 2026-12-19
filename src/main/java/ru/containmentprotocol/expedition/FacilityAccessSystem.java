@@ -1,5 +1,4 @@
 package ru.containmentprotocol.expedition;
-
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
@@ -11,96 +10,24 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
+import ru.containmentprotocol.block.ModBlocks;
 import ru.containmentprotocol.data.ProtocolState;
 import ru.containmentprotocol.item.ModItems;
-
 public final class FacilityAccessSystem {
-    private FacilityAccessSystem() {}
-
-    public static void register() {
-        UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
-            if (world.isClient || !(player instanceof ServerPlayerEntity serverPlayer)) return ActionResult.PASS;
-            BlockPos clicked = hit.getBlockPos();
-            BlockState clickedState = world.getBlockState(clicked);
-            if (!(clickedState.getBlock() instanceof DoorBlock)) return ActionResult.PASS;
-
-            BlockPos lower = clickedState.get(DoorBlock.HALF) == DoubleBlockHalf.UPPER
-                    ? clicked.down() : clicked;
-            BlockPos upper = lower.up();
-            ProtocolState state = ProtocolState.get(serverPlayer.getServer());
-            int required = Math.max(state.getDoorAccessLevel(lower.asLong()),
-                    state.getDoorAccessLevel(upper.asLong()));
-            if (required <= 0) return ActionResult.PASS;
-
-            if (state.isFacilityLockdown()) {
-                BlockState lockedLower = world.getBlockState(lower);
-                if (lockedLower.getBlock() instanceof DoorBlock && lockedLower.get(DoorBlock.OPEN)) {
-                    world.setBlockState(lower, lockedLower.with(DoorBlock.OPEN, false), 3);
-                }
-                BlockState lockedUpper = world.getBlockState(upper);
-                if (lockedUpper.getBlock() instanceof DoorBlock && lockedUpper.get(DoorBlock.OPEN)) {
-                    world.setBlockState(upper, lockedUpper.with(DoorBlock.OPEN, false), 3);
-                }
-                serverPlayer.sendMessage(Text.literal("§4[ACCESS DENIED] КОМПЛЕКС ЗАБЛОКИРОВАН. Доступ временно запрещён."), true);
-                world.playSound(null, clicked, net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,
-                        net.minecraft.sound.SoundCategory.BLOCKS, 0.6f, 0.55f);
-                return ActionResult.FAIL;
-            }
-
-            if (!state.isFacilityPowerOnline()) {
-                serverPlayer.sendMessage(Text.literal("§4[ACCESS DENIED] Нет питания. Электронный замок не отвечает."), true);
-                return ActionResult.FAIL;
-            }
-
-            int cardLevel = getCardLevel(serverPlayer);
-            if (cardLevel < required) {
-                serverPlayer.sendMessage(Text.literal("§c[ACCESS DENIED] Требуется карта доступа уровня "
-                        + required + ". Ваш уровень: " + (cardLevel == 0 ? "нет карты" : cardLevel) + "."), true);
-                world.playSound(null, clicked, net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,
-                        net.minecraft.sound.SoundCategory.BLOCKS, 0.5f, 0.7f);
-                return ActionResult.FAIL;
-            }
-
-            BlockState lowerState = world.getBlockState(lower);
-            if (!(lowerState.getBlock() instanceof DoorBlock)) return ActionResult.FAIL;
-            BlockState upperState = world.getBlockState(upper);
-            boolean hasUpperHalf = upperState.getBlock() instanceof DoorBlock
-                    && upperState.get(DoorBlock.HALF) == DoubleBlockHalf.UPPER;
-
-            // If the two halves got out of sync, prefer opening and synchronize both.
-            // Close only when both halves already report OPEN.
-            boolean opening = !(lowerState.get(DoorBlock.OPEN)
-                    && (!hasUpperHalf || upperState.get(DoorBlock.OPEN)));
-
-            world.setBlockState(lower, lowerState.with(DoorBlock.OPEN, opening), 3);
-            if (hasUpperHalf) {
-                world.setBlockState(upper, upperState.with(DoorBlock.OPEN, opening), 3);
-            }
-            world.playSound(null, clicked, opening ? net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_OPEN
-                            : net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,
-                    net.minecraft.sound.SoundCategory.BLOCKS, 1.0f, 1.0f);
-            ((ServerWorld) world).spawnParticles(ParticleTypes.ELECTRIC_SPARK,
-                    clicked.getX() + 0.5, clicked.getY() + 1.0, clicked.getZ() + 0.5,
-                    6, 0.15, 0.2, 0.15, 0.01);
-            serverPlayer.sendMessage(Text.literal(opening
-                    ? "§a[ACCESS GRANTED] Дверь открыта. Уровень карты: " + cardLevel
-                    : "§7[ACCESS] Дверь закрыта."), true);
-            return ActionResult.SUCCESS;
-        });
-    }
-
-    private static int getCardLevel(ServerPlayerEntity player) {
-        if (has(player, ModItems.ACCESS_CARD_3)) return 3;
-        if (has(player, ModItems.ACCESS_CARD_2)) return 2;
-        if (has(player, ModItems.ACCESS_CARD_1)) return 1;
-        return 0;
-    }
-
-    private static boolean has(ServerPlayerEntity player, Item item) {
-        if (player.getMainHandStack().isOf(item) || player.getOffHandStack().isOf(item)) return true;
-        for (int slot = 0; slot < player.getInventory().size(); slot++) {
-            if (player.getInventory().getStack(slot).isOf(item)) return true;
-        }
-        return false;
-    }
+ private FacilityAccessSystem(){}
+ public static void register(){UseBlockCallback.EVENT.register((player,world,hand,hit)->{
+  if(world.isClient||!(player instanceof ServerPlayerEntity sp))return ActionResult.PASS;
+  BlockPos pos=hit.getBlockPos();BlockState block=world.getBlockState(pos);int required=getRequiredLevel(block.getBlock());if(required==0)return ActionResult.PASS;
+  ProtocolState state=ProtocolState.get(sp.getServer());
+  if(state.isFacilityLockdown()){closeDoorIfOpen(world,pos,block);sp.sendMessage(Text.literal("§4[ACCESS DENIED] КОМПЛЕКС ЗАБЛОКИРОВАН. Доступ временно запрещён."),true);world.playSound(null,pos,net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,net.minecraft.sound.SoundCategory.BLOCKS,.6f,.55f);return ActionResult.FAIL;}
+  if(!state.isFacilityPowerOnline()){sp.sendMessage(Text.literal("§4[ACCESS DENIED] Нет питания. Электронный замок не отвечает."),true);return ActionResult.FAIL;}
+  int card=getCardLevel(sp);if(card<required){sp.sendMessage(Text.literal("§c[ACCESS DENIED] Требуется карта доступа уровня "+required+". Ваш уровень: "+(card==0?"нет карты":card)+"."),true);world.playSound(null,pos,net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,net.minecraft.sound.SoundCategory.BLOCKS,.5f,.7f);return ActionResult.FAIL;}
+  boolean opening=!block.get(DoorBlock.OPEN);((ServerWorld)world).spawnParticles(ParticleTypes.ELECTRIC_SPARK,pos.getX()+.5,pos.getY()+1.0,pos.getZ()+.5,5,.12,.18,.12,.01);
+  sp.sendMessage(Text.literal(opening?"§a[ACCESS GRANTED] Доступ подтверждён. Дверь уровня "+required+" открывается.":"§7[ACCESS] Дверь закрывается."),true);
+  return ActionResult.PASS;
+ });}
+ private static int getRequiredLevel(net.minecraft.block.Block b){if(b==ModBlocks.CONTAINMENT_DOOR_1)return 1;if(b==ModBlocks.CONTAINMENT_DOOR_2)return 2;if(b==ModBlocks.CONTAINMENT_DOOR_3)return 3;return 0;}
+ private static void closeDoorIfOpen(net.minecraft.world.World w,BlockPos p,BlockState s){if(!(s.getBlock() instanceof DoorBlock)||!s.get(DoorBlock.OPEN))return;BlockPos low=s.get(DoorBlock.HALF)==DoubleBlockHalf.UPPER?p.down():p;BlockPos up=low.up();BlockState a=w.getBlockState(low),b=w.getBlockState(up);if(a.getBlock() instanceof DoorBlock&&a.get(DoorBlock.OPEN))w.setBlockState(low,a.with(DoorBlock.OPEN,false),3);if(b.getBlock() instanceof DoorBlock&&b.get(DoorBlock.OPEN))w.setBlockState(up,b.with(DoorBlock.OPEN,false),3);}
+ private static int getCardLevel(ServerPlayerEntity p){if(has(p,ModItems.ACCESS_CARD_3))return 3;if(has(p,ModItems.ACCESS_CARD_2))return 2;if(has(p,ModItems.ACCESS_CARD_1))return 1;return 0;}
+ private static boolean has(ServerPlayerEntity p,Item i){if(p.getMainHandStack().isOf(i)||p.getOffHandStack().isOf(i))return true;for(int s=0;s<p.getInventory().size();s++)if(p.getInventory().getStack(s).isOf(i))return true;return false;}
 }

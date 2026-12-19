@@ -14,5 +14,8 @@
   "entity.containment_protocol.bio_02": "BIO-02 — Pursuer",
   "entity.containment_protocol.bio_03": "BIO-03 — Heavy",
   "block.containment_protocol.facility_terminal": "Facility Terminal",
-  "block.containment_protocol.facility_power_switch": "Facility Power Switch"
+  "block.containment_protocol.facility_power_switch": "Facility Power Switch",
+  "block.containment_protocol.containment_door_1": "Containment Door — Level 1",
+  "block.containment_protocol.containment_door_2": "Containment Door — Level 2",
+  "block.containment_protocol.containment_door_3": "Containment Door — Level 3"
 }

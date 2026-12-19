@@ -38,6 +38,9 @@ public final class ModItems {
                         entries.add(FIELD_SCANNER);
                         entries.add(ModBlocks.FACILITY_TERMINAL);
                         entries.add(ModBlocks.FACILITY_POWER_SWITCH);
+                        entries.add(ModBlocks.CONTAINMENT_DOOR_1);
+                        entries.add(ModBlocks.CONTAINMENT_DOOR_2);
+                        entries.add(ModBlocks.CONTAINMENT_DOOR_3);
                         entries.add(ACCESS_CARD_1);
                         entries.add(ACCESS_CARD_2);
                         entries.add(ACCESS_CARD_3);

@@ -253,3 +253,11 @@ ID образцов: tissue, blood, parasite, organ, infected_core, primary_cult
 - Состояние блокировки сохраняется в мире, отображается в терминале, HUD и команде `/cp status`.
 - При запуске новой экспедиции или сбросе текущей блокировка снимается.
 - Терминал показывает манифест каждого типа образцов и процент выполнения квоты, а также позволяет вручную обновлять данные.
+
+
+## v0.20.0 — Dedicated Access Doors
+
+- Three standalone access-controlled containment doors (levels 1, 2 and 3).
+- Each door has its own block/item registration, blockstate, models, texture, recipe and localization.
+- Level 1 accepts cards 1–3; level 2 accepts cards 2–3; level 3 accepts only card 3.
+- Facility power and lockdown rules apply automatically. No coordinate command is needed.
