@@ -1,11 +1,12 @@
 {
-  "itemGroup.containment_protocol.samples": "CONTAINMENT PROTOCOL — Образцы",
+  "itemGroup.containment_protocol.samples": "CONTAINMENT PROTOCOL — Образцы и оборудование",
   "item.containment_protocol.sample_tissue": "Образец ткани",
   "item.containment_protocol.sample_blood": "Образец крови",
   "item.containment_protocol.sample_parasite": "Образец паразита",
   "item.containment_protocol.sample_organ": "Образец органа",
   "item.containment_protocol.sample_infected_core": "Заражённое ядро",
   "item.containment_protocol.sample_primary_culture": "Первичная культура",
+  "item.containment_protocol.field_scanner": "Полевой сканер",
   "entity.containment_protocol.bio_01": "BIO-01 — Сталкер",
   "entity.containment_protocol.bio_02": "BIO-02 — Преследователь",
   "entity.containment_protocol.bio_03": "BIO-03 — Тяжёлый"
