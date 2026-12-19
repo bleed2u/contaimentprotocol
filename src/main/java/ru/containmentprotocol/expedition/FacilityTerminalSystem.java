@@ -1,27 +1,20 @@
 package ru.containmentprotocol.expedition;
 
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.minecraft.block.Blocks;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
+import ru.containmentprotocol.block.ModBlocks;
 import ru.containmentprotocol.data.ProtocolState;
 
-/**
- * Temporary field-terminal interaction built on a lectern block.
- * Right-clicking a lectern displays the live facility dashboard to the player.
- */
 public final class FacilityTerminalSystem {
     private FacilityTerminalSystem() {}
 
     public static void register() {
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
-            if (world.isClient || !(player instanceof ServerPlayerEntity serverPlayer)) {
-                return ActionResult.PASS;
-            }
-            if (!world.getBlockState(hit.getBlockPos()).isOf(Blocks.LECTERN)) {
-                return ActionResult.PASS;
-            }
+            if (!world.getBlockState(hit.getBlockPos()).isOf(ModBlocks.FACILITY_TERMINAL)) return ActionResult.PASS;
+            if (world.isClient) return ActionResult.SUCCESS;
+            if (!(player instanceof ServerPlayerEntity serverPlayer)) return ActionResult.PASS;
 
             ProtocolState state = ProtocolState.get(serverPlayer.getServer());
             serverPlayer.sendMessage(Text.literal("§8§m--------------------------------"), false);

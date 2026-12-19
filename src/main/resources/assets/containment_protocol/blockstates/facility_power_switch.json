@@ -1,0 +1,1 @@
+{"variants":{"powered=false":{"model":"containment_protocol:block/facility_power_switch_off"},"powered=true":{"model":"containment_protocol:block/facility_power_switch_on"}}}
