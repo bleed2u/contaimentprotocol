@@ -46,6 +46,7 @@ public final class FacilityEmergencySystem {
             return;
         }
 
+        if (state.isFacilityLockdown() || !state.isFacilityPowerOnline()) return;
         if (--eventCheckTicks > 0) return;
         // The chance of a major incident rises the longer the team remains inside.
         double timePressure = Math.min(0.12, state.getExpeditionTicks() / 24000.0 * 0.12);
