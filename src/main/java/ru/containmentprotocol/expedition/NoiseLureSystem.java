@@ -14,6 +14,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import ru.containmentprotocol.item.ModItems;
 import ru.containmentprotocol.data.ProtocolState;
+import ru.containmentprotocol.entity.BioAlertSystem;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -61,7 +62,7 @@ public final class NoiseLureSystem {
     public static void redirect(MobEntity entity) {
         if (entity.getWorld().isClient || !(entity.getWorld() instanceof ServerWorld world)) return;
         Lure lure = ACTIVE_LURES.get(world);
-        if (lure == null || !entity.isAlive()) return;
+        if (lure == null || !entity.isAlive() || !BioAlertSystem.isBio((net.minecraft.entity.mob.HostileEntity) entity)) return;
 
         BlockPos pos = lure.position;
         double x = pos.getX() + 0.5;
