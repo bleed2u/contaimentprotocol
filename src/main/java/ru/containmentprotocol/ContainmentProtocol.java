@@ -16,11 +16,13 @@ import ru.containmentprotocol.entity.ModEntities;
 import ru.containmentprotocol.entity.EnemyDirector;
 import ru.containmentprotocol.entity.BioAlertSystem;
 import ru.containmentprotocol.expedition.ExpeditionPhase;
+import ru.containmentprotocol.expedition.FacilityAlertSystem;
 import ru.containmentprotocol.loot.SampleLootSystem;
 
 public class ContainmentProtocol implements ModInitializer {
     private final EnemyDirector enemyDirector = new EnemyDirector();
     private final BioAlertSystem bioAlertSystem = new BioAlertSystem();
+    private final FacilityAlertSystem facilityAlertSystem = new FacilityAlertSystem();
     public static final String MOD_ID = "containment_protocol";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
@@ -36,7 +38,7 @@ public class ContainmentProtocol implements ModInitializer {
             LOGGER.info("CONTAINMENT PROTOCOL initialized. Phase: {}", state.getPhase().id());
         });
         ServerTickEvents.END_SERVER_TICK.register(this::tickServer);
-        LOGGER.info("CONTAINMENT PROTOCOL v0.8.0 Facility Response loaded.");
+        LOGGER.info("CONTAINMENT PROTOCOL v0.9.0 Escalation Protocol loaded.");
     }
 
     private void tickServer(MinecraftServer server) {
@@ -48,6 +50,7 @@ public class ContainmentProtocol implements ModInitializer {
 
         if (state.getPhase() == ExpeditionPhase.EXPLORATION) {
             bioAlertSystem.tick(server);
+            facilityAlertSystem.tick(server);
         }
 
         if (state.getPhase() == ExpeditionPhase.EXPLORATION
