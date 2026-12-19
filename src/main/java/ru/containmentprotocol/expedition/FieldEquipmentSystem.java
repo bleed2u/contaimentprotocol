@@ -10,6 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.Box;
 import ru.containmentprotocol.entity.Bio01Entity;
@@ -25,6 +26,18 @@ public final class FieldEquipmentSystem {
     public static void register() {
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack stack = player.getStackInHand(hand);
+            if (stack.isOf(ModItems.REINFORCED_CONTAINER)) {
+                ItemStack sample = player.getStackInHand(hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND);
+                if (sample.isOf(ModItems.SAMPLE_PARASITE) || sample.isOf(ModItems.SAMPLE_INFECTED_CORE)) {
+                    sample.getOrCreateNbt().putBoolean("ContainmentPacked", true);
+                    sample.setCustomName(Text.literal("§bЗапечатанный " + (sample.isOf(ModItems.SAMPLE_PARASITE) ? "паразит" : "заражённое ядро")));
+                    stack.decrement(1);
+                    player.sendMessage(Text.literal("§a[КОНТЕЙНЕР] Опасный образец герметично упакован."), true);
+                } else {
+                    player.sendMessage(Text.literal("§7[КОНТЕЙНЕР] Возьмите паразита или заражённое ядро во вторую руку."), true);
+                }
+                return TypedActionResult.success(stack, world.isClient);
+            }
             if (stack.isOf(ModItems.MEDKIT)) {
                 if (!world.isClient && player instanceof ServerPlayerEntity serverPlayer) {
                     float before = player.getHealth();
