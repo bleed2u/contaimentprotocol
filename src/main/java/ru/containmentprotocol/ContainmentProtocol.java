@@ -46,7 +46,7 @@ public class ContainmentProtocol implements ModInitializer {
             LOGGER.info("CONTAINMENT PROTOCOL initialized. Phase: {}", state.getPhase().id());
         });
         ServerTickEvents.END_SERVER_TICK.register(this::tickServer);
-        LOGGER.info("CONTAINMENT PROTOCOL v0.16.0 Dedicated Facility Blocks loaded.");
+        LOGGER.info("CONTAINMENT PROTOCOL v0.18.0 Interactive Facility Terminal loaded.");
     }
 
     private void tickServer(MinecraftServer server) {
