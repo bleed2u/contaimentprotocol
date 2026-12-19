@@ -27,6 +27,7 @@ public class ProtocolState extends PersistentState {
     private int lastPayout = 0;
     private boolean quotaMet = false;
     private int difficultyLevel = 1;
+    private boolean facilityPowerOnline = true;
     private final Map<String, Integer> samples = new HashMap<>();
     private final Set<Long> lootCrates = new HashSet<>();
     private final Set<Long> lootedCrates = new HashSet<>();
@@ -46,6 +47,14 @@ public class ProtocolState extends PersistentState {
     public int getLastPayout() { return lastPayout; }
     public boolean isQuotaMet() { return quotaMet; }
     public int getDifficultyLevel() { return difficultyLevel; }
+    public boolean isFacilityPowerOnline() { return facilityPowerOnline; }
+
+    public void setFacilityPowerOnline(boolean online) {
+        if (facilityPowerOnline != online) {
+            facilityPowerOnline = online;
+            markDirty();
+        }
+    }
     public Map<String, Integer> getSamples() { return Map.copyOf(samples); }
 
     public void setDifficultyLevel(int level) {
@@ -83,6 +92,7 @@ public class ProtocolState extends PersistentState {
         threatLevel = 0;
         lastPayout = 0;
         quotaMet = false;
+        facilityPowerOnline = true;
         samples.clear();
         expeditionNumber++;
         markDirty();
@@ -217,7 +227,8 @@ public class ProtocolState extends PersistentState {
         return "§c[CONTAINMENT] §f" + phase.id().toUpperCase()
                 + " §8| §6$" + teamMoney + " §8| §eКВОТА $" + quota
                 + " §8| §bГРУЗ $" + getCargoValue()
-                + " §8| §4УГРОЗА " + threatLevel + "%" + suffix;
+                + " §8| §4УГРОЗА " + threatLevel + "%"
+                + " §8| " + (facilityPowerOnline ? "§aПИТАНИЕ ON" : "§4ПИТАНИЕ OFF") + suffix;
     }
 
     @Override
@@ -232,6 +243,7 @@ public class ProtocolState extends PersistentState {
         nbt.putInt("LastPayout", lastPayout);
         nbt.putBoolean("QuotaMet", quotaMet);
         nbt.putInt("DifficultyLevel", difficultyLevel);
+        nbt.putBoolean("FacilityPowerOnline", facilityPowerOnline);
         nbt.putLongArray("LootCrates", lootCrates.stream().mapToLong(Long::longValue).toArray());
         nbt.putLongArray("LootedCrates", lootedCrates.stream().mapToLong(Long::longValue).toArray());
         NbtCompound sampleNbt = new NbtCompound();
@@ -252,6 +264,7 @@ public class ProtocolState extends PersistentState {
         state.lastPayout = nbt.getInt("LastPayout");
         state.quotaMet = nbt.getBoolean("QuotaMet");
         if (nbt.contains("DifficultyLevel")) state.difficultyLevel = Math.max(1, Math.min(10, nbt.getInt("DifficultyLevel")));
+        if (nbt.contains("FacilityPowerOnline")) state.facilityPowerOnline = nbt.getBoolean("FacilityPowerOnline");
         for (long pos : nbt.getLongArray("LootCrates")) state.lootCrates.add(pos);
         for (long pos : nbt.getLongArray("LootedCrates")) state.lootedCrates.add(pos);
         NbtCompound sampleNbt = nbt.getCompound("Samples");
