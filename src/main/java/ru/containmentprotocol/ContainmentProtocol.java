@@ -24,20 +24,27 @@ public class ContainmentProtocol implements ModInitializer {
         ModEntities.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 ModCommands.register(dispatcher));
-
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             ProtocolState state = ProtocolState.get(server);
             LOGGER.info("CONTAINMENT PROTOCOL initialized. Phase: {}", state.getPhase().id());
         });
-
         ServerTickEvents.END_SERVER_TICK.register(this::tickServer);
-        LOGGER.info("CONTAINMENT PROTOCOL v0.2.0 First Contact loaded.");
+        LOGGER.info("CONTAINMENT PROTOCOL v0.3.0 Full Extraction loaded.");
     }
 
     private void tickServer(MinecraftServer server) {
         ProtocolState state = ProtocolState.get(server);
         if (state.getPhase().isActive()) {
-            state.tickExpedition();
+            boolean extractionComplete = state.tickExpedition();
+            if (extractionComplete) {
+                state.completeExtraction();
+                for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                    player.sendMessage(Text.literal(state.isQuotaMet()
+                            ? "§a[CP] КВОТА ВЫПОЛНЕНА! Выплата: $" + state.getLastPayout()
+                            : "§c[CP] КВОТА НЕ ВЫПОЛНЕНА. Выплата за груз: $" + state.getLastPayout()), false);
+                    player.sendMessage(Text.literal("§6[CP] Командный баланс: $" + state.getTeamMoney()), false);
+                }
+            }
             if (state.getExpeditionTicks() % 20 == 0) {
                 for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
                     player.sendMessage(Text.literal(state.getHudLine()), true);
