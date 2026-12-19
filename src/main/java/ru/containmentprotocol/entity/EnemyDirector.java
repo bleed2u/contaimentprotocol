@@ -24,9 +24,9 @@ import java.util.UUID;
  */
 public final class EnemyDirector {
     private static final int INITIAL_DELAY = 100;
-    private static final int RETRY_DELAY = 100;
-    private static final int MIN_INTERVAL = 500;
-    private static final double TRACK_RADIUS = 64.0;
+    private static final int RETRY_DELAY = 60;
+    private static final int BASE_INTERVAL = 400;
+    private static final double TRACK_RADIUS = 96.0;
     private static final double MIN_SPAWN_DISTANCE_SQUARED = 10.0 * 10.0;
     private static final double MAX_SPAWN_DISTANCE_SQUARED = 24.0 * 24.0;
 
@@ -50,7 +50,7 @@ public final class EnemyDirector {
 
         int level = state.getDifficultyLevel();
         int threat = state.getThreatLevel();
-        int maxActive = 2 + level / 2 + threat / 50;
+        int maxActive = 3 + level / 2 + threat / 25;
         Set<UUID> activeIds = collectActiveEnemies(server);
 
         if (activeIds.size() < maxActive && !spawnEncounter(server, level)) {
@@ -60,7 +60,7 @@ public final class EnemyDirector {
             return;
         }
 
-        int interval = Math.max(MIN_INTERVAL, 1800 - level * 90 - threat * 6);
+        int interval = Math.max(160, BASE_INTERVAL - level * 10 - threat * 2);
         ticksUntilSpawn = interval;
     }
 
