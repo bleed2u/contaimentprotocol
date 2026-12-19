@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import ru.containmentprotocol.command.ModCommands;
 import ru.containmentprotocol.data.ProtocolState;
 import ru.containmentprotocol.item.ModItems;
+import ru.containmentprotocol.entity.ModEntities;
 
 public class ContainmentProtocol implements ModInitializer {
     public static final String MOD_ID = "containment_protocol";
@@ -20,6 +21,7 @@ public class ContainmentProtocol implements ModInitializer {
     @Override
     public void onInitialize() {
         ModItems.register();
+        ModEntities.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 ModCommands.register(dispatcher));
 
@@ -29,7 +31,7 @@ public class ContainmentProtocol implements ModInitializer {
         });
 
         ServerTickEvents.END_SERVER_TICK.register(this::tickServer);
-        LOGGER.info("CONTAINMENT PROTOCOL v0.1.0 Foundation loaded.");
+        LOGGER.info("CONTAINMENT PROTOCOL v0.2.0 First Contact loaded.");
     }
 
     private void tickServer(MinecraftServer server) {
