@@ -6,6 +6,7 @@ import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import ru.containmentprotocol.data.ProtocolState;
@@ -18,16 +19,16 @@ import java.util.UUID;
 
 /**
  * Server-side director for ambient hostile encounters during expeditions.
- * Enemy identities and appearances are intentionally kept separate from
- * this system so the roster can be replaced when the original design spec
- * is restored.
+ * Enemy identities remain separate from encounter scheduling so the roster
+ * can be replaced when the original design specification is restored.
  */
 public final class EnemyDirector {
-    private static final int INITIAL_DELAY = 400;
+    private static final int INITIAL_DELAY = 100;
+    private static final int RETRY_DELAY = 100;
     private static final int MIN_INTERVAL = 500;
     private static final double TRACK_RADIUS = 64.0;
-    private static final double MIN_SPAWN_DISTANCE_SQUARED = 14.0 * 14.0;
-    private static final double MAX_SPAWN_DISTANCE_SQUARED = 30.0 * 30.0;
+    private static final double MIN_SPAWN_DISTANCE_SQUARED = 10.0 * 10.0;
+    private static final double MAX_SPAWN_DISTANCE_SQUARED = 24.0 * 24.0;
 
     private int ticksUntilSpawn = INITIAL_DELAY;
     private boolean wasExploring;
@@ -52,8 +53,11 @@ public final class EnemyDirector {
         int maxActive = 2 + level / 2 + threat / 50;
         Set<UUID> activeIds = collectActiveEnemies(server);
 
-        if (activeIds.size() < maxActive) {
-            spawnEncounter(server, level);
+        if (activeIds.size() < maxActive && !spawnEncounter(server, level)) {
+            // Failed placement is retried soon instead of silently waiting
+            // another full encounter interval.
+            ticksUntilSpawn = RETRY_DELAY;
+            return;
         }
 
         int interval = Math.max(MIN_INTERVAL, 1800 - level * 90 - threat * 6);
@@ -79,20 +83,20 @@ public final class EnemyDirector {
                 || entity instanceof Bio03Entity;
     }
 
-    private void spawnEncounter(MinecraftServer server, int level) {
+    private boolean spawnEncounter(MinecraftServer server, int level) {
         List<ServerPlayerEntity> players = server.getPlayerManager().getPlayerList().stream()
-                .filter(player -> !player.isSpectator() && !player.isCreative())
+                .filter(player -> !player.isSpectator() && !player.isCreative() && player.isAlive())
                 .toList();
-        if (players.isEmpty()) return;
+        if (players.isEmpty()) return false;
 
         ServerPlayerEntity target = players.get(server.getOverworld().getRandom().nextInt(players.size()));
         ServerWorld world = target.getServerWorld();
         EntityType<? extends HostileEntity> type = selectEnemy(level);
         Entity entity = type.create(world);
-        if (entity == null) return;
+        if (entity == null) return false;
 
-        BlockPos spawnPos = findSpawnPosition(world, target);
-        if (spawnPos == null) return;
+        BlockPos spawnPos = findSpawnPosition(world, target, entity);
+        if (spawnPos == null) return false;
 
         entity.refreshPositionAndAngles(
                 spawnPos.getX() + 0.5,
@@ -102,10 +106,11 @@ public final class EnemyDirector {
                 0.0f
         );
 
-        if (world.spawnEntity(entity)) {
-            target.sendMessage(net.minecraft.text.Text.literal(
-                    "§4[CP] §7В комплексе раздался подозрительный звук..."), true);
-        }
+        if (!world.spawnEntity(entity)) return false;
+
+        target.sendMessage(Text.literal(
+                "§4[CP] §7В комплексе раздался подозрительный звук..."), true);
+        return true;
     }
 
     private EntityType<? extends HostileEntity> selectEnemy(int level) {
@@ -114,28 +119,29 @@ public final class EnemyDirector {
         return ModEntities.BIO_03;
     }
 
-    private BlockPos findSpawnPosition(ServerWorld world, ServerPlayerEntity player) {
+    private BlockPos findSpawnPosition(ServerWorld world, ServerPlayerEntity player, Entity entity) {
         BlockPos origin = player.getBlockPos();
-        for (int attempt = 0; attempt < 24; attempt++) {
-            int dx = world.getRandom().nextBetween(-22, 22);
-            int dz = world.getRandom().nextBetween(-22, 22);
+        for (int attempt = 0; attempt < 80; attempt++) {
+            int dx = world.getRandom().nextBetween(-20, 20);
+            int dz = world.getRandom().nextBetween(-20, 20);
             double distanceSquared = (double) dx * dx + (double) dz * dz;
             if (distanceSquared < MIN_SPAWN_DISTANCE_SQUARED
                     || distanceSquared > MAX_SPAWN_DISTANCE_SQUARED) continue;
 
-            for (int dy = -2; dy <= 2; dy++) {
+            for (int dy = -4; dy <= 4; dy++) {
                 BlockPos candidate = origin.add(dx, dy, dz);
                 BlockPos floor = candidate.down();
-                if (!world.isChunkLoaded(candidate)) continue;
+                if (!world.isChunkLoaded(candidate) || !world.getWorldBorder().contains(candidate)) continue;
                 if (!world.getBlockState(floor).isSolidBlock(world, floor)) continue;
                 if (!world.getBlockState(candidate).isAir()
                         || !world.getBlockState(candidate.up()).isAir()
                         || !world.getBlockState(candidate.up(2)).isAir()) continue;
-                if (world.getBlockState(candidate).getFluidState().isStill() == false
-                        && !world.getBlockState(candidate).getFluidState().isEmpty()) continue;
+                if (!world.getBlockState(candidate).getFluidState().isEmpty()) continue;
 
-                Box check = new Box(candidate).expand(0.2, 0.0, 0.2);
-                if (!world.isSpaceEmpty(null, check)) continue;
+                entity.refreshPositionAndAngles(
+                        candidate.getX() + 0.5, candidate.getY(), candidate.getZ() + 0.5, 0.0f, 0.0f);
+                Box entityBox = entity.getBoundingBox();
+                if (!world.isSpaceEmpty(entity, entityBox)) continue;
                 return candidate;
             }
         }
