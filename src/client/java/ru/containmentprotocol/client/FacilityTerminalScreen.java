@@ -14,11 +14,12 @@ public class FacilityTerminalScreen extends Screen {
     private final BlockPos terminalPos;
     private final String phase;
     private final int expedition, difficulty, threat, samples, quota, cargo, balance, extractionSeconds, onlinePlayers;
+    private final int[] sampleCounts;
     private final boolean powerOnline;
 
     public FacilityTerminalScreen(BlockPos terminalPos, String phase, int expedition, int difficulty, int threat,
                                   int samples, int quota, int cargo, int balance,
-                                  int extractionSeconds, boolean powerOnline, int onlinePlayers) {
+                                  int extractionSeconds, boolean powerOnline, int onlinePlayers, int[] sampleCounts) {
         super(Text.literal("CONTAINMENT PROTOCOL — Facility Terminal"));
         this.terminalPos = terminalPos;
         this.phase = phase;
@@ -32,14 +33,19 @@ public class FacilityTerminalScreen extends Screen {
         this.extractionSeconds = extractionSeconds;
         this.powerOnline = powerOnline;
         this.onlinePlayers = onlinePlayers;
+        this.sampleCounts = sampleCounts.clone();
     }
 
     @Override
     protected void init() {
         int left = (width - 336) / 2;
-        int top = (height - 246) / 2;
+        int top = (height - 316) / 2;
         int buttonWidth = 150;
         int gap = 12;
+
+        ButtonWidget refresh = ButtonWidget.builder(Text.literal("↻"), button -> sendAction("refresh"))
+                .dimensions(left + 302, top + 10, 20, 20).build();
+        addDrawableChild(refresh);
 
         ButtonWidget lowerDifficulty = ButtonWidget.builder(Text.literal("−"),
                 button -> sendAction("difficulty_down"))
@@ -53,29 +59,27 @@ public class FacilityTerminalScreen extends Screen {
         raiseDifficulty.active = !isActivePhase();
         addDrawableChild(raiseDifficulty);
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("ЗАПУСТИТЬ ЭКСПЕДИЦИЮ"),
+        ButtonWidget start = ButtonWidget.builder(Text.literal("ЗАПУСТИТЬ ЭКСПЕДИЦИЮ"),
                 button -> sendAction("start"))
-                .dimensions(left + 14, top + 190, buttonWidth, 20)
-                .build()).active = !isActivePhase();
+                .dimensions(left + 14, top + 266, buttonWidth, 20).build();
+        start.active = !isActivePhase();
+        addDrawableChild(start);
 
         ButtonWidget explore = ButtonWidget.builder(Text.literal("НАЧАТЬ ИССЛЕДОВАНИЕ"),
                 button -> sendAction("explore"))
-                .dimensions(left + 14 + buttonWidth + gap, top + 190, buttonWidth, 20)
-                .build();
+                .dimensions(left + 14 + buttonWidth + gap, top + 266, buttonWidth, 20).build();
         explore.active = "deployment".equals(phase);
         addDrawableChild(explore);
 
         ButtonWidget extract = ButtonWidget.builder(Text.literal("НАЧАТЬ ЭВАКУАЦИЮ"),
                 button -> sendAction("extract"))
-                .dimensions(left + 14, top + 216, buttonWidth, 20)
-                .build();
+                .dimensions(left + 14, top + 292, buttonWidth, 20).build();
         extract.active = "exploration".equals(phase);
         addDrawableChild(extract);
 
         ButtonWidget power = ButtonWidget.builder(Text.literal(powerOnline ? "ОТКЛЮЧИТЬ ПИТАНИЕ" : "ВОССТАНОВИТЬ ПИТАНИЕ"),
                 button -> sendAction("power"))
-                .dimensions(left + 14 + buttonWidth + gap, top + 216, buttonWidth, 20)
-                .build();
+                .dimensions(left + 14 + buttonWidth + gap, top + 292, buttonWidth, 20).build();
         power.active = "exploration".equals(phase);
         addDrawableChild(power);
     }
@@ -98,9 +102,9 @@ public class FacilityTerminalScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context);
         int left = (width - 336) / 2;
-        int top = (height - 246) / 2;
-        context.fill(left - 2, top - 2, left + 338, top + 248, 0xFF080B10);
-        context.fill(left, top, left + 336, top + 246, 0xFF151B23);
+        int top = (height - 316) / 2;
+        context.fill(left - 2, top - 2, left + 338, top + 318, 0xFF080B10);
+        context.fill(left, top, left + 336, top + 316, 0xFF151B23);
         context.fill(left, top, left + 336, top + 3, 0xFFB52B36);
         context.fill(left + 14, top + 43, left + 322, top + 44, 0xFF39434F);
 
@@ -122,19 +126,36 @@ public class FacilityTerminalScreen extends Screen {
                 threat >= 75 ? 0xFFE34B55 : 0xFFC58A45);
 
         context.fill(left + 14, top + 126, left + 322, top + 127, 0xFF39434F);
-        context.drawTextWithShadow(textRenderer, "ОБРАЗЦЫ", left + 14, top + 137, 0xFF8F9BA8);
-        context.drawTextWithShadow(textRenderer, String.valueOf(samples), left + 14, top + 151, 0xFFFFFFFF);
-        context.drawTextWithShadow(textRenderer, "СТОИМОСТЬ ГРУЗА", left + 100, top + 137, 0xFF8F9BA8);
-        context.drawTextWithShadow(textRenderer, "$" + cargo, left + 100, top + 151, 0xFF72D69A);
-        context.drawTextWithShadow(textRenderer, "КВОТА", left + 224, top + 137, 0xFF8F9BA8);
-        context.drawTextWithShadow(textRenderer, "$" + quota, left + 224, top + 151, 0xFFE6C66B);
+        context.drawTextWithShadow(textRenderer, "ОБРАЗЦЫ: " + samples, left + 14, top + 137, 0xFF8F9BA8);
+        context.drawTextWithShadow(textRenderer, "СТОИМОСТЬ ГРУЗА: $" + cargo, left + 112, top + 137, 0xFF72D69A);
+        context.drawTextWithShadow(textRenderer, "КВОТА: $" + quota, left + 244, top + 137, 0xFFE6C66B);
 
-        context.drawTextWithShadow(textRenderer, "БАЛАНС КОМАНДЫ  $" + balance, left + 14, top + 171, 0xFFD8DDE3);
+        int quotaProgress = quota <= 0 ? 100 : (int)Math.max(0, Math.min(100, (long)cargo * 100 / quota));
+        context.fill(left + 14, top + 158, left + 322, top + 165, 0xFF303943);
+        int quotaWidth = 308 * quotaProgress / 100;
+        if (quotaWidth > 0) context.fill(left + 14, top + 158, left + 14 + quotaWidth, top + 165,
+                quotaProgress >= 100 ? 0xFF72D69A : 0xFFC58A45);
+        context.drawTextWithShadow(textRenderer, "ВЫПОЛНЕНИЕ КВОТЫ: " + quotaProgress + "%",
+                left + 14, top + 170, 0xFF9AA6B2);
+
+        context.drawTextWithShadow(textRenderer, "БАЛАНС КОМАНДЫ  $" + balance, left + 14, top + 188, 0xFFD8DDE3);
         context.drawTextWithShadow(textRenderer, "СОТРУДНИКОВ В СЕТИ: " + onlinePlayers,
-                left + 190, top + 171, 0xFF9AA6B2);
+                left + 190, top + 188, 0xFF9AA6B2);
         if ("extraction".equalsIgnoreCase(phase))
             context.drawTextWithShadow(textRenderer, "ЭВАКУАЦИЯ: " + extractionSeconds + " сек.",
-                    left + 14, top + 181, 0xFFFF7777);
+                    left + 14, top + 202, 0xFFFF7777);
+
+        context.fill(left + 14, top + 216, left + 322, top + 217, 0xFF39434F);
+        context.drawTextWithShadow(textRenderer, "МАНИФЕСТ ОБРАЗЦОВ", left + 14, top + 222, 0xFF8F9BA8);
+        drawManifestLine(context, left + 14, top + 237, "ТКАНЬ", sampleCounts[0], "КРОВЬ", sampleCounts[1]);
+        drawManifestLine(context, left + 14, top + 250, "ПАРАЗИТ", sampleCounts[2], "ОРГАН", sampleCounts[3]);
+        drawManifestLine(context, left + 14, top + 263, "ИНФИЦИРОВАННОЕ ЯДРО", sampleCounts[4], "КУЛЬТУРА", sampleCounts[5]);
         super.render(context, mouseX, mouseY, delta);
+    }
+
+    private void drawManifestLine(DrawContext context, int x, int y,
+                                  String firstName, int firstCount, String secondName, int secondCount) {
+        context.drawTextWithShadow(textRenderer, firstName + " x" + firstCount, x, y, 0xFFD8DDE3);
+        context.drawTextWithShadow(textRenderer, secondName + " x" + secondCount, x + 164, y, 0xFFD8DDE3);
     }
 }
