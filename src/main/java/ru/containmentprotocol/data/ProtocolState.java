@@ -31,6 +31,7 @@ public class ProtocolState extends PersistentState {
     private final Map<String, Integer> samples = new HashMap<>();
     private final Set<Long> lootCrates = new HashSet<>();
     private final Set<Long> lootedCrates = new HashSet<>();
+    private final Map<Long, Integer> securedDoors = new HashMap<>();
 
     public static ProtocolState get(MinecraftServer server) {
         return server.getOverworld().getPersistentStateManager().getOrCreate(
@@ -48,6 +49,13 @@ public class ProtocolState extends PersistentState {
     public boolean isQuotaMet() { return quotaMet; }
     public int getDifficultyLevel() { return difficultyLevel; }
     public boolean isFacilityPowerOnline() { return facilityPowerOnline; }
+    public int getDoorAccessLevel(long pos) { return securedDoors.getOrDefault(pos, 0); }
+
+    public void setDoorAccessLevel(long pos, int level) {
+        if (level <= 0) securedDoors.remove(pos);
+        else securedDoors.put(pos, Math.min(3, level));
+        markDirty();
+    }
 
     public void setFacilityPowerOnline(boolean online) {
         if (facilityPowerOnline != online) {
@@ -246,6 +254,9 @@ public class ProtocolState extends PersistentState {
         nbt.putBoolean("FacilityPowerOnline", facilityPowerOnline);
         nbt.putLongArray("LootCrates", lootCrates.stream().mapToLong(Long::longValue).toArray());
         nbt.putLongArray("LootedCrates", lootedCrates.stream().mapToLong(Long::longValue).toArray());
+        NbtCompound doorsNbt = new NbtCompound();
+        securedDoors.forEach((pos, level) -> doorsNbt.putInt(Long.toString(pos), level));
+        nbt.put("SecuredDoors", doorsNbt);
         NbtCompound sampleNbt = new NbtCompound();
         samples.forEach(sampleNbt::putInt);
         nbt.put("Samples", sampleNbt);
@@ -267,6 +278,11 @@ public class ProtocolState extends PersistentState {
         if (nbt.contains("FacilityPowerOnline")) state.facilityPowerOnline = nbt.getBoolean("FacilityPowerOnline");
         for (long pos : nbt.getLongArray("LootCrates")) state.lootCrates.add(pos);
         for (long pos : nbt.getLongArray("LootedCrates")) state.lootedCrates.add(pos);
+        NbtCompound doorsNbt = nbt.getCompound("SecuredDoors");
+        for (String key : doorsNbt.getKeys()) {
+            try { state.securedDoors.put(Long.parseLong(key), Math.max(1, Math.min(3, doorsNbt.getInt(key)))); }
+            catch (NumberFormatException ignored) { }
+        }
         NbtCompound sampleNbt = nbt.getCompound("Samples");
         for (String key : sampleNbt.getKeys()) state.samples.put(key, sampleNbt.getInt(key));
         return state;
