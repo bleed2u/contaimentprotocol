@@ -115,19 +115,34 @@ public final class FacilityTerminalSystem {
     private static void closeSecuredDoors(MinecraftServer server, ProtocolState state) {
         for (ServerWorld world : server.getWorlds()) {
             for (long packedPos : state.getSecuredDoors().keySet()) {
-                BlockPos lower = BlockPos.fromLong(packedPos);
-                if (!world.isChunkLoaded(lower)) continue;
-                BlockState lowerState = world.getBlockState(lower);
-                if (!(lowerState.getBlock() instanceof DoorBlock)) continue;
-                if (lowerState.get(DoorBlock.OPEN)) {
-                    world.setBlockState(lower, lowerState.with(DoorBlock.OPEN, false), 3);
-                }
-                BlockPos upper = lower.up();
-                BlockState upperState = world.getBlockState(upper);
-                if (upperState.getBlock() instanceof DoorBlock && upperState.get(DoorBlock.OPEN)) {
-                    world.setBlockState(upper, upperState.with(DoorBlock.OPEN, false), 3);
+                closeDoor(world, BlockPos.fromLong(packedPos));
+            }
+            for (ServerPlayerEntity player : world.getPlayers()) {
+                BlockPos center = player.getBlockPos();
+                for (BlockPos pos : BlockPos.iterate(center.add(-32, -8, -32), center.add(32, 8, 32))) {
+                    if (world.getBlockState(pos).isOf(ModBlocks.CONTAINMENT_DOOR_1)
+                            || world.getBlockState(pos).isOf(ModBlocks.CONTAINMENT_DOOR_2)
+                            || world.getBlockState(pos).isOf(ModBlocks.CONTAINMENT_DOOR_3)) {
+                        closeDoor(world, pos);
+                    }
                 }
             }
+        }
+    }
+
+
+    private static void closeDoor(ServerWorld world, BlockPos pos) {
+        if (!world.isChunkLoaded(pos)) return;
+        BlockState state = world.getBlockState(pos);
+        if (!(state.getBlock() instanceof DoorBlock)) return;
+        BlockPos lower = state.get(DoorBlock.HALF) == net.minecraft.block.enums.DoubleBlockHalf.UPPER ? pos.down() : pos;
+        BlockState lowerState = world.getBlockState(lower);
+        BlockState upperState = world.getBlockState(lower.up());
+        if (lowerState.getBlock() instanceof DoorBlock && lowerState.get(DoorBlock.OPEN)) {
+            world.setBlockState(lower, lowerState.with(DoorBlock.OPEN, false), 3);
+        }
+        if (upperState.getBlock() instanceof DoorBlock && upperState.get(DoorBlock.OPEN)) {
+            world.setBlockState(lower.up(), upperState.with(DoorBlock.OPEN, false), 3);
         }
     }
 
