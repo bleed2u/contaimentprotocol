@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import ru.containmentprotocol.command.ModCommands;
 import ru.containmentprotocol.data.ProtocolState;
 import ru.containmentprotocol.item.ModItems;
+import ru.containmentprotocol.block.ModBlocks;
 import ru.containmentprotocol.entity.ModEntities;
 import ru.containmentprotocol.entity.EnemyDirector;
 import ru.containmentprotocol.entity.BioAlertSystem;
@@ -31,6 +32,7 @@ public class ContainmentProtocol implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        ModBlocks.register();
         ModItems.register();
         ModEntities.register();
         SampleLootSystem.register();
@@ -44,7 +46,7 @@ public class ContainmentProtocol implements ModInitializer {
             LOGGER.info("CONTAINMENT PROTOCOL initialized. Phase: {}", state.getPhase().id());
         });
         ServerTickEvents.END_SERVER_TICK.register(this::tickServer);
-        LOGGER.info("CONTAINMENT PROTOCOL v0.15.0 Facility Terminal loaded.");
+        LOGGER.info("CONTAINMENT PROTOCOL v0.16.0 Dedicated Facility Blocks loaded.");
     }
 
     private void tickServer(MinecraftServer server) {
