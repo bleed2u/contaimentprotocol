@@ -30,6 +30,9 @@ public class ProtocolState extends PersistentState {
     private int difficultyLevel = 1;
     private boolean facilityPowerOnline = true;
     private boolean facilityLockdown = false;
+    private boolean cameraSystemOnline = true;
+    private String activeMajorEvent = "";
+    private int majorEventTicks = 0;
     private FacilityProfile facilityProfile = FacilityProfile.BIOS;
     private final Map<String, Integer> samples = new HashMap<>();
     private final Set<Long> lootCrates = new HashSet<>();
@@ -53,6 +56,13 @@ public class ProtocolState extends PersistentState {
     public int getDifficultyLevel() { return difficultyLevel; }
     public boolean isFacilityPowerOnline() { return facilityPowerOnline; }
     public boolean isFacilityLockdown() { return facilityLockdown; }
+    public boolean isCameraSystemOnline() { return cameraSystemOnline; }
+    public String getActiveMajorEvent() { return activeMajorEvent; }
+    public int getMajorEventTicks() { return majorEventTicks; }
+    public void setCameraSystemOnline(boolean online) { cameraSystemOnline = online; markDirty(); }
+    public void beginMajorEvent(String id, int durationTicks) { activeMajorEvent = id == null ? "" : id; majorEventTicks = Math.max(0, durationTicks); markDirty(); }
+    public void tickMajorEvent() { if (majorEventTicks > 0) { majorEventTicks--; if (majorEventTicks == 0 && !activeMajorEvent.equals("power_outage") && !activeMajorEvent.equals("lockdown")) activeMajorEvent = ""; markDirty(); } }
+    public void clearMajorEvent() { activeMajorEvent = ""; majorEventTicks = 0; markDirty(); }
     public FacilityProfile getFacilityProfile() { return facilityProfile; }
 
     public void setFacilityProfile(FacilityProfile profile) {
@@ -122,6 +132,9 @@ public class ProtocolState extends PersistentState {
         quotaMet = false;
         facilityPowerOnline = true;
         facilityLockdown = false;
+        cameraSystemOnline = true;
+        activeMajorEvent = "";
+        majorEventTicks = 0;
         samples.clear();
         expeditionNumber++;
         markDirty();
@@ -277,6 +290,9 @@ public class ProtocolState extends PersistentState {
         nbt.putInt("DifficultyLevel", difficultyLevel);
         nbt.putBoolean("FacilityPowerOnline", facilityPowerOnline);
         nbt.putBoolean("FacilityLockdown", facilityLockdown);
+        nbt.putBoolean("CameraSystemOnline", cameraSystemOnline);
+        nbt.putString("ActiveMajorEvent", activeMajorEvent);
+        nbt.putInt("MajorEventTicks", majorEventTicks);
         nbt.putString("FacilityProfile", facilityProfile.id());
         nbt.putLongArray("LootCrates", lootCrates.stream().mapToLong(Long::longValue).toArray());
         nbt.putLongArray("LootedCrates", lootedCrates.stream().mapToLong(Long::longValue).toArray());
@@ -303,6 +319,9 @@ public class ProtocolState extends PersistentState {
         if (nbt.contains("DifficultyLevel")) state.difficultyLevel = Math.max(1, Math.min(10, nbt.getInt("DifficultyLevel")));
         if (nbt.contains("FacilityPowerOnline")) state.facilityPowerOnline = nbt.getBoolean("FacilityPowerOnline");
         if (nbt.contains("FacilityLockdown")) state.facilityLockdown = nbt.getBoolean("FacilityLockdown");
+        if (nbt.contains("CameraSystemOnline")) state.cameraSystemOnline = nbt.getBoolean("CameraSystemOnline");
+        if (nbt.contains("ActiveMajorEvent")) state.activeMajorEvent = nbt.getString("ActiveMajorEvent");
+        if (nbt.contains("MajorEventTicks")) state.majorEventTicks = Math.max(0, nbt.getInt("MajorEventTicks"));
         if (nbt.contains("FacilityProfile")) {
             FacilityProfile savedProfile = FacilityProfile.byId(nbt.getString("FacilityProfile"));
             state.facilityProfile = savedProfile == null || !savedProfile.isAvailable() ? FacilityProfile.BIOS : savedProfile;
