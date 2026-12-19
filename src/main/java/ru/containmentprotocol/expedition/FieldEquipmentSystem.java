@@ -27,6 +27,7 @@ public final class FieldEquipmentSystem {
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack stack = player.getStackInHand(hand);
             if (stack.isOf(ModItems.REINFORCED_CONTAINER)) {
+                if (world.isClient) return TypedActionResult.success(stack, true);
                 ItemStack sample = player.getStackInHand(hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND);
                 if (sample.isOf(ModItems.SAMPLE_PARASITE) || sample.isOf(ModItems.SAMPLE_INFECTED_CORE)) {
                     sample.getOrCreateNbt().putBoolean("ContainmentPacked", true);
