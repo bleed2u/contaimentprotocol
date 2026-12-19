@@ -12,5 +12,7 @@
   "item.containment_protocol.access_card_3": "Карта доступа — уровень 3",
   "entity.containment_protocol.bio_01": "BIO-01 — Сталкер",
   "entity.containment_protocol.bio_02": "BIO-02 — Преследователь",
-  "entity.containment_protocol.bio_03": "BIO-03 — Тяжёлый"
+  "entity.containment_protocol.bio_03": "BIO-03 — Тяжёлый",
+  "block.containment_protocol.facility_terminal": "Терминал комплекса",
+  "block.containment_protocol.facility_power_switch": "Переключатель питания"
 }
