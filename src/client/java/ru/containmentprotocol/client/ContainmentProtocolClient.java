@@ -3,6 +3,7 @@ package ru.containmentprotocol.client;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.util.math.BlockPos;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ru.containmentprotocol.client.render.Bio01EntityRenderer;
@@ -22,6 +23,7 @@ public class ContainmentProtocolClient implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(FacilityTerminalSystem.OPEN_TERMINAL,
                 (client, handler, buf, responseSender) -> {
+                    BlockPos terminalPos = buf.readBlockPos();
                     String phase = buf.readString(32);
                     int expedition = buf.readInt();
                     int difficulty = buf.readInt();
@@ -32,9 +34,10 @@ public class ContainmentProtocolClient implements ClientModInitializer {
                     int balance = buf.readInt();
                     int extractionSeconds = buf.readInt();
                     boolean powerOnline = buf.readBoolean();
+                    int onlinePlayers = buf.readInt();
                     client.execute(() -> client.setScreen(new FacilityTerminalScreen(
-                            phase, expedition, difficulty, threat, samples, quota,
-                            cargo, balance, extractionSeconds, powerOnline)));
+                            terminalPos, phase, expedition, difficulty, threat, samples, quota,
+                            cargo, balance, extractionSeconds, powerOnline, onlinePlayers)));
                 });
         LOGGER.info("CONTAINMENT PROTOCOL client initialized.");
     }
