@@ -29,7 +29,7 @@ public final class ModCommands {
                         .then(CommandManager.argument("level", IntegerArgumentType.integer(1, 10))
                                 .executes(c -> setLevel(c.getSource(), IntegerArgumentType.getInteger(c, "level"))))))
                 .then(CommandManager.literal("loot").then(CommandManager.literal("place")
-                        .executes(c -> placeLootCrate(c.getSource())))
+                        .executes(c -> placeLootCrate(c.getSource()))))
                 .then(CommandManager.literal("bio").then(CommandManager.literal("spawn")
                         .then(CommandManager.literal("bio_01").executes(c -> spawnBio01(c.getSource())))))
                 .then(CommandManager.literal("quota").then(CommandManager.literal("set")
