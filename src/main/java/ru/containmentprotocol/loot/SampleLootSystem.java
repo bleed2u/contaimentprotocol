@@ -1,13 +1,13 @@
 package ru.containmentprotocol.loot;
 
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.minecraft.block.entity.BarrelBlockEntity;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.world.World;
 import ru.containmentprotocol.data.ProtocolState;
 import ru.containmentprotocol.expedition.ExpeditionPhase;
 import ru.containmentprotocol.item.ModItems;
@@ -23,7 +23,9 @@ public final class SampleLootSystem {
             if (world.isClient || !(player instanceof ServerPlayerEntity serverPlayer)) {
                 return ActionResult.PASS;
             }
-            if (!(world.getBlockEntity(hit.getBlockPos()) instanceof BarrelBlockEntity barrel)) {
+
+            BlockEntity blockEntity = world.getBlockEntity(hit.getBlockPos());
+            if (!(blockEntity instanceof Inventory inventory)) {
                 return ActionResult.PASS;
             }
 
@@ -34,34 +36,52 @@ public final class SampleLootSystem {
                 return ActionResult.PASS;
             }
 
-            List<String> available = new ArrayList<>();
-            available.add("tissue");
-            available.add("tissue");
-            available.add("blood");
-            available.add("blood");
-            available.add("parasite");
-            if (state.getDifficultyLevel() >= 3) available.add("organ");
-            if (state.getDifficultyLevel() >= 5) available.add("infected_core");
-            if (state.getDifficultyLevel() >= 7) available.add("primary_culture");
+            List<Integer> emptySlots = new ArrayList<>();
+            for (int slot = 0; slot < inventory.size(); slot++) {
+                if (inventory.getStack(slot).isEmpty()) emptySlots.add(slot);
+            }
 
-            int slots = 2 + world.getRandom().nextInt(4);
+            if (emptySlots.isEmpty()) {
+                serverPlayer.sendMessage(Text.literal("§7[CP] Контейнер пуст, свободного места для находок нет."), false);
+                return ActionResult.PASS;
+            }
+
+            List<String> weightedPool = new ArrayList<>();
+            add(weightedPool, "tissue", 5);
+            add(weightedPool, "blood", 4);
+            add(weightedPool, "parasite", 3);
+
+            int level = state.getDifficultyLevel();
+            int threat = state.getThreatLevel();
+
+            if (level >= 3) add(weightedPool, "organ", 2 + threat / 35);
+            if (level >= 5) add(weightedPool, "infected_core", 1 + threat / 40);
+            if (level >= 7) add(weightedPool, "primary_culture", 1 + threat / 50);
+
+            int maxFinds = Math.min(emptySlots.size(), 1 + world.getRandom().nextInt(4));
             int filled = 0;
-            for (int i = 0; i < slots; i++) {
-                int slot = world.getRandom().nextInt(barrel.size());
-                if (!barrel.getStack(slot).isEmpty()) continue;
+            for (int i = 0; i < maxFinds; i++) {
+                int slotIndex = world.getRandom().nextInt(emptySlots.size());
+                int slot = emptySlots.remove(slotIndex);
 
-                String id = available.get(world.getRandom().nextInt(available.size()));
+                String id = weightedPool.get(world.getRandom().nextInt(weightedPool.size()));
                 Item item = ModItems.getSampleItem(id);
                 if (item == null) continue;
-                int count = 1 + world.getRandom().nextInt(3);
-                barrel.setStack(slot, new ItemStack(item, count));
+
+                int count = 1 + world.getRandom().nextInt(2);
+                inventory.setStack(slot, new ItemStack(item, count));
                 filled++;
             }
 
-            barrel.markDirty();
+            inventory.markDirty();
             state.markLootedCrate(packedPos);
-            serverPlayer.sendMessage(Text.literal("§b[CP] В контейнере найдено образцов: " + filled), false);
+            serverPlayer.sendMessage(Text.literal("§b[CP] Найдено образцов: " + filled
+                    + ". Уровень комплекса: " + level + " | Угроза: " + threat + "%"), false);
             return ActionResult.PASS;
         });
+    }
+
+    private static void add(List<String> pool, String id, int weight) {
+        for (int i = 0; i < weight; i++) pool.add(id);
     }
 }
