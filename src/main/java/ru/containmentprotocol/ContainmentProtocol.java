@@ -16,7 +16,8 @@ import ru.containmentprotocol.entity.ModEntities;
 import ru.containmentprotocol.entity.EnemyDirector;
 import ru.containmentprotocol.loot.SampleLootSystem;
 
-public class ContainmentProtocol implements ModInitializer {\n    private final EnemyDirector enemyDirector = new EnemyDirector();
+public class ContainmentProtocol implements ModInitializer {
+    private final EnemyDirector enemyDirector = new EnemyDirector();
     public static final String MOD_ID = "containment_protocol";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
