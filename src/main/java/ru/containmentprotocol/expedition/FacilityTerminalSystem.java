@@ -81,6 +81,17 @@ public final class FacilityTerminalSystem {
                             : "§4[CP] АВАРИЯ ПИТАНИЯ: СИСТЕМЫ КОМПЛЕКСА ОТКЛЮЧЕНЫ."), false);
                 } else player.sendMessage(Text.literal("§7[CP] Управление питанием доступно во время исследования."), true);
             }
+            case "lockdown" -> {
+                if (state.getPhase() != ExpeditionPhase.EXPLORATION || !state.isFacilityPowerOnline()) {
+                    player.sendMessage(Text.literal("§c[CP] Блокировка доступна во время исследования при наличии питания."), true);
+                } else {
+                    boolean active = !state.isFacilityLockdown();
+                    state.setFacilityLockdown(active);
+                    server.getPlayerManager().broadcast(Text.literal(active
+                            ? "§4[CONTAINMENT] ПРОТОКОЛ БЛОКИРОВКИ АКТИВИРОВАН. Защищённые двери закрыты для всех."
+                            : "§a[CONTAINMENT] ПРОТОКОЛ БЛОКИРОВКИ СНЯТ."), false);
+                }
+            }
             case "difficulty_down", "difficulty_up" -> {
                 if (state.getPhase().isActive()) {
                     player.sendMessage(Text.literal("§c[CP] Сложность нельзя менять во время активной экспедиции."), true);
@@ -111,6 +122,7 @@ public final class FacilityTerminalSystem {
         buf.writeInt(state.getTeamMoney());
         buf.writeInt(state.getExtractionTicks() / 20);
         buf.writeBoolean(state.isFacilityPowerOnline());
+        buf.writeBoolean(state.isFacilityLockdown());
         buf.writeInt(player.getServer().getPlayerManager().getPlayerList().size());
         String[] sampleIds = {"tissue", "blood", "parasite", "organ", "infected_core", "primary_culture"};
         for (String id : sampleIds) buf.writeInt(state.getSamples().getOrDefault(id, 0));
