@@ -6,6 +6,8 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.block.Blocks;
+import net.minecraft.command.argument.BlockPosArgumentType;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
@@ -35,7 +37,15 @@ public final class ModCommands {
                                         IntegerArgumentType.getInteger(c, "level"))))));
 
         root.then(CommandManager.literal("loot")
-                .then(CommandManager.literal("place").executes(c -> placeLootCrate(c.getSource()))));
+                .then(CommandManager.literal("place").executes(c -> placeLootCrate(c.getSource())))
+                .then(CommandManager.literal("mark")
+                        .then(CommandManager.argument("pos", BlockPosArgumentType.blockPos())
+                                .executes(c -> markLootContainer(c.getSource(),
+                                        BlockPosArgumentType.getBlockPos(c, "pos")))))
+                .then(CommandManager.literal("unmark")
+                        .then(CommandManager.argument("pos", BlockPosArgumentType.blockPos())
+                                .executes(c -> unmarkLootContainer(c.getSource(),
+                                        BlockPosArgumentType.getBlockPos(c, "pos"))))));
 
         root.then(CommandManager.literal("bio")
                 .then(CommandManager.literal("spawn").executes(c -> spawnBioForLevel(c.getSource()))));
@@ -176,6 +186,27 @@ public final class ModCommands {
         }
         ProtocolState.get(source.getServer()).registerLootCrate(pos.asLong());
         source.sendFeedback(() -> Text.literal("§b[CP] Контейнер с образцами размещён. Открой его во время исследования."), false);
+        return 1;
+    }
+
+    private static int markLootContainer(ServerCommandSource source, BlockPos pos) {
+        if (!(source.getWorld().getBlockEntity(pos) instanceof Inventory)) {
+            source.sendError(Text.literal("[CP] По этим координатам нет поддерживаемого контейнера с инвентарём."));
+            return 0;
+        }
+        ProtocolState.get(source.getServer()).registerLootCrate(pos.asLong());
+        source.sendFeedback(() -> Text.literal("§b[CP] Контейнер отмечен для поиска образцов: "
+                + pos.getX() + " " + pos.getY() + " " + pos.getZ()), false);
+        return 1;
+    }
+
+    private static int unmarkLootContainer(ServerCommandSource source, BlockPos pos) {
+        boolean removed = ProtocolState.get(source.getServer()).unregisterLootCrate(pos.asLong());
+        if (!removed) {
+            source.sendError(Text.literal("[CP] Этот контейнер не был отмечен."));
+            return 0;
+        }
+        source.sendFeedback(() -> Text.literal("§7[CP] Контейнер снят с отметки."), false);
         return 1;
     }
 
