@@ -25,6 +25,7 @@ public class ContainmentProtocolClient implements ClientModInitializer {
                 (client, handler, buf, responseSender) -> {
                     BlockPos terminalPos = buf.readBlockPos();
                     String phase = buf.readString(32);
+                    String facilityProfile = buf.readString(32);
                     int expedition = buf.readInt();
                     int difficulty = buf.readInt();
                     int threat = buf.readInt();
@@ -39,7 +40,7 @@ public class ContainmentProtocolClient implements ClientModInitializer {
                     int[] sampleCounts = new int[6];
                     for (int i = 0; i < sampleCounts.length; i++) sampleCounts[i] = buf.readInt();
                     client.execute(() -> client.setScreen(new FacilityTerminalScreen(
-                            terminalPos, phase, expedition, difficulty, threat, samples, quota,
+                            terminalPos, phase, facilityProfile, expedition, difficulty, threat, samples, quota,
                             cargo, balance, extractionSeconds, powerOnline, lockdown, onlinePlayers, sampleCounts)));
                 });
         LOGGER.info("CONTAINMENT PROTOCOL client initialized.");
