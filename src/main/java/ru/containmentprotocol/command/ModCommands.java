@@ -1,6 +1,7 @@
 package ru.containmentprotocol.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.entity.Entity;
@@ -19,34 +20,58 @@ public final class ModCommands {
     private ModCommands() {}
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-        dispatcher.register(CommandManager.literal("cp").requires(s -> s.hasPermissionLevel(2))
-                .then(CommandManager.literal("status").executes(c -> status(c.getSource())))
-                .then(CommandManager.literal("start").executes(c -> start(c.getSource())))
-                .then(CommandManager.literal("explore").executes(c -> explore(c.getSource())))
-                .then(CommandManager.literal("extract").executes(c -> extract(c.getSource())))
-                .then(CommandManager.literal("reset").executes(c -> reset(c.getSource())))
-                .then(CommandManager.literal("level").then(CommandManager.literal("set")
+        LiteralArgumentBuilder<ServerCommandSource> root =
+                CommandManager.literal("cp").requires(s -> s.hasPermissionLevel(2));
+
+        root.then(CommandManager.literal("status").executes(c -> status(c.getSource())));
+        root.then(CommandManager.literal("start").executes(c -> start(c.getSource())));
+        root.then(CommandManager.literal("explore").executes(c -> explore(c.getSource())));
+        root.then(CommandManager.literal("extract").executes(c -> extract(c.getSource())));
+        root.then(CommandManager.literal("reset").executes(c -> reset(c.getSource())));
+
+        root.then(CommandManager.literal("level")
+                .then(CommandManager.literal("set")
                         .then(CommandManager.argument("level", IntegerArgumentType.integer(1, 10))
-                                .executes(c -> setLevel(c.getSource(), IntegerArgumentType.getInteger(c, "level"))))))
-                .then(CommandManager.literal("loot").then(CommandManager.literal("place")
-                        .executes(c -> placeLootCrate(c.getSource()))))
-                .then(CommandManager.literal("bio").then(CommandManager.literal("spawn")
-                        .then(CommandManager.literal("bio_01").executes(c -> spawnBio01(c.getSource())))))
-                .then(CommandManager.literal("quota").then(CommandManager.literal("set")
+                                .executes(c -> setLevel(c.getSource(),
+                                        IntegerArgumentType.getInteger(c, "level"))))));
+
+        root.then(CommandManager.literal("loot")
+                .then(CommandManager.literal("place").executes(c -> placeLootCrate(c.getSource()))));
+
+        root.then(CommandManager.literal("bio")
+                .then(CommandManager.literal("spawn")
+                        .then(CommandManager.literal("bio_01").executes(c -> spawnBio01(c.getSource())))));
+
+        root.then(CommandManager.literal("quota")
+                .then(CommandManager.literal("set")
                         .then(CommandManager.argument("amount", IntegerArgumentType.integer(0))
-                                .executes(c -> setQuota(c.getSource(), IntegerArgumentType.getInteger(c, "amount"))))))
-                .then(CommandManager.literal("money")
-                        .then(CommandManager.literal("add").then(CommandManager.argument("amount", IntegerArgumentType.integer())
-                                .executes(c -> addMoney(c.getSource(), IntegerArgumentType.getInteger(c, "amount")))))
-                        .then(CommandManager.literal("set").then(CommandManager.argument("amount", IntegerArgumentType.integer(0))
-                                .executes(c -> setMoney(c.getSource(), IntegerArgumentType.getInteger(c, "amount"))))))
-                .then(CommandManager.literal("sample")
-                        .then(CommandManager.literal("add").then(CommandManager.argument("sample_id", StringArgumentType.word())
-                                .executes(c -> addSample(c.getSource(), StringArgumentType.getString(c, "sample_id"), 1))
-                                .then(CommandManager.argument("count", IntegerArgumentType.integer(1, 64))
-                                        .executes(c -> addSample(c.getSource(), StringArgumentType.getString(c, "sample_id"),
-                                                IntegerArgumentType.getInteger(c, "count"))))))
-                        .then(CommandManager.literal("sell").executes(c -> sellSamples(c.getSource()))))));
+                                .executes(c -> setQuota(c.getSource(),
+                                        IntegerArgumentType.getInteger(c, "amount"))))));
+
+        LiteralArgumentBuilder<ServerCommandSource> money = CommandManager.literal("money");
+        money.then(CommandManager.literal("add")
+                .then(CommandManager.argument("amount", IntegerArgumentType.integer())
+                        .executes(c -> addMoney(c.getSource(),
+                                IntegerArgumentType.getInteger(c, "amount")))));
+        money.then(CommandManager.literal("set")
+                .then(CommandManager.argument("amount", IntegerArgumentType.integer(0))
+                        .executes(c -> setMoney(c.getSource(),
+                                IntegerArgumentType.getInteger(c, "amount")))));
+        root.then(money);
+
+        LiteralArgumentBuilder<ServerCommandSource> sample = CommandManager.literal("sample");
+        sample.then(CommandManager.literal("add")
+                .then(CommandManager.argument("sample_id", StringArgumentType.word())
+                        .executes(c -> addSample(c.getSource(),
+                                StringArgumentType.getString(c, "sample_id"), 1))
+                        .then(CommandManager.argument("count", IntegerArgumentType.integer(1, 64))
+                                .executes(c -> addSample(c.getSource(),
+                                        StringArgumentType.getString(c, "sample_id"),
+                                        IntegerArgumentType.getInteger(c, "count"))))));
+        sample.then(CommandManager.literal("sell").executes(c -> sellSamples(c.getSource())));
+        root.then(sample);
+
+        dispatcher.register(root);
     }
 
     private static int status(ServerCommandSource source) {
