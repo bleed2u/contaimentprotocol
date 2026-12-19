@@ -29,5 +29,8 @@
   "item.containment_protocol.incident_report_01": "Отчёт об инциденте №07",
   "item.containment_protocol.security_memo_01": "Служебная записка охраны",
   "item.containment_protocol.noise_lure": "Шумовая приманка",
-  "item.containment_protocol.reinforced_container": "Усиленный контейнер"
+  "item.containment_protocol.reinforced_container": "Усиленный контейнер",
+  "block.containment_protocol.biomass_growth": "Разросшаяся биомасса",
+  "block.containment_protocol.biomass_node": "Узел биомассы",
+  "block.containment_protocol.genesis_purification_console": "Пульт системы очистки ГЕНЕЗИСА"
 }
