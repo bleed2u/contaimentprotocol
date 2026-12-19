@@ -5,8 +5,6 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.block.Blocks;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
@@ -40,8 +38,7 @@ public final class ModCommands {
                 .then(CommandManager.literal("place").executes(c -> placeLootCrate(c.getSource()))));
 
         root.then(CommandManager.literal("bio")
-                .then(CommandManager.literal("spawn")
-                        .then(CommandManager.literal("bio_01").executes(c -> spawnBio01(c.getSource())))));
+                .then(CommandManager.literal("spawn").executes(c -> spawnBioForLevel(c.getSource()))));
 
         root.then(CommandManager.literal("quota")
                 .then(CommandManager.literal("set")
@@ -121,45 +118,48 @@ public final class ModCommands {
         return 1;
     }
 
-    private static int spawnBio01(ServerCommandSource source) {
-        Entity entity = ModEntities.BIO_01.create(source.getWorld());
+    private static int spawnBioForLevel(ServerCommandSource source) {
+        int level = ProtocolState.get(source.getServer()).getDifficultyLevel();
+        Entity entity;
+        String bioName;
+
+        if (level <= 2) {
+            entity = ModEntities.BIO_01.create(source.getWorld());
+            bioName = "BIO-01 — Сталкер";
+        } else if (level <= 5) {
+            entity = ModEntities.BIO_02.create(source.getWorld());
+            bioName = "BIO-02 — Преследователь";
+        } else {
+            entity = ModEntities.BIO_03.create(source.getWorld());
+            bioName = "BIO-03 — Тяжёлый";
+        }
+
         if (entity == null) {
-            source.sendError(Text.literal("[CP] Не удалось создать BIO-01."));
+            source.sendError(Text.literal("[CP] Не удалось создать противника."));
             return 0;
         }
+
         BlockPos pos = BlockPos.ofFloored(source.getPosition()).offset(source.getPlayer() == null
                 ? net.minecraft.util.math.Direction.SOUTH : source.getPlayer().getHorizontalFacing(), 3);
         entity.refreshPositionAndAngles(pos, source.getRotation().y, 0.0f);
-        int level = ProtocolState.get(source.getServer()).getDifficultyLevel();
-        double health = 20.0 + (level - 1) * 4.0;
-        double damage = 3.0 + (level - 1) * 0.75;
-        double speed = 0.23 + (level - 1) * 0.012;
-        MobEntity mob = (MobEntity) entity;
-        if (mob.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH) != null) {
-            mob.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(health);
-        }
-        if (mob.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE) != null) {
-            mob.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(damage);
-        }
-        if (mob.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED) != null) {
-            mob.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(speed);
-        }
-        mob.setHealth((float) health);
-        entity.setCustomName(Text.translatable("entity.containment_protocol.bio_01"));
+        entity.setCustomName(Text.literal(bioName));
         entity.setCustomNameVisible(true);
         ((net.minecraft.entity.mob.MobEntity) entity).setPersistent();
+
         if (!source.getWorld().spawnEntity(entity)) {
-            source.sendError(Text.literal("[CP] Не удалось заспавнить BIO-01."));
+            source.sendError(Text.literal("[CP] Не удалось заспавнить " + bioName + "."));
             return 0;
         }
-        source.sendFeedback(() -> Text.literal("§4[CP] BIO-01 обнаружен. Держи дистанцию."), true);
+
+        String selected = bioName;
+        source.sendFeedback(() -> Text.literal("§4[CP] Уровень " + level + ": обнаружен " + selected + "."), true);
         return 1;
     }
 
     private static int setLevel(ServerCommandSource source, int level) {
         ProtocolState.get(source.getServer()).setDifficultyLevel(level);
         source.sendFeedback(() -> Text.literal("§c[CP] Уровень комплекса установлен: " + level
-                + ". Сила новых BIO-01 будет соответствовать уровню."), true);
+                + ". Состав противников изменён согласно уровню."), true);
         return 1;
     }
 
