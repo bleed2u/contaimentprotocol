@@ -9,7 +9,7 @@ import ru.containmentprotocol.data.ProtocolState;
 import ru.containmentprotocol.expedition.ExpeditionPhase;
 import ru.containmentprotocol.expedition.FacilityProfile;
 
-import java.util.Random;
+import net.minecraft.util.math.random.Random;
 
 /** Organic growth used by the GENESIS complex. */
 public class GenesisBiomassBlock extends Block {
