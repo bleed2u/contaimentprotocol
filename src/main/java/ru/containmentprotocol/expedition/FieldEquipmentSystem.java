@@ -98,6 +98,8 @@ public final class FieldEquipmentSystem {
     }
 
     private static boolean isBio(HostileEntity entity) {
-        return entity instanceof Bio01Entity || entity instanceof Bio02Entity || entity instanceof Bio03Entity;
+        return entity instanceof Bio01Entity || entity instanceof Bio02Entity || entity instanceof Bio03Entity
+                || entity instanceof ru.containmentprotocol.entity.Bio04Entity
+                || entity instanceof ru.containmentprotocol.entity.Bio05Entity;
     }
 }
