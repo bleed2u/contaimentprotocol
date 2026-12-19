@@ -18,6 +18,7 @@ import ru.containmentprotocol.entity.BioAlertSystem;
 import ru.containmentprotocol.expedition.ExpeditionPhase;
 import ru.containmentprotocol.expedition.FacilityAlertSystem;
 import ru.containmentprotocol.expedition.FacilityPowerSystem;
+import ru.containmentprotocol.expedition.FacilityAccessSystem;
 import ru.containmentprotocol.loot.SampleLootSystem;
 
 public class ContainmentProtocol implements ModInitializer {
@@ -33,6 +34,7 @@ public class ContainmentProtocol implements ModInitializer {
         ModEntities.register();
         SampleLootSystem.register();
         FacilityPowerSystem.register();
+        FacilityAccessSystem.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 ModCommands.register(dispatcher));
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
@@ -40,7 +42,7 @@ public class ContainmentProtocol implements ModInitializer {
             LOGGER.info("CONTAINMENT PROTOCOL initialized. Phase: {}", state.getPhase().id());
         });
         ServerTickEvents.END_SERVER_TICK.register(this::tickServer);
-        LOGGER.info("CONTAINMENT PROTOCOL v0.13.0 Facility Systems loaded.");
+        LOGGER.info("CONTAINMENT PROTOCOL v0.14.0 Access Control loaded.");
     }
 
     private void tickServer(MinecraftServer server) {
