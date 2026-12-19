@@ -110,7 +110,7 @@ public class FacilityTerminalScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context);
         int left = (width - 336) / 2;
-        int top = (height - 328) / 2;
+        int top = (height - 352) / 2;
         context.fill(left - 2, top - 2, left + 338, top + 354, 0xFF080B10);
         context.fill(left, top, left + 336, top + 352, 0xFF151B23);
         context.fill(left, top, left + 336, top + 3, 0xFFB52B36);
