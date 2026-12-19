@@ -114,7 +114,7 @@ public final class ModCommands {
         entity.refreshPositionAndAngles(pos, source.getRotation().y, 0.0f);
         entity.setCustomName(Text.translatable("entity.containment_protocol.bio_01"));
         entity.setCustomNameVisible(true);
-        entity.setPersistent();
+        ((net.minecraft.entity.mob.MobEntity) entity).setPersistent();
         if (!source.getWorld().spawnEntity(entity)) {
             source.sendError(Text.literal("[CP] Не удалось заспавнить BIO-01."));
             return 0;
