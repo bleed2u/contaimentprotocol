@@ -34,12 +34,13 @@ public class ContainmentProtocolClient implements ClientModInitializer {
                     int balance = buf.readInt();
                     int extractionSeconds = buf.readInt();
                     boolean powerOnline = buf.readBoolean();
+                    boolean lockdown = buf.readBoolean();
                     int onlinePlayers = buf.readInt();
                     int[] sampleCounts = new int[6];
                     for (int i = 0; i < sampleCounts.length; i++) sampleCounts[i] = buf.readInt();
                     client.execute(() -> client.setScreen(new FacilityTerminalScreen(
                             terminalPos, phase, expedition, difficulty, threat, samples, quota,
-                            cargo, balance, extractionSeconds, powerOnline, onlinePlayers, sampleCounts)));
+                            cargo, balance, extractionSeconds, powerOnline, lockdown, onlinePlayers, sampleCounts)));
                 });
         LOGGER.info("CONTAINMENT PROTOCOL client initialized.");
     }
