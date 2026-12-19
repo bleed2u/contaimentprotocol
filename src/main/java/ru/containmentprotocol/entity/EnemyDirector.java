@@ -50,7 +50,7 @@ public final class EnemyDirector {
 
         int level = state.getDifficultyLevel();
         int threat = state.getThreatLevel();
-        int maxActive = 3 + level / 2 + threat / 25;
+        int maxActive = 3 + level / 2 + threat / 25 + (state.isFacilityPowerOnline() ? 0 : 1);
         Set<UUID> activeIds = collectActiveEnemies(server);
 
         if (activeIds.size() < maxActive && !spawnEncounter(server, level)) {
@@ -61,6 +61,7 @@ public final class EnemyDirector {
         }
 
         int interval = Math.max(160, BASE_INTERVAL - level * 10 - threat * 2);
+        if (!state.isFacilityPowerOnline()) interval = Math.max(120, interval * 3 / 4);
         ticksUntilSpawn = interval;
     }
 
