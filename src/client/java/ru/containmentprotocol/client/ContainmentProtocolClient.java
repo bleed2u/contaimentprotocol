@@ -1,6 +1,7 @@
 package ru.containmentprotocol.client;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,6 +9,7 @@ import ru.containmentprotocol.client.render.Bio01EntityRenderer;
 import ru.containmentprotocol.client.render.Bio02EntityRenderer;
 import ru.containmentprotocol.client.render.Bio03EntityRenderer;
 import ru.containmentprotocol.entity.ModEntities;
+import ru.containmentprotocol.expedition.FacilityTerminalSystem;
 
 public class ContainmentProtocolClient implements ClientModInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger("containment_protocol/client");
@@ -17,6 +19,23 @@ public class ContainmentProtocolClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.BIO_01, Bio01EntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.BIO_02, Bio02EntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.BIO_03, Bio03EntityRenderer::new);
+
+        ClientPlayNetworking.registerGlobalReceiver(FacilityTerminalSystem.OPEN_TERMINAL,
+                (client, handler, buf, responseSender) -> {
+                    String phase = buf.readString(32);
+                    int expedition = buf.readInt();
+                    int difficulty = buf.readInt();
+                    int threat = buf.readInt();
+                    int samples = buf.readInt();
+                    int quota = buf.readInt();
+                    int cargo = buf.readInt();
+                    int balance = buf.readInt();
+                    int extractionSeconds = buf.readInt();
+                    boolean powerOnline = buf.readBoolean();
+                    client.execute(() -> client.setScreen(new FacilityTerminalScreen(
+                            phase, expedition, difficulty, threat, samples, quota,
+                            cargo, balance, extractionSeconds, powerOnline)));
+                });
         LOGGER.info("CONTAINMENT PROTOCOL client initialized.");
     }
 }
