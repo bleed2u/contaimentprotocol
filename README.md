@@ -25,16 +25,16 @@
 ### Арсенал
 Покупка доступна между экспедициями через команды:
 ```
-/cp shop buy medkit
-/cp shop buy motion_detector
-/cp shop buy protective_mask
-/cp shop buy suppression_device
-/cp shop buy field_scanner
-/cp shop buy access_card_1
-/cp shop buy access_card_2
-/cp shop buy access_card_3
+/arsenal buy medkit
+/arsenal buy motion_detector
+/arsenal buy protective_mask
+/arsenal buy suppression_device
+/arsenal buy field_scanner
+/arsenal buy access_card_1
+/arsenal buy access_card_2
+/arsenal buy access_card_3
 ```
-Цены соответствуют таблице оборудования из ТЗ: аптечка — $250, датчик движения — $350, маска — $400, устройство подавления — $900, биосканер — $500. Карты доступа уровней 1–3 стоят $200 / $400 / $600.
+Цены соответствуют таблице оборудования из ТЗ: аптечка — $250, датчик движения — $350, маска — $400, устройство подавления — $900, биосканер — $500. Электронный ключ (карты доступа уровней 1–3) — $600.
 
 ### Канонические названия BIO
 В локализации восстановлены названия из исходного ТЗ:
