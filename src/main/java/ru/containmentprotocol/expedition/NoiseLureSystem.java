@@ -13,6 +13,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import ru.containmentprotocol.item.ModItems;
+import ru.containmentprotocol.data.ProtocolState;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -31,7 +32,11 @@ public final class NoiseLureSystem {
             if (world.isClient) return ActionResult.SUCCESS;
             if (!(player instanceof ServerPlayerEntity serverPlayer)) return ActionResult.PASS;
 
-            ServerWorld serverWorld = (ServerWorld) world;
+            if (!(world instanceof ServerWorld serverWorld)
+                    || ProtocolState.get(serverPlayer.getServer()).getPhase() != ExpeditionPhase.EXPLORATION) {
+                serverPlayer.sendMessage(Text.literal("§7[ШУМОВАЯ ПРИМАНКА] Использовать можно только во время исследования."), true);
+                return ActionResult.FAIL;
+            }
             BlockPos position = hit.getBlockPos().offset(hit.getSide());
             ACTIVE_LURES.put(serverWorld, new Lure(position.toImmutable(), LURE_DURATION));
             player.getStackInHand(hand).decrement(1);
