@@ -173,6 +173,7 @@ public class ProtocolState extends PersistentState {
         expeditionTicks = 0;
         extractionTicks = 0;
         threatLevel = 0;
+        facilityLockdown = false;
         lastPayout = 0;
         quotaMet = false;
         samples.clear();
