@@ -9,6 +9,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import ru.containmentprotocol.ContainmentProtocol;
+import ru.containmentprotocol.block.ModBlocks;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -35,6 +36,8 @@ public final class ModItems {
                     .icon(() -> new ItemStack(FIELD_SCANNER))
                     .entries((context, entries) -> {
                         entries.add(FIELD_SCANNER);
+                        entries.add(ModBlocks.FACILITY_TERMINAL);
+                        entries.add(ModBlocks.FACILITY_POWER_SWITCH);
                         entries.add(ACCESS_CARD_1);
                         entries.add(ACCESS_CARD_2);
                         entries.add(ACCESS_CARD_3);
