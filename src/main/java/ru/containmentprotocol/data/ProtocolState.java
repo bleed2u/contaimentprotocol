@@ -247,7 +247,8 @@ public class ProtocolState extends PersistentState {
                 + " §8| §6$" + teamMoney + " §8| §eКВОТА $" + quota
                 + " §8| §bГРУЗ $" + getCargoValue()
                 + " §8| §4УГРОЗА " + threatLevel + "%"
-                + " §8| " + (facilityPowerOnline ? "§aПИТАНИЕ ON" : "§4ПИТАНИЕ OFF") + suffix;
+                + " §8| " + (facilityPowerOnline ? "§aПИТАНИЕ ON" : "§4ПИТАНИЕ OFF")
+                + " §8| " + (facilityLockdown ? "§4БЛОКИРОВКА ON" : "§7БЛОКИРОВКА OFF") + suffix;
     }
 
     @Override
