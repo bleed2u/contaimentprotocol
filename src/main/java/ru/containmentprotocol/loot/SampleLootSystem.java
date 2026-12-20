@@ -187,6 +187,7 @@ public final class SampleLootSystem {
         if (level >= 3) add(weightedPool, "organ", (genesis ? 4 : 2) + threat / 35);
         if (level >= 5) add(weightedPool, "infected_core", (genesis ? 2 : 1) + threat / 40);
         if (level >= 7) add(weightedPool, "primary_culture", (genesis ? 4 : 1) + threat / 50);
+        if (level >= 9) add(weightedPool, "reactor", 1 + threat / 60);
 
         int maxFinds = Math.min(emptySlots.size(), 1 + world.getRandom().nextInt(4));
         int filled = 0;

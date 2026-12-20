@@ -45,6 +45,16 @@ public class Bio02Entity extends ZombieEntity {
                             getWorld().random.nextBetween(-5, 5));
                     getWorld().playSound(null, soundPos, SoundEvents.ENTITY_PLAYER_HURT,
                             SoundCategory.HOSTILE, 0.75f, 0.85f + getWorld().random.nextFloat() * 0.3f);
+                    // A false radio call in a teammate's name. It never contains the expedition code word:
+                    // a real teammate can be verified by asking for it.
+                    PlayerEntity victim = isolated;
+                    PlayerEntity fake = getWorld().getPlayers().stream()
+                            .filter(o -> o != victim && o.isAlive() && !o.isSpectator()).findAny().orElse(null);
+                    if (fake != null && victim instanceof net.minecraft.server.network.ServerPlayerEntity sp) {
+                        String[] lines = {"Я нашёл проход, идите сюда.", "Здесь безопасно. Быстрее.", "Помогите, я ранен!", "Кто-нибудь слышит? Я у выхода.", "Отойди от группы, я кое-что нашёл."};
+                        sp.sendMessage(net.minecraft.text.Text.literal("§8[РАЦИЯ] §7<" + fake.getName().getString() + "> "
+                                + lines[getWorld().random.nextInt(lines.length)]), false);
+                    }
                     mimicCooldown = 100 + getWorld().random.nextInt(100);
                 }
             }

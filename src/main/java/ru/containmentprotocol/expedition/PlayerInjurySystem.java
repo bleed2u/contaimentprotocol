@@ -137,6 +137,11 @@ public final class PlayerInjurySystem {
         }
     }
 
+    /** Remaining bleed-out ticks, or 0 when the employee is not critically wounded. */
+    public static int downedTicks(java.util.UUID id) {
+        return DOWNED.getOrDefault(id, 0);
+    }
+
     public static boolean isDowned(ServerPlayerEntity player) {
         return DOWNED.containsKey(player.getUuid());
     }

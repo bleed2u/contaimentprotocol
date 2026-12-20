@@ -39,6 +39,6 @@ public final class BioAlertSystem {
         return entity instanceof Bio01Entity || entity instanceof Bio02Entity
                 || entity instanceof Bio03Entity || entity instanceof Bio04Entity
                 || entity instanceof Bio05Entity || entity instanceof Bio07Entity
-                || entity instanceof Bio08Entity || entity instanceof BioParasiteEntity;
+                || entity instanceof Bio08Entity || entity instanceof Bio09Entity || entity instanceof BioParasiteEntity;
     }
 }

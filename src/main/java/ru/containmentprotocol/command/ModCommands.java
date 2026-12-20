@@ -78,6 +78,8 @@ public final class ModCommands {
                                 .executes(c -> unmarkLootContainer(c.getSource(),
                                         BlockPosArgumentType.getBlockPos(c, "pos"))))));
 
+        root.then(CommandManager.literal("boss")
+                .then(CommandManager.literal("spawn").executes(c -> spawnBoss(c.getSource()))));
         root.then(CommandManager.literal("bio")
                 .then(CommandManager.literal("spawn").executes(c -> spawnBioForLevel(c.getSource()))));
 
@@ -111,6 +113,7 @@ public final class ModCommands {
         root.then(sample);
 
         dispatcher.register(root);
+        ru.containmentprotocol.expedition.EndingSystem.register(dispatcher);
         dispatcher.register(CommandManager.literal("arsenal")
                 .then(CommandManager.literal("buy")
                         .then(CommandManager.argument("equipment", StringArgumentType.word())
@@ -135,6 +138,7 @@ public final class ModCommands {
         int price;
         String name;
         switch (id.toLowerCase(java.util.Locale.ROOT)) {
+            case "flashlight" -> { item = ModItems.FLASHLIGHT; price = 100; name = "Фонарик"; }
             case "medkit" -> { item = ModItems.MEDKIT; price = 250; name = "Аптечка"; }
             case "motion_detector" -> { item = ModItems.MOTION_DETECTOR; price = 350; name = "Датчик движения"; }
             case "protective_mask" -> { item = ModItems.PROTECTIVE_MASK; price = 400; name = "Защитная маска"; }
@@ -146,7 +150,7 @@ public final class ModCommands {
             case "access_card_2" -> { item = ModItems.ACCESS_CARD_2; price = 600; name = "Электронный ключ — уровень 2"; }
             case "access_card_3" -> { item = ModItems.ACCESS_CARD_3; price = 600; name = "Электронный ключ — уровень 3"; }
             default -> {
-                source.sendError(Text.literal("[АРСЕНАЛ] Неизвестный предмет. Доступно: medkit, motion_detector, protective_mask, suppression_device, noise_lure, reinforced_container, field_scanner, access_card_1, access_card_2, access_card_3."));
+                source.sendError(Text.literal("[АРСЕНАЛ] Неизвестный предмет. Доступно: flashlight, medkit, motion_detector, protective_mask, suppression_device, noise_lure, reinforced_container, field_scanner, access_card_1, access_card_2, access_card_3."));
                 return 0;
             }
         }
@@ -165,6 +169,17 @@ public final class ModCommands {
         return 1;
     }
 
+    private static int spawnBoss(ServerCommandSource source) {
+        net.minecraft.server.network.ServerPlayerEntity player = source.getPlayer();
+        if (player == null) { source.sendError(Text.literal("[CP] Команду нужно выполнить игроком.")); return 0; }
+        var boss = ru.containmentprotocol.entity.ModEntities.BIO_09.create(player.getServerWorld());
+        if (boss == null) { source.sendError(Text.literal("[CP] Не удалось создать ПЕРВОИСТОЧНИК.")); return 0; }
+        boss.refreshPositionAndAngles(player.getX(), player.getY(), player.getZ(), player.getYaw(), 0.0f);
+        player.getServerWorld().spawnEntity(boss);
+        source.sendFeedback(() -> Text.literal("§4[CP] ПЕРВОИСТОЧНИК размещён. Поставьте рядом реле (переключатели питания) для защитного контура."), true);
+        return 1;
+    }
+
     private static int facilityStatus(ServerCommandSource source) {
         ProtocolState state = ProtocolState.get(source.getServer());
         source.sendFeedback(() -> Text.literal("[CP] Активный комплекс: "
@@ -175,7 +190,7 @@ public final class ModCommands {
     private static int setFacilityProfile(ServerCommandSource source, String id) {
         FacilityProfile profile = FacilityProfile.byId(id);
         if (profile == null || !profile.isAvailable()) {
-            source.sendError(Text.literal("[CP] Неизвестный или пока недоступный профиль. Сейчас доступны: bios, genesis."));
+            source.sendError(Text.literal("[CP] Неизвестный или пока недоступный профиль. Доступны: bios, genesis, medea, zero."));
             return 0;
         }
         ProtocolState state = ProtocolState.get(source.getServer());

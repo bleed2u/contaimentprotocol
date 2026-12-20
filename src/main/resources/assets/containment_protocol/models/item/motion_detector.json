@@ -1,6 +1,29 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "minecraft:item/compass_00"
+ "parent": "containment_protocol:item/model/motion_detector_f0",
+ "overrides": [
+  {
+   "predicate": {
+    "containment_protocol:sweep": 0.1
+   },
+   "model": "containment_protocol:item/model/motion_detector_f0"
+  },
+  {
+   "predicate": {
+    "containment_protocol:sweep": 0.2
+   },
+   "model": "containment_protocol:item/model/motion_detector_f1"
+  },
+  {
+   "predicate": {
+    "containment_protocol:sweep": 0.3
+   },
+   "model": "containment_protocol:item/model/motion_detector_f2"
+  },
+  {
+   "predicate": {
+    "containment_protocol:sweep": 0.4
+   },
+   "model": "containment_protocol:item/model/motion_detector_f3"
   }
+ ]
 }

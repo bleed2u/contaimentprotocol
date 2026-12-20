@@ -18,6 +18,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class ModItems {
+    /** Flashlight battery in seconds of light. */
+    public static final int FLASHLIGHT_CHARGE = 600;
     private static final Map<Item, String> SAMPLE_IDS = new HashMap<>();
     public static final Item SAMPLE_TISSUE = register("sample_tissue");
     public static final Item SAMPLE_BLOOD = register("sample_blood");
@@ -25,9 +27,13 @@ public final class ModItems {
     public static final Item SAMPLE_ORGAN = register("sample_organ");
     public static final Item SAMPLE_INFECTED_CORE = register("sample_infected_core");
     public static final Item SAMPLE_PRIMARY_CULTURE = register("sample_primary_culture");
+    public static final Item SAMPLE_REACTOR = register("sample_reactor");
     public static final Item ACCESS_CARD_1 = registerEquipment("access_card_1");
     public static final Item ACCESS_CARD_2 = registerEquipment("access_card_2");
     public static final Item ACCESS_CARD_3 = registerEquipment("access_card_3");
+    public static final Item FLASHLIGHT = Registry.register(Registries.ITEM,
+            new Identifier(ContainmentProtocol.MOD_ID, "flashlight"),
+            new Item(new Item.Settings().maxCount(1).maxDamage(FLASHLIGHT_CHARGE)));
     public static final Item MEDKIT = registerEquipment("medkit");
     public static final Item MOTION_DETECTOR = registerEquipment("motion_detector");
     public static final Item SUPPRESSION_DEVICE = registerEquipment("suppression_device");
@@ -68,6 +74,7 @@ public final class ModItems {
                     .icon(() -> new ItemStack(FIELD_SCANNER))
                     .entries((context, entries) -> {
                         entries.add(FIELD_SCANNER);
+                        entries.add(FLASHLIGHT);
                         entries.add(MEDKIT);
                         entries.add(MOTION_DETECTOR);
                         entries.add(PROTECTIVE_MASK);
@@ -93,6 +100,7 @@ public final class ModItems {
                         entries.add(SAMPLE_ORGAN);
                         entries.add(SAMPLE_INFECTED_CORE);
                         entries.add(SAMPLE_PRIMARY_CULTURE);
+                        entries.add(SAMPLE_REACTOR);
                         entries.add(RESEARCH_LOG_01);
                         entries.add(RESEARCH_LOG_02);
                         entries.add(INCIDENT_REPORT_01);

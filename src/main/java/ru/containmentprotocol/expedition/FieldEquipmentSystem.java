@@ -60,6 +60,7 @@ public final class FieldEquipmentSystem {
                         return TypedActionResult.fail(stack);
                     }
                     player.getItemCooldownManager().set(ModItems.MOTION_DETECTOR, 100);
+                    ru.containmentprotocol.entity.Bio09Entity.onEquipmentActivated(world, player);
                     Box area = player.getBoundingBox().expand(24.0);
                     List<HostileEntity> contacts = world.getEntitiesByClass(HostileEntity.class, area,
                             FieldEquipmentSystem::isBio);

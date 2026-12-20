@@ -1,6 +1,11 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "minecraft:item/bell"
+ "parent": "containment_protocol:item/model/noise_lure",
+ "overrides": [
+  {
+   "predicate": {
+    "containment_protocol:sweep": 0.1
+   },
+   "model": "containment_protocol:item/model/noise_lure_active"
   }
+ ]
 }

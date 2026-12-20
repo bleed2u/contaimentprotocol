@@ -120,8 +120,17 @@ public final class EnemyDirector {
                 case 1 -> ModEntities.BIO_04;
                 default -> ModEntities.BIO_07;
             };
-            case MEDEA -> random.nextBoolean() ? ModEntities.BIO_02 : ModEntities.BIO_08;
-            case ZERO -> random.nextBoolean() ? ModEntities.BIO_01 : ModEntities.BIO_02;
+            case MEDEA -> switch (random.nextInt(3)) {
+                case 0 -> ModEntities.BIO_02;
+                case 1 -> ModEntities.BIO_05;
+                default -> ModEntities.BIO_08;
+            };
+            case ZERO -> switch (random.nextInt(4)) {
+                case 0 -> ModEntities.BIO_01;
+                case 1 -> ModEntities.BIO_05;
+                case 2 -> ModEntities.BIO_07;
+                default -> ModEntities.BIO_03;
+            };
         };
     }
 

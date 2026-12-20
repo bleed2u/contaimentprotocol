@@ -1,7 +1,13 @@
 package ru.containmentprotocol.client;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import ru.containmentprotocol.client.hud.HudData;
+import ru.containmentprotocol.client.hud.HudRenderer;
+import ru.containmentprotocol.expedition.HudSyncSystem;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.util.math.BlockPos;
 import org.slf4j.Logger;
@@ -13,7 +19,13 @@ import ru.containmentprotocol.client.render.Bio04EntityRenderer;
 import ru.containmentprotocol.client.render.Bio05EntityRenderer;
 import ru.containmentprotocol.client.render.Bio07EntityRenderer;
 import ru.containmentprotocol.client.render.Bio08EntityRenderer;
-import ru.containmentprotocol.client.render.BioParasiteRenderer;
+import ru.containmentprotocol.client.model.GeneratedModels;
+import ru.containmentprotocol.client.model.ModelLayers;
+import ru.containmentprotocol.client.render.Bio09EntityRenderer;
+import ru.containmentprotocol.client.render.MaskArmorRenderer;
+import ru.containmentprotocol.item.ModItems;
+import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
+import ru.containmentprotocol.client.render.BioParasiteEntityRenderer;
 import ru.containmentprotocol.entity.ModEntities;
 import ru.containmentprotocol.expedition.FacilityTerminalSystem;
 
@@ -29,7 +41,17 @@ public class ContainmentProtocolClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.BIO_05, Bio05EntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.BIO_07, Bio07EntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.BIO_08, Bio08EntityRenderer::new);
-        EntityRendererRegistry.register(ModEntities.BIO_PARASITE, BioParasiteRenderer::new);
+        EntityModelLayerRegistry.registerModelLayer(ModelLayers.BIO_01, GeneratedModels::bio_01);
+        EntityModelLayerRegistry.registerModelLayer(ModelLayers.BIO_02, GeneratedModels::bio_02);
+        EntityModelLayerRegistry.registerModelLayer(ModelLayers.BIO_03, GeneratedModels::bio_03);
+        EntityModelLayerRegistry.registerModelLayer(ModelLayers.BIO_04, GeneratedModels::bio_04);
+        EntityModelLayerRegistry.registerModelLayer(ModelLayers.BIO_05, GeneratedModels::bio_05);
+        EntityModelLayerRegistry.registerModelLayer(ModelLayers.BIO_07, GeneratedModels::bio_07);
+        EntityModelLayerRegistry.registerModelLayer(ModelLayers.BIO_08, GeneratedModels::bio_08);
+        EntityModelLayerRegistry.registerModelLayer(ModelLayers.BIO_09, GeneratedModels::bio_09);
+        EntityModelLayerRegistry.registerModelLayer(ModelLayers.PARASITE, GeneratedModels::bio_parasite);
+        EntityRendererRegistry.register(ModEntities.BIO_09, Bio09EntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.BIO_PARASITE, BioParasiteEntityRenderer::new);
 
         ClientPlayNetworking.registerGlobalReceiver(FacilityTerminalSystem.OPEN_TERMINAL,
                 (client, handler, buf, responseSender) -> {
@@ -53,6 +75,23 @@ public class ContainmentProtocolClient implements ClientModInitializer {
                             terminalPos, phase, facilityProfile, expedition, difficulty, threat, samples, quota,
                             cargo, balance, extractionSeconds, powerOnline, lockdown, onlinePlayers, sampleCounts)));
                 });
+        EntityModelLayerRegistry.registerModelLayer(ModelLayers.MASK, GeneratedModels::protective_mask);
+        ArmorRenderer.register(new MaskArmorRenderer(), ModItems.PROTECTIVE_MASK);
+        HudRenderer.register();
+        ItemAnimations.register();
+        ItemInfo.register();
+        ClientPlayNetworking.registerGlobalReceiver(HudSyncSystem.HUD_SYNC,
+                (client, handler, buf, responseSender) -> {
+                    HudData.read(buf);
+                });
+        // Replace the vanilla survival inventory by the tactical one.
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.player != null && client.currentScreen != null
+                    && client.currentScreen.getClass() == InventoryScreen.class
+                    && !client.player.isCreative() && !client.player.isSpectator()) {
+                client.setScreen(new TacticalInventoryScreen(client.player));
+            }
+        });
         LOGGER.info("CONTAINMENT PROTOCOL client initialized.");
     }
 }

@@ -27,6 +27,8 @@ import ru.containmentprotocol.expedition.FieldEquipmentSystem;
 import ru.containmentprotocol.expedition.PlayerInjurySystem;
 import ru.containmentprotocol.expedition.NoiseLureSystem;
 import ru.containmentprotocol.expedition.GenesisPurificationSystem;
+import ru.containmentprotocol.expedition.FlashlightSystem;
+import ru.containmentprotocol.expedition.HudSyncSystem;
 import ru.containmentprotocol.loot.SampleLootSystem;
 
 public class ContainmentProtocol implements ModInitializer {
@@ -51,6 +53,9 @@ public class ContainmentProtocol implements ModInitializer {
         PlayerInjurySystem.register();
         NoiseLureSystem.register();
         GenesisPurificationSystem.register();
+        FlashlightSystem.register();
+        HudSyncSystem.register();
+        ru.containmentprotocol.expedition.CarrySystem.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 ModCommands.register(dispatcher));
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
@@ -58,7 +63,7 @@ public class ContainmentProtocol implements ModInitializer {
             LOGGER.info("CONTAINMENT PROTOCOL initialized. Phase: {}", state.getPhase().id());
         });
         ServerTickEvents.END_SERVER_TICK.register(this::tickServer);
-        LOGGER.info("CONTAINMENT PROTOCOL v0.27.0 BIO-07 / BIO-08 systems loaded.");
+        LOGGER.info("CONTAINMENT PROTOCOL v0.28.0 visual overhaul loaded.");
     }
 
     private void tickServer(MinecraftServer server) {

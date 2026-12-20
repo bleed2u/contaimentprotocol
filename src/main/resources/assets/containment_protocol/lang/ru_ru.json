@@ -37,5 +37,8 @@
   "item.containment_protocol.reinforced_container": "Усиленный контейнер",
   "block.containment_protocol.biomass_growth": "Разросшаяся биомасса",
   "block.containment_protocol.biomass_node": "Узел биомассы",
-  "block.containment_protocol.genesis_purification_console": "Пульт системы очистки ГЕНЕЗИСА"
+  "block.containment_protocol.genesis_purification_console": "Пульт системы очистки ГЕНЕЗИСА",
+  "item.containment_protocol.flashlight": "Фонарик",
+  "item.containment_protocol.sample_reactor": "Экспериментальный реактор",
+  "entity.containment_protocol.bio_09": "BIO-09 — ПЕРВОИСТОЧНИК"
 }

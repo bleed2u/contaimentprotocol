@@ -22,6 +22,20 @@ public final class FacilityPowerSystem {
             if (!(player instanceof ServerPlayerEntity serverPlayer)) return ActionResult.PASS;
 
             ProtocolState state = ProtocolState.get(serverPlayer.getServer());
+            // Switches within reach of a living ПЕРВОИСТОЧНИК are shield relays, not the facility mains.
+            boolean nearBoss = !world.getEntitiesByClass(ru.containmentprotocol.entity.Bio09Entity.class,
+                    new net.minecraft.util.math.Box(pos).expand(ru.containmentprotocol.entity.Bio09Entity.RELAY_RADIUS),
+                    ru.containmentprotocol.entity.Bio09Entity::isAlive).isEmpty();
+            if (nearBoss) {
+                boolean on = !world.getBlockState(pos).get(FacilityPowerSwitchBlock.POWERED);
+                world.setBlockState(pos, world.getBlockState(pos).with(FacilityPowerSwitchBlock.POWERED, on), 3);
+                serverPlayer.sendMessage(Text.literal(on
+                        ? "§c[РЕЛЕ ЯДРА] Контур защиты Первоисточника запитан."
+                        : "§a[РЕЛЕ ЯДРА] Реле отключено."), true);
+                ((ServerWorld) world).spawnParticles(ParticleTypes.ELECTRIC_SPARK,
+                        pos.getX() + 0.5, pos.getY() + 0.65, pos.getZ() + 0.5, 12, 0.25, 0.2, 0.25, 0.02);
+                return ActionResult.SUCCESS;
+            }
             if (!state.getActiveMajorEvent().isEmpty()
                     && !state.getActiveMajorEvent().equals("power_outage")) {
                 serverPlayer.sendMessage(Text.literal("§c[CONTAINMENT] Нельзя переключить питание во время другого аварийного события."), true);
