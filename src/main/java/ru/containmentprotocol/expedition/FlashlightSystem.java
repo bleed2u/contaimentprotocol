@@ -60,11 +60,13 @@ public final class FlashlightSystem {
         ServerTickEvents.END_SERVER_TICK.register(FlashlightSystem::tick);
     }
 
+    /** A switched-on flashlight anywhere in the inventory acts as a head lamp (there is only one hand slot). */
     private static ItemStack held(ServerPlayerEntity player) {
-        ItemStack main = player.getMainHandStack();
-        if (isOn(main)) return main;
-        ItemStack off = player.getOffHandStack();
-        return isOn(off) ? off : ItemStack.EMPTY;
+        for (int i = 0; i < player.getInventory().size(); i++) {
+            ItemStack stack = player.getInventory().getStack(i);
+            if (isOn(stack)) return stack;
+        }
+        return ItemStack.EMPTY;
     }
 
     private static void tick(MinecraftServer server) {

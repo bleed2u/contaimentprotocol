@@ -40,5 +40,8 @@
   "block.containment_protocol.genesis_purification_console": "GENESIS Purification Console",
   "item.containment_protocol.flashlight": "Flashlight",
   "item.containment_protocol.sample_reactor": "Experimental Reactor",
-  "entity.containment_protocol.bio_09": "BIO-09 — PRIMARY SOURCE"
+  "entity.containment_protocol.bio_09": "BIO-09 — PRIMARY SOURCE",
+  "key.containment_protocol.lean_left": "Lean left",
+  "key.containment_protocol.lean_right": "Lean right",
+  "key.categories.containment_protocol": "CONTAINMENT PROTOCOL"
 }

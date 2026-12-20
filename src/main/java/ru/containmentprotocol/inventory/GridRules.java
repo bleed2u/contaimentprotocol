@@ -1,0 +1,128 @@
+package ru.containmentprotocol.inventory;
+
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import ru.containmentprotocol.item.ModItems;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Grid ("Tetris") backpack. The 27 main inventory slots (indices 9..35) form a {@link #COLS}x{@link #ROWS} grid.
+ * An item sits in its top-left "anchor" slot and occupies a footprint of w x h cells; the other covered slots
+ * must stay empty. Players cannot create overlaps in the tactical screen, and the server repairs any overlap that
+ * still happens (shift-click, pickups, loot) by moving the offending stack to the first free spot.
+ * The hotbar, armour and off-hand slots are plain 1x1 slots.
+ */
+public final class GridRules {
+    public static final int COLS = 9, ROWS = 3, FIRST = 9;
+    private static final Map<Item, int[]> FOOTPRINTS = new HashMap<>();
+
+    static {
+        put(ModItems.SAMPLE_TISSUE, 1, 1);
+        put(ModItems.SAMPLE_BLOOD, 1, 1);
+        put(ModItems.SAMPLE_PARASITE, 1, 2);
+        put(ModItems.SAMPLE_ORGAN, 2, 1);
+        put(ModItems.SAMPLE_INFECTED_CORE, 2, 2);
+        put(ModItems.SAMPLE_PRIMARY_CULTURE, 2, 2);
+        put(ModItems.SAMPLE_REACTOR, 2, 3);
+        put(ModItems.FLASHLIGHT, 1, 2);
+        put(ModItems.MOTION_DETECTOR, 1, 2);
+        put(ModItems.FIELD_SCANNER, 1, 2);
+        put(ModItems.MEDKIT, 2, 1);
+        put(ModItems.SUPPRESSION_DEVICE, 2, 2);
+        put(ModItems.REINFORCED_CONTAINER, 1, 2);
+        put(ModItems.PROTECTIVE_MASK, 2, 1);
+    }
+
+    private GridRules() {}
+
+    private static void put(Item item, int w, int h) { FOOTPRINTS.put(item, new int[]{w, h}); }
+
+    /** {width, height} in cells; unknown items are 1x1. */
+    public static int[] footprint(ItemStack stack) {
+        int[] f = stack.isEmpty() ? null : FOOTPRINTS.get(stack.getItem());
+        return f == null ? new int[]{1, 1} : f;
+    }
+
+    public static boolean fits(boolean[][] occupied, int col, int row, int w, int h) {
+        if (col < 0 || row < 0 || col + w > COLS || row + h > ROWS) return false;
+        for (int r = row; r < row + h; r++) for (int c = col; c < col + w; c++) if (occupied[r][c]) return false;
+        return true;
+    }
+
+    public static void mark(boolean[][] occupied, int col, int row, int w, int h) {
+        for (int r = row; r < row + h; r++) for (int c = col; c < col + w; c++) occupied[r][c] = true;
+    }
+
+    public static void register() {
+        ServerTickEvents.END_SERVER_TICK.register(GridRules::tick);
+    }
+
+    private static void tick(MinecraftServer server) {
+        if (server.getTicks() % 2 != 0) return;
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            if (player.isSpectator() || player.isCreative()) continue;
+            normalize(player);
+        }
+    }
+
+    /** Repairs overlapping / out-of-bounds stacks. Returns true when anything moved. */
+    public static boolean normalize(ServerPlayerEntity player) {
+        PlayerInventory inv = player.getInventory();
+        boolean[][] occ = new boolean[ROWS][COLS];
+        List<Integer> bad = new ArrayList<>();
+        boolean changed = false;
+        // Only ONE hand slot exists: hotbar slot 0. Anything in hotbar 1..8 or the off-hand goes to the backpack.
+        List<ItemStack> displaced = new ArrayList<>();
+        for (int h = 1; h < 9; h++) {
+            ItemStack s = inv.getStack(h);
+            if (!s.isEmpty()) { displaced.add(s); inv.setStack(h, ItemStack.EMPTY); }
+        }
+        ItemStack off = inv.offHand.get(0);
+        if (!off.isEmpty()) { displaced.add(off); inv.offHand.set(0, ItemStack.EMPTY); }
+        if (inv.selectedSlot != 0) {
+            inv.selectedSlot = 0;
+            player.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket(0));
+            changed = true;
+        }
+        for (int i = 0; i < COLS * ROWS; i++) {
+            ItemStack s = inv.getStack(FIRST + i);
+            if (s.isEmpty()) continue;
+            int[] f = footprint(s);
+            int col = i % COLS, row = i / COLS;
+            if (fits(occ, col, row, f[0], f[1])) mark(occ, col, row, f[0], f[1]);
+            else bad.add(i);
+        }
+        if (bad.isEmpty() && displaced.isEmpty()) return changed;
+        List<ItemStack> toPlace = new ArrayList<>();
+        for (int i : bad) {
+            toPlace.add(inv.getStack(FIRST + i));
+            inv.setStack(FIRST + i, ItemStack.EMPTY);
+        }
+        toPlace.addAll(displaced);
+        for (ItemStack s : toPlace) {
+            int[] f = footprint(s);
+            boolean placed = false;
+            for (int r = 0; r < ROWS && !placed; r++) {
+                for (int c = 0; c < COLS && !placed; c++) {
+                    if (fits(occ, c, r, f[0], f[1])) {
+                        mark(occ, c, r, f[0], f[1]);
+                        inv.setStack(FIRST + r * COLS + c, s);
+                        placed = true;
+                    }
+                }
+            }
+            if (!placed && inv.getStack(0).isEmpty()) { inv.setStack(0, s); placed = true; }
+            if (!placed) player.dropItem(s, false);
+        }
+        inv.markDirty();
+        return true;
+    }
+}

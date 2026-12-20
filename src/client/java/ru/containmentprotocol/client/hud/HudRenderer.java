@@ -54,7 +54,7 @@ public final class HudRenderer {
         if (!enabled()) return;
 
         status(c, p, 12, h - 62, time, hp);
-        hotbar(c, p, w, h, tickDelta);
+        handSlot(c, p, w, h, tickDelta);
         mission(c, 12, 12, time);
         squad(c, w - 12, 12);
         tracker(c, p, w - 12, h - 12, time);
@@ -97,7 +97,7 @@ public final class HudRenderer {
         text(c, "ВИТАЛЬНЫЕ ПОКАЗАТЕЛИ", x + 8, y + 5, GREY);
         String hpText = HudData.downedSeconds > 0 ? "КРИТИЧЕСКОЕ" : Math.round(p.getHealth() * 5) + "%";
         textRight(c, hpText, x + w - 8, y + 5, danger ? RED : AMBER);
-        segBar(c, x + 8, y + 17, w - 16, 7, hp, 20, danger ? RED : AMBER, 0xFF2A2218);
+        segBar(c, x + 8, y + 17, w - 16, 7, hp, 20, danger ? RED : AMBER, 0xFF123038);
         // ECG trace
         int ex = x + 8, ey = y + 33, ew = w - 16;
         float speed = danger ? 0.22f : 0.1f;
@@ -125,39 +125,31 @@ public final class HudRenderer {
         if (head.isOf(ModItems.PROTECTIVE_MASK)) { text(c, "МАСКА", cx, y + 40, GREEN); }
     }
 
-    // ============================================================ hotbar (bottom-centre)
-    private static void hotbar(DrawContext c, ClientPlayerEntity p, int w, int h, float tickDelta) {
-        int slot = 22, gap = 2, n = 9;
-        int total = n * slot + (n - 1) * gap;
-        int x0 = (w - total) / 2, y0 = h - slot - 12;
-        panel(c, x0 - 6, y0 - 6, total + 12, slot + 12, AMBER_DIM);
-        for (int i = 0; i < n; i++) {
-            int sx = x0 + i * (slot + gap);
-            boolean sel = i == p.getInventory().selectedSlot;
-            c.fill(sx, y0, sx + slot, y0 + slot, sel ? 0xFF33260F : 0xFF14181E);
-            c.fill(sx, y0, sx + slot, y0 + 1, sel ? AMBER : 0xFF2B323B);
-            c.fill(sx, y0 + slot - 1, sx + slot, y0 + slot, sel ? AMBER : 0xFF2B323B);
-            c.fill(sx, y0, sx + 1, y0 + slot, sel ? AMBER : 0xFF2B323B);
-            c.fill(sx + slot - 1, y0, sx + slot, y0 + slot, sel ? AMBER : 0xFF2B323B);
-            ItemStack st = p.getInventory().getStack(i);
-            if (!st.isEmpty()) {
-                c.drawItem(st, sx + 3, y0 + 3);
-                c.drawItemInSlot(Ui.font(), st, sx + 3, y0 + 3);
-                float cd = p.getItemCooldownManager().getCooldownProgress(st.getItem(), tickDelta);
-                if (cd > 0f) c.fill(sx + 1, y0 + 1 + Math.round((slot - 2) * (1f - cd)), sx + slot - 1, y0 + slot - 1, 0x99000000);
-            }
-            text(c, Integer.toString(i + 1), sx + 2, y0 + 2, sel ? AMBER : 0xFF5E6872);
-            if (sel) {
-                c.fill(sx + slot / 2 - 3, y0 - 5, sx + slot / 2 + 3, y0 - 4, AMBER);
-            }
-        }
-        // held item read-out
-        ItemStack held = p.getMainHandStack();
-        if (!held.isEmpty()) {
-            String name = held.getName().getString();
-            textShadow(c, name, (w - font().getWidth(name)) / 2, y0 - 22, WHITE);
-            String detail = detail(held);
-            if (detail != null) textShadow(c, detail, (w - font().getWidth(detail)) / 2, y0 - 12, AMBER);
+    // ============================================================ single hand slot (bottom-centre)
+    private static void handSlot(DrawContext c, ClientPlayerEntity p, int w, int h, float tickDelta) {
+        int slot = 30;
+        int x0 = (w - slot) / 2, y0 = h - slot - 14;
+        ItemStack st = p.getInventory().getStack(0);
+        boolean has = !st.isEmpty();
+        panel(c, x0 - 8, y0 - 8, slot + 16, slot + 16, has ? AMBER : AMBER_DIM);
+        cell(c, x0, y0, slot, slot, AMBER, has);
+        text(c, "РУКА", x0 + slot / 2 - font().getWidth("РУКА") / 2, y0 - 19, AMBER_DIM);
+        if (has) {
+            c.getMatrices().push();
+            c.getMatrices().translate(x0 + 3, y0 + 3, 0);
+            c.getMatrices().scale(1.5f, 1.5f, 1f);
+            c.drawItem(st, 0, 0);
+            c.getMatrices().pop();
+            c.drawItemInSlot(Ui.font(), st, x0 + 7, y0 + 7);
+            float cd = p.getItemCooldownManager().getCooldownProgress(st.getItem(), tickDelta);
+            if (cd > 0f) c.fill(x0 + 1, y0 + 1 + Math.round((slot - 2) * (1f - cd)), x0 + slot - 1, y0 + slot - 1, 0x99000000);
+            String name = st.getName().getString();
+            textShadow(c, name, (w - font().getWidth(name)) / 2, y0 - 42 + 10, WHITE);
+            String detail = detail(st);
+            if (detail != null) textShadow(c, detail, (w - font().getWidth(detail)) / 2, y0 - 31 + 10, AMBER);
+        } else {
+            String hint = "ПУСТО  —  [E] РЮКЗАК";
+            text(c, hint, x0 + slot / 2 - font().getWidth(hint) / 2, y0 + slot + 10, AMBER_DIM);
         }
     }
 
@@ -177,7 +169,7 @@ public final class HudRenderer {
         if (st.isOf(ModItems.MEDKIT)) return "ПКМ — ПРИМЕНИТЬ  |  +4 ❤";
         if (st.isOf(ModItems.NOISE_LURE)) return "ПКМ — УСТАНОВИТЬ ПРИМАНКУ";
         if (st.isOf(ModItems.SUPPRESSION_DEVICE)) return "ПКМ ПО ОБЪЕКТУ — ПОДАВЛЕНИЕ";
-        if (st.isOf(ModItems.REINFORCED_CONTAINER)) return "ОБРАЗЕЦ ВО ВТОРУЮ РУКУ + ПКМ";
+        if (st.isOf(ModItems.REINFORCED_CONTAINER)) return "ПКМ — УПАКОВАТЬ ОБРАЗЕЦ ИЗ РЮКЗАКА";
         return null;
     }
 
@@ -208,13 +200,13 @@ public final class HudRenderer {
         }
         text(c, "УГРОЗА", x + 8, y + 51, GREY);
         float th = HudData.threatSmooth / 100f;
-        segBar(c, x + 48, y + 52, w - 56, 5, th, 20, th > 0.7f ? RED : (th > 0.4f ? AMBER : GREEN), 0xFF1B2028);
+        segBar(c, x + 48, y + 52, w - 56, 5, th, 20, th > 0.7f ? RED : (th > 0.4f ? AMBER : GREEN), 0xFF123038);
 
         text(c, "БАЛАНС " + money(HudData.money), x + 8, y + 64, 0xFF7C8792);
         int cx = x + w - 8;
         String pw = HudData.power ? "ПИТАНИЕ" : "НЕТ ПИТАНИЯ";
         textRight(c, pw, cx, y + 64, HudData.power ? GREEN : RED);
-        text(c, (HudData.lockdown ? "■ БЛОКИРОВКА" : "□ БЛОКИРОВКА"), x + 8, y + 74, HudData.lockdown ? RED : 0xFF5E6872);
+        text(c, (HudData.lockdown ? "■ БЛОКИРОВКА" : "□ БЛОКИРОВКА"), x + 8, y + 74, HudData.lockdown ? RED : 0xFF4C7A82);
         textRight(c, HudData.camera ? "КАМЕРЫ" : "КАМЕРЫ ОТКЛ.", cx, y + 74, HudData.camera ? 0xFF7C8792 : RED);
     }
 
@@ -234,7 +226,7 @@ public final class HudRenderer {
             text(c, name, x + 15, yy + 2, m.state() == 2 ? 0xFF55595E : WHITE);
             if (m.state() == 2) textRight(c, "УТРАЧЕН", x + w - 8, yy + 2, 0xFF55595E);
             else if (m.state() == 1) textRight(c, "РАНЕН!", x + w - 8, yy + 2, RED);
-            else segBar(c, x + w - 62, yy + 3, 54, 5, m.health(), 10, col, 0xFF1B2028);
+            else segBar(c, x + w - 62, yy + 3, 54, 5, m.health(), 10, col, 0xFF123038);
             yy += rowH;
         }
     }
