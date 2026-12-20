@@ -40,5 +40,7 @@
   "block.containment_protocol.genesis_purification_console": "Пульт системы очистки ГЕНЕЗИСА",
   "item.containment_protocol.flashlight": "Фонарик",
   "item.containment_protocol.sample_reactor": "Экспериментальный реактор",
-  "entity.containment_protocol.bio_09": "BIO-09 — ПЕРВОИСТОЧНИК"
+  "entity.containment_protocol.bio_09": "BIO-09 — ПЕРВОИСТОЧНИК",
+  "key.containment_protocol.operator": "Открыть панель оператора (F8)",
+  "category.containment_protocol": "CONTAINMENT PROTOCOL"
 }
