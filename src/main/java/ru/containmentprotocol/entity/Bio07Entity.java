@@ -41,8 +41,8 @@ public class Bio07Entity extends ZombieEntity {
         if (nearby != null && releaseCooldown <= 0) {
             long nearbyParasites = world.getEntitiesByClass(BioParasiteEntity.class,
                     getBoundingBox().expand(18.0), e -> e.isAlive()).size();
-            if (nearbyParasites < 4) releaseParasite(world, nearby);
-            releaseCooldown = 100 + world.random.nextInt(80);
+            if (nearbyParasites < 2) releaseParasite(world, nearby);
+            releaseCooldown = 300 + world.random.nextInt(200);
         }
     }
 

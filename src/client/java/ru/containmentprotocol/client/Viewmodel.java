@@ -55,6 +55,10 @@ public final class Viewmodel {
         press = true; useT = 0f; useDur = 0.55f;
     }
 
+    public static float yawLag() { return yawLag; }
+    public static float pitchLag() { return pitchLag; }
+    public static float sprintAmt() { return sprint; }
+
     private static float approach(float cur, float target, float rate, float dt) {
         return cur + (target - cur) * Math.min(1f, rate * dt);
     }

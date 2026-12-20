@@ -124,6 +124,14 @@ public final class Ui {
         c.getMatrices().pop();
     }
 
+    /** Trims a string with an ellipsis so it never exceeds maxW pixels. */
+    public static String fit(String s, int maxW) {
+        if (font().getWidth(s) <= maxW) return s;
+        String t = s;
+        while (!t.isEmpty() && font().getWidth(t + "…") > maxW) t = t.substring(0, t.length() - 1);
+        return t + "…";
+    }
+
     public static String money(int v) {
         String s = Integer.toString(Math.abs(v));
         StringBuilder out = new StringBuilder();

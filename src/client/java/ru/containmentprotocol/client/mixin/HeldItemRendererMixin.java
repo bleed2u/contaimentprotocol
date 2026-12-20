@@ -36,8 +36,12 @@ public abstract class HeldItemRendererMixin {
                     float f = arm == Arm.RIGHT ? 1f : -1f;
                     float key = Math.max(0f, MathHelper.sin(t * 13f + (arm == Arm.RIGHT ? 0f : 2.1f))) * 0.03f;
                     matrices.push();
-                    matrices.translate(-f * 0.40, 0.26 - (1f - e) * 0.6 - key, 0.0);
-                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f * 12f));
+                    // vanilla "map" pose anchors the arm at (f*0.64, -0.6, -0.72) and turns it 45 deg inwards (arms cross):
+                    // undo that turn around the anchor, then slide both arms towards the centre, parallel
+                    matrices.translate(-f * 0.30, 0.30 - (1f - e) * 0.6 - key, 0.05);
+                    matrices.translate(f * 0.64, -0.6, -0.72);
+                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-f * 48f));
+                    matrices.translate(-f * 0.64, 0.6, 0.72);
                     renderArmHoldingItem(matrices, vertexConsumers, light, 0f, 0f, arm);
                     matrices.pop();
                 }
