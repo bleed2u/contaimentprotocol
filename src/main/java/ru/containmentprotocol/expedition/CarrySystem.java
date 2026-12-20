@@ -55,7 +55,7 @@ public final class CarrySystem {
             }
             if (unpackedParasite && p.getRandom().nextInt(40) == 0) {
                 p.damage(p.getServerWorld().getDamageSources().magic(), 1.0f);
-                p;
+                ;
             }
         }
     }
