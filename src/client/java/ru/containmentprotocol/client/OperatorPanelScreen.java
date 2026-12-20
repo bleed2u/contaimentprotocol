@@ -26,7 +26,7 @@ public final class OperatorPanelScreen extends Screen {
         clearChildren();
         int panelW = Math.min(520, width - 32);
         int left = (width - panelW) / 2;
-        int top = Math.max(28, (height - 300) / 2);
+        int top = Math.max(28, (height - 320) / 2);
         int tabY = top + 42;
         addDrawableChild(button(left + 10, tabY, 96, "ОПЕРАЦИЯ", () -> { page = 0; init(); }));
         addDrawableChild(button(left + 110, tabY, 96, "ОБЪЕКТЫ BIO", () -> { page = 1; init(); }));
@@ -50,11 +50,14 @@ public final class OperatorPanelScreen extends Screen {
             addAction(x1+160,y+158,154,bh,"ДВЕРЬ: ДОСТУП II","door_set_2");
             addAction(x2,y+158,154,bh,"ДВЕРЬ: ДОСТУП III","door_set_3");
             addAction(x2+160,y+158,78,bh,"СНЯТЬ","door_clear");
+            addAction(x1,y+186,bw,bh,"ОТМЕТИТЬ КОНТЕЙНЕР ПОД ОБРАЗЦЫ","loot_mark");
+            addAction(x2,y+186,bw,bh,"СНЯТЬ ОТМЕТКУ С КОНТЕЙНЕРА","loot_unmark");
         } else if (page == 1) {
             String[] names = {"BIO-01 // НАБЛЮДАТЕЛЬ","BIO-02 // ЭХО","BIO-03 // СЛЕПОЙ","BIO-04 // ГРУЗЧИК",
                     "BIO-05 // ПУСТОЙ","BIO-07 // ИНКУБАТОР","BIO-08 // НОСИТЕЛЬ","МАЛЫЙ ПАРАЗИТ"};
             String[] ids = {"spawn_bio_01","spawn_bio_02","spawn_bio_03","spawn_bio_04","spawn_bio_05","spawn_bio_07","spawn_bio_08","spawn_parasite"};
             for (int i=0;i<names.length;i++) addAction(x1+(i%2)*250,y+(i/2)*29,238,bh,names[i],ids[i]);
+            addAction(x1,y+120,bw,bh,"СОЗДАТЬ BIO ПО ПРОФИЛЮ ОБЪЕКТА","bio_profile_spawn");
         } else if (page == 2) {
             String[] names = {"КВОТА $1 500","КВОТА $3 000","КВОТА $5 000","КВОТА $8 000","КВОТА $12 000",
                     "+$1 000 К БАЛАНСУ","+$5 000 К БАЛАНСУ","УСТАНОВИТЬ БАЛАНС $10 000"};
@@ -91,10 +94,10 @@ public final class OperatorPanelScreen extends Screen {
     @Override
     public void render(DrawContext c,int mouseX,int mouseY,float delta) {
         renderBackground(c);
-        int panelW=Math.min(520,width-32), left=(width-panelW)/2, top=Math.max(28,(height-300)/2);
+        int panelW=Math.min(520,width-32), left=(width-panelW)/2, top=Math.max(28,(height-320)/2);
         c.fill(0,0,width,height,0x9903070B);
-        c.fill(left-2,top-2,left+panelW+2,top+302,0xFF05080C);
-        c.fill(left,top,left+panelW,top+300,BG);
+        c.fill(left-2,top-2,left+panelW+2,top+322,0xFF05080C);
+        c.fill(left,top,left+panelW,top+320,BG);
         c.fill(left,top,left+panelW,top+3,AMBER);
         c.fill(left+1,top+31,left+panelW-1,top+32,LINE);
         c.drawText(textRenderer,"EIDOS  /  ОПЕРАТОРСКИЙ КОНТУР",left+14,top+12,WHITE,false);
@@ -103,7 +106,7 @@ public final class OperatorPanelScreen extends Screen {
         String[] labels={"УПРАВЛЕНИЕ ЭКСПЕДИЦИЕЙ","РЕЕСТР БИООБЪЕКТОВ","ФИНАНСЫ И КВОТЫ","ТЕСТОВЫЕ ИНСТРУМЕНТЫ","АРСЕНАЛ И СНАРЯЖЕНИЕ"};
         c.drawText(textRenderer,labels[page],left+14,top+78,AMBER,false);
         c.fill(left+12,top+100,left+panelW-12,top+101,LINE);
-        c.drawText(textRenderer,"ДОСТУП: ОПЕРАТОР     /     SERVER AUTHORITY",left+14,top+280,MUTED,false);
+        c.drawText(textRenderer,"ДОСТУП: ОПЕРАТОР     /     SERVER AUTHORITY",left+14,top+300,MUTED,false);
         super.render(c,mouseX,mouseY,delta);
     }
     @Override public boolean shouldPause(){return false;}
