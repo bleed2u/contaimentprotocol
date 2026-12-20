@@ -79,7 +79,6 @@ public final class FacilityEmergencySystem {
                         if (player.isSpectator() || !player.isAlive() || FieldEquipmentSystem.isWearingProtectiveMask(player)) continue;
                         player.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(
                                 net.minecraft.entity.effect.StatusEffects.POISON, 60, 0, true, true));
-                        player.sendMessage(Text.literal("§2[ГАЗ] Обнаружена токсичная среда! Требуется защитная маска."), true);
                     }
                 }
                 state.tickMajorEvent();
@@ -193,7 +192,6 @@ public final class FacilityEmergencySystem {
     }
 
     private static void announce(MinecraftServer server, String message) {
-        server.getPlayerManager().broadcast(Text.literal(message), false);
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             if (!player.isSpectator()) player.getServerWorld().playSound(null, player.getBlockPos(),
                     SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.AMBIENT, 0.8f, 0.55f);
