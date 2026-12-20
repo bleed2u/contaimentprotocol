@@ -78,8 +78,6 @@ public final class ModCommands {
                                 .executes(c -> unmarkLootContainer(c.getSource(),
                                         BlockPosArgumentType.getBlockPos(c, "pos"))))));
 
-        root.then(CommandManager.literal("boss")
-                .then(CommandManager.literal("spawn").executes(c -> spawnBoss(c.getSource()))));
         root.then(CommandManager.literal("bio")
                 .then(CommandManager.literal("spawn").executes(c -> spawnBioForLevel(c.getSource()))));
 
@@ -169,17 +167,6 @@ public final class ModCommands {
         return 1;
     }
 
-    private static int spawnBoss(ServerCommandSource source) {
-        net.minecraft.server.network.ServerPlayerEntity player = source.getPlayer();
-        if (player == null) { source.sendError(Text.literal("[CP] Команду нужно выполнить игроком.")); return 0; }
-        var boss = ru.containmentprotocol.entity.ModEntities.BIO_09.create(player.getServerWorld());
-        if (boss == null) { source.sendError(Text.literal("[CP] Не удалось создать ПЕРВОИСТОЧНИК.")); return 0; }
-        boss.refreshPositionAndAngles(player.getX(), player.getY(), player.getZ(), player.getYaw(), 0.0f);
-        player.getServerWorld().spawnEntity(boss);
-        source.sendFeedback(() -> Text.literal("§4[CP] ПЕРВОИСТОЧНИК размещён. Поставьте рядом реле (переключатели питания) для защитного контура."), true);
-        return 1;
-    }
-
     private static int facilityStatus(ServerCommandSource source) {
         ProtocolState state = ProtocolState.get(source.getServer());
         source.sendFeedback(() -> Text.literal("[CP] Активный комплекс: "
@@ -230,7 +217,6 @@ public final class ModCommands {
         String message = online
                 ? "§a[CP] Питание комплекса восстановлено."
                 : "§4[CP] Питание комплекса отключено. Активность BIO возрастёт.";
-        source.getServer().getPlayerManager().broadcast(Text.literal(message), false);
         return 1;
     }
 
