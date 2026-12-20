@@ -21,7 +21,7 @@ import java.util.Map;
  * The hotbar, armour and off-hand slots are plain 1x1 slots.
  */
 public final class GridRules {
-    public static final int COLS = 9, ROWS = 3, FIRST = 9;
+    public static final int COLS = 9, ROWS = 3, FIRST = 9, HANDS = 3;
     private static final Map<Item, int[]> FOOTPRINTS = new HashMap<>();
 
     static {
@@ -79,15 +79,15 @@ public final class GridRules {
         boolean[][] occ = new boolean[ROWS][COLS];
         List<Integer> bad = new ArrayList<>();
         boolean changed = false;
-        // Only ONE hand slot exists: hotbar slot 0. Anything in hotbar 1..8 or the off-hand goes to the backpack.
+        // Only THREE hand slots exist: hotbar slots 0..2. Anything in hotbar 3..8 or the off-hand goes to the backpack.
         List<ItemStack> displaced = new ArrayList<>();
-        for (int h = 1; h < 9; h++) {
+        for (int h = HANDS; h < 9; h++) {
             ItemStack s = inv.getStack(h);
             if (!s.isEmpty()) { displaced.add(s); inv.setStack(h, ItemStack.EMPTY); }
         }
         ItemStack off = inv.offHand.get(0);
         if (!off.isEmpty()) { displaced.add(off); inv.offHand.set(0, ItemStack.EMPTY); }
-        if (inv.selectedSlot != 0) {
+        if (inv.selectedSlot >= HANDS) {
             inv.selectedSlot = 0;
             player.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket(0));
             changed = true;
@@ -119,7 +119,9 @@ public final class GridRules {
                     }
                 }
             }
-            if (!placed && inv.getStack(0).isEmpty()) { inv.setStack(0, s); placed = true; }
+            for (int h = 0; h < HANDS && !placed; h++) {
+                if (inv.getStack(h).isEmpty()) { inv.setStack(h, s); placed = true; }
+            }
             if (!placed) player.dropItem(s, false);
         }
         inv.markDirty();

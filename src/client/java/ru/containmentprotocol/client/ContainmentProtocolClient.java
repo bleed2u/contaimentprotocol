@@ -36,6 +36,7 @@ import ru.containmentprotocol.entity.ModEntities;
 import ru.containmentprotocol.expedition.FacilityTerminalSystem;
 
 public class ContainmentProtocolClient implements ClientModInitializer {
+    private static int lastSel;
     private static final Logger LOGGER = LoggerFactory.getLogger("containment_protocol/client");
     private static KeyBinding operatorKey;
 
@@ -107,10 +108,11 @@ public class ContainmentProtocolClient implements ClientModInitializer {
                 });
         // Replace the vanilla survival inventory by the tactical one.
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            // single hand slot: the selected hotbar slot is always 0
-            if (client.player != null && !client.player.isCreative() && !client.player.isSpectator()
-                    && client.player.getInventory().selectedSlot != 0) {
-                client.player.getInventory().selectedSlot = 0;
+            // three hand slots: the selected hotbar slot stays within 0..2 (scrolling wraps around)
+            if (client.player != null && !client.player.isCreative() && !client.player.isSpectator()) {
+                var inv = client.player.getInventory();
+                if (inv.selectedSlot > 2) inv.selectedSlot = lastSel == 0 ? 2 : 0;
+                lastSel = inv.selectedSlot;
             }
             if (client.player != null && client.currentScreen != null
                     && client.currentScreen.getClass() == InventoryScreen.class

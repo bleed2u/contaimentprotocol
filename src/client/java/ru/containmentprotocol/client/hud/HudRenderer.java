@@ -10,7 +10,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
-import net.minecraft.entity.LivingEntity;
 import ru.containmentprotocol.client.CameraMotion;
 import ru.containmentprotocol.client.Viewmodel;
 import ru.containmentprotocol.economy.SampleRegistry;
@@ -57,25 +56,18 @@ public final class HudRenderer {
 
         if (!enabled()) return;
 
-        // The whole HUD is bigger and "floats": it lags behind camera turns, rolls with the camera and
-        // each layer has its own depth, like a visor overlay.
-        final float S = 1.3f;
-        int lw = (int) (w / S), lh = (int) (h / S);
-        float sx = MathHelper.clamp(-Viewmodel.yawLag() * 0.45f, -14f, 14f);
-        float sy = MathHelper.clamp(Viewmodel.pitchLag() * 0.45f, -10f, 10f);
+        // The HUD floats: it lags behind camera turns and rolls slightly with the camera; layers have different depth.
+        float sx = MathHelper.clamp(-Viewmodel.yawLag() * 0.35f, -10f, 10f);
+        float sy = MathHelper.clamp(Viewmodel.pitchLag() * 0.35f, -8f, 8f);
         c.getMatrices().push();
-        c.getMatrices().scale(S, S, 1f);
-        c.getMatrices().translate(lw / 2f, lh / 2f, 0);
+        c.getMatrices().translate(w / 2f, h / 2f, 0);
         c.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.clamp(CameraMotion.roll() * 0.3f, -3f, 3f)));
-        c.getMatrices().translate(-lw / 2f, -lh / 2f, 0);
-
-        layer(c, sx, sy, 1.0f); status(c, p, 14, lh - 96, time, hp); unlayer(c);
-        layer(c, sx, sy, 0.6f); handSlot(c, p, lw, lh, tickDelta); unlayer(c);
-        layer(c, sx, sy, 0.8f); mission(c, 14, 14, time); telemetry(c, p, 14, 14 + 106, time); unlayer(c);
-        layer(c, sx, sy, 0.8f); squad(c, lw - 14, 14); unlayer(c);
-        layer(c, sx, sy, 0.9f); tracker(c, p, lw - 14, lh - 14, time); unlayer(c);
-        layer(c, sx, sy, 0.5f); compass(c, p, lw, time); banner(c, lw, time); unlayer(c);
-        layer(c, sx * 0.3f, sy * 0.3f, 1f); target(c, lw, lh); unlayer(c);
+        c.getMatrices().translate(-w / 2f, -h / 2f, 0);
+        layer(c, sx, sy, 1.0f); status(c, p, 12, h - 62, time, hp); unlayer(c);
+        layer(c, sx, sy, 0.6f); handSlots(c, p, w, h, tickDelta); unlayer(c);
+        layer(c, sx, sy, 0.8f); mission(c, 12, 12, time); squad(c, w - 12, 12); unlayer(c);
+        layer(c, sx, sy, 0.9f); tracker(c, p, w - 12, h - 12, time); unlayer(c);
+        layer(c, sx, sy, 0.5f); banner(c, w, time); unlayer(c);
         c.getMatrices().pop();
         downed(c, w, h, time);
     }
@@ -86,65 +78,6 @@ public final class HudRenderer {
     }
 
     private static void unlayer(DrawContext c) { c.getMatrices().pop(); }
-
-    // ============================================================ compass strip (top-centre)
-    private static final String[] DIRS = {"С", "СВ", "В", "ЮВ", "Ю", "ЮЗ", "З", "СЗ"};
-
-    private static void compass(DrawContext c, ClientPlayerEntity p, int w, float time) {
-        int cw = 240, x = (w - cw) / 2, y = 6;
-        float heading = ((MathHelper.wrapDegrees(p.getYaw()) + 180f) % 360f + 360f) % 360f;   // 0 = north
-        panel(c, x, y, cw, 22, AMBER_DIM);
-        int cx = x + cw / 2;
-        for (int d = -60; d <= 60; d += 1) {
-            float b = heading + d;
-            int bi = Math.round(b);
-            if (Math.abs(b - bi) > 0.5f || bi % 5 != 0) continue;
-            int bearing = ((bi % 360) + 360) % 360;
-            int tx = cx + Math.round(d / 60f * (cw / 2f - 10));
-            boolean major = bearing % 45 == 0;
-            int hgt = major ? 7 : (bearing % 15 == 0 ? 5 : 3);
-            int col = alpha(major ? AMBER : AMBER_DIM, 1f - Math.abs(d) / 70f);
-            c.fill(tx, y + 4, tx + 1, y + 4 + hgt, col);
-            if (major) {
-                String l = DIRS[bearing / 45];
-                text(c, l, tx - font().getWidth(l) / 2, y + 12, alpha(WHITE, 1f - Math.abs(d) / 70f));
-            }
-        }
-        c.fill(cx, y + 1, cx + 1, y + 4, WARN);
-        String hd = String.format("%03d°", Math.round(heading) % 360);
-        text(c, hd, cx - font().getWidth(hd) / 2, y + 24, AMBER);
-    }
-
-    // ============================================================ target read-out (under the crosshair)
-    private static void target(DrawContext c, int w, int h) {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        Entity e = mc.targetedEntity;
-        if (!(e instanceof LivingEntity le) || !le.isAlive()) return;
-        boolean bio = e.getClass().getName().startsWith("ru.containmentprotocol.entity.Bio");
-        int col = bio ? RED : AMBER;
-        String name = fit(e.getName().getString(), 150);
-        int x = w / 2, y = h / 2 + 18;
-        textShadow(c, name, x - font().getWidth(name) / 2, y, col);
-        bar(c, x - 40, y + 11, 80, 3, le.getHealth() / Math.max(1f, le.getMaxHealth()), col);
-        String tag = bio ? "ОБЪЕКТ СОДЕРЖАНИЯ" : "ЦЕЛЬ";
-        text(c, tag, x - font().getWidth(tag) / 2, y + 17, alpha(col, 0.7f));
-    }
-
-    // ============================================================ telemetry (under the mission panel)
-    private static void telemetry(DrawContext c, ClientPlayerEntity p, int x, int y, float time) {
-        int w = 214, h = 44;
-        panel(c, x, y, w, h, AMBER_DIM);
-        text(c, "ТЕЛЕМЕТРИЯ", x + 8, y + 5, GREY);
-        MinecraftClient mc = MinecraftClient.getInstance();
-        long tod = mc.world == null ? 0 : mc.world.getTimeOfDay();
-        int mins = (int) (((tod + 6000) % 24000) / 24000.0 * 1440);
-        textRight(c, String.format("%02d:%02d", mins / 60, mins % 60), x + w - 8, y + 5, AMBER);
-        String pos = String.format("X %d  Y %d  Z %d", p.getBlockX(), p.getBlockY(), p.getBlockZ());
-        text(c, fit(pos, w - 16), x + 8, y + 17, WHITE);
-        int light = mc.world == null ? 0 : mc.world.getLightLevel(p.getBlockPos());
-        text(c, "ОСВЕЩЁННОСТЬ", x + 8, y + 29, GREY);
-        segBar(c, x + 90, y + 30, w - 98, 5, light / 15f, 15, light < 5 ? RED : AMBER, 0xFF123038);
-    }
 
     // ============================================================ vignette / damage / threat
     private static void vignette(DrawContext c, int w, int h, float hp, float time) {
@@ -174,16 +107,16 @@ public final class HudRenderer {
 
     // ============================================================ vitals (bottom-left)
     private static void status(DrawContext c, ClientPlayerEntity p, int x, int y, float time, float hp) {
-        int w = 214, h = 82;
+        int w = 168, h = 50;
         boolean danger = hp < 0.35f || HudData.downedSeconds > 0;
         int accent = danger ? RED : AMBER;
         panel(c, x, y, w, h, accent);
-        text(c, "ВИТАЛЬНЫЕ ПОКАЗАТЕЛИ", x + 8, y + 5, GREY);
-        String hpText = HudData.downedSeconds > 0 ? "КРИТ." : Math.round(p.getHealth() * 5) + "%";
+        text(c, "ЗДОРОВЬЕ", x + 8, y + 5, GREY);
+        String hpText = HudData.downedSeconds > 0 ? "КРИТИЧНО" : Math.round(p.getHealth()) + " / " + Math.round(p.getMaxHealth());
         textRight(c, hpText, x + w - 8, y + 5, danger ? RED : AMBER);
-        segBar(c, x + 8, y + 17, w - 16, 7, hp, 24, danger ? RED : AMBER, 0xFF123038);
+        segBar(c, x + 8, y + 17, w - 16, 7, hp, 20, danger ? RED : AMBER, 0xFF123038);
         // ECG trace
-        int ex = x + 8, ey = y + 36, ew = w - 16;
+        int ex = x + 8, ey = y + 33, ew = w - 16;
         float speed = danger ? 0.22f : 0.1f;
         int prev = ey;
         for (int i = 0; i < ew; i++) {
@@ -200,52 +133,48 @@ public final class HudRenderer {
             c.fill(ex + i, lo, ex + i + 1, hi + 1, alpha(accent, 0.45f + 0.55f * (i / (float) ew)));
             prev = yy;
         }
-        // energy + visibility
-        float food = p.getHungerManager().getFoodLevel() / 20f;
-        text(c, "ЭНЕРГИЯ", x + 8, y + 50, GREY);
-        bar(c, x + 66, y + 51, w - 74, 4, food, food < 0.3f ? RED : GREEN);
-        float vis = 0.15f;
-        if (p.getVelocity().horizontalLengthSquared() > 0.0004) vis += 0.25f;
-        if (p.isSprinting()) vis += 0.3f;
-        if (p.isSneaking()) vis -= 0.12f;
-        for (int i = 0; i < p.getInventory().size(); i++) {
-            if (FlashlightSystem.isOn(p.getInventory().getStack(i))) { vis += 0.3f; break; }
-        }
-        vis = MathHelper.clamp(vis, 0f, 1f);
-        text(c, "ЗАМЕТНОСТЬ", x + 8, y + 62, GREY);
-        bar(c, x + 66, y + 63, w - 74, 4, vis, vis > 0.65f ? RED : (vis > 0.35f ? WARN : GREEN));
-        // chips
+        // status chips
         int cx = x + 8;
+        if (p.getAir() < p.getMaxAir()) {
+            bar(c, x + w - 54, y + 40, 46, 3, p.getAir() / (float) p.getMaxAir(), CYAN);
+        }
         ItemStack head = p.getEquippedStack(net.minecraft.entity.EquipmentSlot.HEAD);
-        text(c, head.isOf(ModItems.PROTECTIVE_MASK) ? "МАСКА: ДА" : "МАСКА: НЕТ", cx, y + 73, head.isOf(ModItems.PROTECTIVE_MASK) ? GREEN : 0xFF4C7A82);
-        if (p.getAir() < p.getMaxAir()) bar(c, x + w - 62, y + 74, 54, 3, p.getAir() / (float) p.getMaxAir(), CYAN);
+        if (head.isOf(ModItems.PROTECTIVE_MASK)) { text(c, "МАСКА", cx, y + 40, GREEN); }
     }
 
-    // ============================================================ single hand slot (bottom-centre)
-    private static void handSlot(DrawContext c, ClientPlayerEntity p, int w, int h, float tickDelta) {
-        int slot = 34;
-        int x0 = (w - slot) / 2, y0 = h - slot - 18;
-        ItemStack st = p.getInventory().getStack(0);
-        boolean has = !st.isEmpty();
-        panel(c, x0 - 8, y0 - 8, slot + 16, slot + 16, has ? AMBER : AMBER_DIM);
-        cell(c, x0, y0, slot, slot, AMBER, has);
-        text(c, "РУКА", x0 + slot / 2 - font().getWidth("РУКА") / 2, y0 - 19, AMBER_DIM);
-        if (has) {
-            c.getMatrices().push();
-            c.getMatrices().translate(x0 + 3, y0 + 3, 0);
-            c.getMatrices().scale(1.5f, 1.5f, 1f);
-            c.drawItem(st, 0, 0);
-            c.getMatrices().pop();
-            c.drawItemInSlot(Ui.font(), st, x0 + 7, y0 + 7);
-            float cd = p.getItemCooldownManager().getCooldownProgress(st.getItem(), tickDelta);
-            if (cd > 0f) c.fill(x0 + 1, y0 + 1 + Math.round((slot - 2) * (1f - cd)), x0 + slot - 1, y0 + slot - 1, 0x99000000);
-            String name = st.getName().getString();
-            textShadow(c, name, (w - font().getWidth(name)) / 2, y0 - 42 + 10, WHITE);
-            String detail = detail(st);
-            if (detail != null) textShadow(c, detail, (w - font().getWidth(detail)) / 2, y0 - 31 + 10, AMBER);
-        } else {
-            String hint = "ПУСТО  —  [E] РЮКЗАК";
-            text(c, hint, x0 + slot / 2 - font().getWidth(hint) / 2, y0 + slot + 10, AMBER_DIM);
+    // ============================================================ three hand slots (bottom-centre)
+    private static void handSlots(DrawContext c, ClientPlayerEntity p, int w, int h, float tickDelta) {
+        int slot = 30, gap = 6, n = 3;
+        int total = n * slot + (n - 1) * gap;
+        int x0 = (w - total) / 2, y0 = h - slot - 14;
+        panel(c, x0 - 8, y0 - 8, total + 16, slot + 16, AMBER_DIM);
+        for (int i = 0; i < n; i++) {
+            int sx = x0 + i * (slot + gap);
+            ItemStack st = p.getInventory().getStack(i);
+            boolean sel = i == p.getInventory().selectedSlot;
+            cell(c, sx, y0, slot, slot, sel ? AMBER : AMBER_DIM, sel);
+            if (!st.isEmpty()) {
+                c.getMatrices().push();
+                c.getMatrices().translate(sx + 3, y0 + 3, 0);
+                c.getMatrices().scale(1.5f, 1.5f, 1f);
+                c.drawItem(st, 0, 0);
+                c.getMatrices().pop();
+                c.drawItemInSlot(Ui.font(), st, sx + 7, y0 + 7);
+                float cd = p.getItemCooldownManager().getCooldownProgress(st.getItem(), tickDelta);
+                if (cd > 0f) c.fill(sx + 1, y0 + 1 + Math.round((slot - 2) * (1f - cd)), sx + slot - 1, y0 + slot - 1, 0x99000000);
+            }
+            text(c, Integer.toString(i + 1), sx + 3, y0 + 2, sel ? WHITE : 0xFF4C7A82);
+            if (sel) c.fill(sx + slot / 2 - 4, y0 - 5, sx + slot / 2 + 4, y0 - 4, AMBER);
+        }
+        ItemStack held = p.getInventory().getStack(p.getInventory().selectedSlot);
+        if (!held.isEmpty()) {
+            String name = fit(held.getName().getString(), 220);
+            textShadow(c, name, (w - font().getWidth(name)) / 2, y0 - 26, WHITE);
+            String detail = detail(held);
+            if (detail != null) {
+                detail = fit(detail, 260);
+                textShadow(c, detail, (w - font().getWidth(detail)) / 2, y0 - 16, AMBER);
+            }
         }
     }
 
@@ -262,7 +191,7 @@ public final class HudRenderer {
         }
         if (st.isOf(ModItems.MOTION_DETECTOR)) return "ПКМ — ИМПУЛЬС  |  24 м";
         if (st.isOf(ModItems.FIELD_SCANNER)) return "ПКМ ПО КОНТЕЙНЕРУ — СКАНИРОВАНИЕ";
-        if (st.isOf(ModItems.MEDKIT)) return "ПКМ — ПРИМЕНИТЬ  |  +4 ❤";
+        if (st.isOf(ModItems.MEDKIT)) return "ПКМ — ПРИМЕНИТЬ  |  +4 HP";
         if (st.isOf(ModItems.NOISE_LURE)) return "ПКМ — УСТАНОВИТЬ ПРИМАНКУ";
         if (st.isOf(ModItems.SUPPRESSION_DEVICE)) return "ПКМ ПО ОБЪЕКТУ — ПОДАВЛЕНИЕ";
         if (st.isOf(ModItems.REINFORCED_CONTAINER)) return "ПКМ — УПАКОВАТЬ ОБРАЗЕЦ ИЗ РЮКЗАКА";
@@ -272,7 +201,7 @@ public final class HudRenderer {
     // ============================================================ mission feed (top-left, GTFO objective)
     private static void mission(DrawContext c, int x, int y, float time) {
         if (!HudData.active() && !"results".equals(HudData.phase) && !"team_wipe".equals(HudData.phase)) return;
-        int w = 214, h = 100;
+        int w = 178, h = 84;
         boolean extraction = "extraction".equals(HudData.phase);
         int accent = extraction ? RED : AMBER;
         panel(c, x, y, w, h, accent);
@@ -291,8 +220,8 @@ public final class HudRenderer {
         for (int i = 1; i < 4; i++) c.fill(x + 8 + (w - 16) * i / 4, y + 41, x + 9 + (w - 16) * i / 4, y + 45, 0xFF10141A);
 
         if (!HudData.codeWord.isEmpty()) {
-            String code = "КОД: " + HudData.codeWord;
-            text(c, fit(code, w - 16), x + 8, y + 86, AMBER_DIM);
+            String code = "КОД ГРУППЫ: " + HudData.codeWord;
+            textRight(c, fit(code, w), x + w, y + h + 4, AMBER_DIM);
         }
         text(c, "УГРОЗА", x + 8, y + 51, GREY);
         float th = HudData.threatSmooth / 100f;
@@ -309,7 +238,7 @@ public final class HudRenderer {
     // ============================================================ squad roster (top-right)
     private static void squad(DrawContext c, int right, int y) {
         if (HudData.team.isEmpty() || !HudData.active()) return;
-        int w = 190, rowH = 16;
+        int w = 150, rowH = 16;
         int h = 22 + HudData.team.size() * rowH;
         int x = right - w;
         panel(c, x, y, w, h, AMBER_DIM);
@@ -318,7 +247,7 @@ public final class HudRenderer {
         for (HudData.Member m : HudData.team) {
             int col = m.state() == 2 ? 0xFF55595E : (m.state() == 1 ? RED : (m.health() < 0.35f ? AMBER : GREEN));
             c.fill(x + 8, yy + 2, x + 11, yy + 10, col);
-            String name = fit(m.name(), w - 100);
+            String name = fit(m.name(), 62);
             text(c, name, x + 15, yy + 2, m.state() == 2 ? 0xFF55595E : WHITE);
             if (m.state() == 2) textRight(c, "УТРАЧЕН", x + w - 8, yy + 2, 0xFF55595E);
             else if (m.state() == 1) textRight(c, "РАНЕН!", x + w - 8, yy + 2, RED);
@@ -330,7 +259,7 @@ public final class HudRenderer {
     // ============================================================ motion tracker (bottom-right)
     private static void tracker(DrawContext c, ClientPlayerEntity p, int right, int bottom, float time) {
         boolean has = p.getMainHandStack().isOf(ModItems.MOTION_DETECTOR) || p.getOffHandStack().isOf(ModItems.MOTION_DETECTOR);
-        int r = 54, size = r * 2 + 16;
+        int r = 46, size = r * 2 + 16;
         int x = right - size, y = bottom - size - 40;
         if (!has) return;
         panel(c, x, y, size, size + 12, CYAN);
@@ -376,7 +305,7 @@ public final class HudRenderer {
             contacts++;
         }
         text(c, "ТРЕКЕР", x + 8, y + size, CYAN);
-        textRight(c, contacts > 0 ? "КОНТАКТЫ: " + contacts : "ЧИСТО", x + size - 8, y + size, contacts > 0 ? RED : GREEN);
+        textRight(c, contacts > 0 ? "КОНТАКТЫ " + contacts : "ЧИСТО", x + size - 8, y + size, contacts > 0 ? RED : GREEN);
     }
 
     // ============================================================ event banner (top-centre, SCP:SL style)
@@ -384,7 +313,7 @@ public final class HudRenderer {
         if (!HudData.active() || HudData.event.isEmpty()) return;
         String title = "! " + HudData.eventTitle(HudData.event);
         int bw = Math.max(220, font().getWidth(title) + 60), bh = 30;
-        int x = (w - bw) / 2, y = 40;
+        int x = (w - bw) / 2, y = 10;
         boolean flash = (int) (time / 8) % 2 == 0;
         panel(c, x, y, bw, bh, flash ? RED : 0xFF8A2A2A);
         c.fill(x + 3, y + 3, x + bw - 3, y + 4, alpha(RED, 0.35f));

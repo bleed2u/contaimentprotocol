@@ -22,14 +22,17 @@ import java.util.Set;
 import static ru.containmentprotocol.client.hud.Ui.*;
 
 /**
- * Holographic grid inventory (Dead Space style, first person): a translucent panel floats over the live world.
- * The game is NOT paused and the world is NOT dimmed. The backpack is a 9x3 grid where items occupy several cells
- * (see {@link GridRules}); on the left sit the head slot and the single hand slot.
+ * Backpack inventory: a canvas rucksack seen from the first person, floating over the live world (not paused, no dimming).
+ * The main compartment is a 9x3 grid where items occupy several cells (see {@link GridRules}); the front pocket holds
+ * the three hand slots and the head slot.
  */
 public class TacticalInventoryScreen extends HandledScreen<PlayerScreenHandler> {
-    private static final int CS = 20;               // cell size
-    private static final int PW = 372, PH = 196;    // panel size
-    private static final int HEAD_ID = 5, HAND_ID = 36;
+    private static final int CS = 22;               // cell size (logical units)
+    private static final int PW = 384, PH = 236;    // backpack size (logical units)
+    private static final int HEAD_ID = 5, HAND0_ID = 36, HANDS = 3;
+    private static final int BAG = 0xF02E3326, BAG2 = 0xF03C4331, STRAP = 0xF0232719, LINING = 0xF00E100B;
+    private static final int STITCH = 0xFF8C9070, METAL = 0xFFB4B8AA, GLOW = 0xFFE3C679;
+    private float scale = 1f;
 
     private final PlayerEntity player;
     private int px, py, gx, gy;
@@ -46,10 +49,12 @@ public class TacticalInventoryScreen extends HandledScreen<PlayerScreenHandler> 
         super.init();
         titleX = 10000;
         playerInventoryTitleX = 10000;
-        px = (width - PW) / 2;
-        py = (height - PH) / 2;
-        gx = px + 70;
-        gy = py + 36;
+        scale = Math.max(0.5f, Math.min(2.0f, Math.min(width / (PW + 24f), height / (PH + 36f))));
+        float lw = width / scale, lh = height / scale;
+        px = (int) ((lw - PW) / 2);
+        py = (int) ((lh - PH) / 2) + 6;
+        gx = px + (PW - GridRules.COLS * CS) / 2;
+        gy = py + 54;
     }
 
     @Override
@@ -81,10 +86,16 @@ public class TacticalInventoryScreen extends HandledScreen<PlayerScreenHandler> 
     private int cellRow(double my) { return (int) Math.floor((my - gy) / CS); }
     private boolean inGrid(int col, int row) { return col >= 0 && row >= 0 && col < GridRules.COLS && row < GridRules.ROWS; }
 
-    private int headX() { return px + 14; }
-    private int headY() { return py + 36; }
-    private int handX() { return px + 12; }
-    private int handY() { return py + 96; }
+    private int headX() { return px + 170; }
+    private int headY() { return py + 152; }
+    private int handX(int i) { return px + 26 + i * 40; }
+    private int handY() { return py + 152; }
+    private static final int HS = 34;
+
+    private int handAt(double mx, double my) {
+        for (int i = 0; i < HANDS; i++) if (over(mx, my, handX(i), handY(), HS, HS)) return i;
+        return -1;
+    }
 
     private boolean over(double mx, double my, int x, int y, int w, int h) { return mx >= x && my >= y && mx < x + w && my < y + h; }
 
@@ -138,45 +149,82 @@ public class TacticalInventoryScreen extends HandledScreen<PlayerScreenHandler> 
         }
     }
 
+    // ------------------------------------------------------------------ drawing helpers
+    private static void fabric(DrawContext c, int x, int y, int w, int h, int color) {
+        c.fill(x + 3, y, x + w - 3, y + h, color);
+        c.fill(x, y + 3, x + w, y + h - 3, color);
+        c.fill(x + 1, y + 1, x + w - 1, y + h - 1, color);
+    }
+
+    private static void stitch(DrawContext c, int x, int y, int w, int h) {
+        for (int i = 0; i < w; i += 6) {
+            c.fill(x + i, y, x + Math.min(w, i + 3), y + 1, STITCH);
+            c.fill(x + i, y + h - 1, x + Math.min(w, i + 3), y + h, STITCH);
+        }
+        for (int i = 0; i < h; i += 6) {
+            c.fill(x, y + i, x + 1, y + Math.min(h, i + 3), STITCH);
+            c.fill(x + w - 1, y + i, x + w, y + Math.min(h, i + 3), STITCH);
+        }
+    }
+
+    private static void pocketCell(DrawContext c, int x, int y, int w, int h, boolean hot) {
+        c.fill(x, y, x + w, y + h, hot ? 0x60E3C679 : 0x50000000);
+        int o = hot ? GLOW : 0xFF5E6448;
+        c.fill(x, y, x + w, y + 1, o);
+        c.fill(x, y + h - 1, x + w, y + h, o);
+        c.fill(x, y, x + 1, y + h, o);
+        c.fill(x + w - 1, y, x + w, y + h, o);
+    }
+
+    private void drawBig(DrawContext c, ItemStack st, int x, int y, int size) {
+        c.getMatrices().push();
+        c.getMatrices().translate(x + (size - 24) / 2f, y + (size - 24) / 2f, 0);
+        c.getMatrices().scale(1.5f, 1.5f, 1f);
+        c.drawItem(st, 0, 0);
+        c.getMatrices().pop();
+        if (st.getCount() > 1) {
+            String n = "x" + st.getCount();
+            textShadow(c, n, x + size - font().getWidth(n) - 2, y + size - 10, WHITE);
+        }
+    }
+
     // ------------------------------------------------------------------ render
     @Override
-    public void render(DrawContext c, int mx, int my, float delta) {
+    public void render(DrawContext c, int rawX, int rawY, float delta) {
+        double mx = rawX / (double) scale, my = rawY / (double) scale;
         rebuildOwners();
         long now = System.currentTimeMillis();
         boolean denied = now < denyUntil;
         ItemStack cursor = handler.getCursorStack();
 
-        panel(c, px, py, PW, PH, AMBER);
-        text(c, "РЮКЗАК СОТРУДНИКА", px + 12, py + 8, WHITE);
-        textRight(c, "СЕКТОР-0  //  " + player.getName().getString().toUpperCase(), px + PW - 12, py + 8, AMBER_DIM);
-        c.fill(px + 10, py + 20, px + PW - 10, py + 21, alpha(AMBER, 0.35f));
+        c.getMatrices().push();
+        c.getMatrices().scale(scale, scale, 1f);
 
-        // --- left column: head + the single hand slot
-        header(c, "ГОЛОВА", px + 12, py + 24, 52, AMBER_DIM);
-        Slot head = slotById(HEAD_ID);
-        cell(c, headX(), headY(), 24, 24, AMBER, over(mx, my, headX(), headY(), 24, 24));
-        if (!head.getStack().isEmpty()) c.drawItem(head.getStack(), headX() + 4, headY() + 4);
-        header(c, "РУКА", px + 12, py + 76, 52, AMBER_DIM);
-        Slot hand = slotById(HAND_ID);
-        boolean overHand = over(mx, my, handX(), handY(), 32, 32);
-        cell(c, handX(), handY(), 32, 32, AMBER, overHand || !hand.getStack().isEmpty());
-        if (!hand.getStack().isEmpty()) {
-            float s = 1.5f;
-            c.getMatrices().push();
-            c.getMatrices().translate(handX() + 4, handY() + 4, 0);
-            c.getMatrices().scale(s, s, 1f);
-            c.drawItem(hand.getStack(), 0, 0);
-            c.getMatrices().pop();
-            if (hand.getStack().getCount() > 1) textShadow(c, "x" + hand.getStack().getCount(), handX() + 18, handY() + 22, WHITE);
+        // --- the rucksack itself
+        fabric(c, px + PW / 2 - 34, py - 12, 68, 16, STRAP);                       // carry handle
+        fabric(c, px + PW / 2 - 24, py - 8, 48, 8, 0x80000000);
+        fabric(c, px, py, PW, PH, BAG);
+        fabric(c, px, py, 12, PH, STRAP);                                          // shoulder straps
+        fabric(c, px + PW - 12, py, 12, PH, STRAP);
+        for (int yy = py + 6; yy < py + PH - 6; yy += 8) {
+            c.fill(px + 6, yy, px + 7, yy + 4, STITCH);
+            c.fill(px + PW - 7, yy, px + PW - 6, yy + 4, STITCH);
         }
-        text(c, "ЕДИНСТВЕННЫЙ", px + 8, py + 134, 0xFF4C7A82);
-        text(c, "СЛОТ РУКИ", px + 8, py + 144, 0xFF4C7A82);
+        stitch(c, px + 15, py + 3, PW - 30, PH - 6);
+        // top flap with the buckle
+        fabric(c, px + 14, py + 6, PW - 28, 28, BAG2);
+        stitch(c, px + 18, py + 9, PW - 36, 22);
+        fabric(c, px + PW / 2 - 9, py + 26, 18, 14, METAL);
+        c.fill(px + PW / 2 - 6, py + 29, px + PW / 2 + 6, py + 37, 0xFF3A3D30);
+        text(c, "РЮКЗАК", px + 26, py + 15, WHITE);
+        textRight(c, fit(player.getName().getString().toUpperCase(), 120), px + PW - 26, py + 15, 0xFFB8BC9C);
 
-        // --- grid
-        header(c, "ОТСЕК ХРАНЕНИЯ  9×3", gx, py + 24, GridRules.COLS * CS, AMBER_DIM);
+        // --- main compartment (grid)
+        c.fill(px + 20, py + 44, px + PW - 20, py + 130, LINING);
+        text(c, "ОСНОВНОЕ ОТДЕЛЕНИЕ  9×3", px + 26, py + 46, 0xFF8C9070);
         for (int r = 0; r < GridRules.ROWS; r++)
             for (int col = 0; col < GridRules.COLS; col++)
-                cell(c, gx + col * CS, gy + r * CS, CS, CS, AMBER_DIM, false);
+                pocketCell(c, gx + col * CS, gy + r * CS, CS, CS, false);
 
         int hc = cellCol(mx), hr = cellRow(my);
         Set<Integer> drawn = new HashSet<>();
@@ -189,59 +237,70 @@ public class TacticalInventoryScreen extends HandledScreen<PlayerScreenHandler> 
                 int[] f = GridRules.footprint(st);
                 int w = Math.min(f[0], GridRules.COLS - col), h = Math.min(f[1], GridRules.ROWS - r);
                 int x = gx + col * CS, y = gy + r * CS;
-                cell(c, x, y, w * CS, h * CS, AMBER, o == hoverOwner);
+                pocketCell(c, x, y, w * CS, h * CS, o == hoverOwner);
                 drawStack(c, st, x, y, w, h);
             }
         }
-
-        // --- ghost footprint of the carried stack
         if (!cursor.isEmpty() && inGrid(hc, hr)) {
             int[] f = GridRules.footprint(cursor);
             boolean ok = canPlace(cursor, hc, hr);
             int col = ok ? GREEN : RED;
             for (int r = hr; r < hr + f[1]; r++)
                 for (int cc = hc; cc < hc + f[0]; cc++)
-                    if (inGrid(cc, r)) c.fill(gx + cc * CS + 1, gy + r * CS + 1, gx + (cc + 1) * CS - 1, gy + (r + 1) * CS - 1, alpha(col, 0.35f));
+                    if (inGrid(cc, r)) c.fill(gx + cc * CS + 1, gy + r * CS + 1, gx + (cc + 1) * CS - 1, gy + (r + 1) * CS - 1, alpha(col, 0.4f));
         }
-        if (denied) c.fill(gx, gy, gx + GridRules.COLS * CS, gy + GridRules.ROWS * CS, alpha(RED, 0.12f));
+        if (denied) c.fill(gx, gy, gx + GridRules.COLS * CS, gy + GridRules.ROWS * CS, alpha(RED, 0.15f));
 
-        // --- right: data panel
-        int rx = gx + GridRules.COLS * CS + 14;
-        int rw = px + PW - 12 - rx;
-        header(c, "ДАННЫЕ", rx, py + 24, rw, AMBER_DIM);
-        text(c, "ГРУЗ", rx, py + 38, GREY);
-        textRight(c, money(carriedValue()), rx + rw, py + 38, GREEN);
-        text(c, "ОБРАЗЦЫ", rx, py + 50, GREY);
-        textRight(c, Integer.toString(carriedCount()), rx + rw, py + 50, WHITE);
+        // --- front pocket: hands, head, numbers
+        fabric(c, px + 18, py + 136, PW - 36, 58, BAG2);
+        stitch(c, px + 21, py + 139, PW - 42, 52);
+        text(c, "РУКИ", px + 26, py + 142, 0xFFB8BC9C);
+        text(c, "ГОЛОВА", headX(), py + 142, 0xFFB8BC9C);
+        int selected = player.getInventory().selectedSlot;
+        for (int i = 0; i < HANDS; i++) {
+            Slot hs = slotById(HAND0_ID + i);
+            pocketCell(c, handX(i), handY(), HS, HS, handAt(mx, my) == i || i == selected);
+            if (!hs.getStack().isEmpty()) drawBig(c, hs.getStack(), handX(i), handY(), HS);
+            text(c, Integer.toString(i + 1), handX(i) + 3, handY() + 2, i == selected ? GLOW : 0xFF6E7458);
+        }
+        Slot head = slotById(HEAD_ID);
+        boolean overHead = over(mx, my, headX(), headY(), HS, HS);
+        pocketCell(c, headX(), headY(), HS, HS, overHead);
+        if (!head.getStack().isEmpty()) drawBig(c, head.getStack(), headX(), headY(), HS);
+
+        // --- data (right side of the pocket)
+        int rx = px + 224, rw = PW - 26 - 224;
+        text(c, "ГРУЗ", rx, py + 144, 0xFF8C9070);
+        textRight(c, fit(money(carriedValue()), rw - 40), rx + rw, py + 144, GREEN);
+        text(c, "ОБРАЗЦЫ", rx, py + 156, 0xFF8C9070);
+        textRight(c, Integer.toString(carriedCount()), rx + rw, py + 156, WHITE);
+        text(c, "БАЛАНС", rx, py + 168, 0xFF8C9070);
+        textRight(c, fit(money(HudData.money), rw - 46), rx + rw, py + 168, GLOW);
         if (HudData.active() && HudData.quota > 0) {
             int total = HudData.cargo + HudData.carried;
             float q = Math.min(1f, total / (float) HudData.quota);
-            text(c, "КВОТА", rx, py + 66, GREY);
-            bar(c, rx, py + 78, rw, 4, q, q >= 1f ? GREEN : AMBER);
-            textRight(c, (int) (q * 100) + "%", rx + rw, py + 66, q >= 1f ? GREEN : AMBER);
+            text(c, "КВОТА", rx, py + 180, 0xFF8C9070);
+            bar(c, rx + 44, py + 182, rw - 74, 4, q, q >= 1f ? GREEN : GLOW);
+            textRight(c, (int) (q * 100) + "%", rx + rw, py + 180, q >= 1f ? GREEN : GLOW);
         }
-        text(c, "БАЛАНС", rx, py + 94, GREY);
-        textRight(c, money(HudData.money), rx + rw, py + 94, WARN);
-        text(c, "[ЛКМ] ВЗЯТЬ/ПОЛОЖИТЬ", rx, py + 124, 0xFF4C7A82);
-        text(c, "[SHIFT] В РУКУ", rx, py + 134, 0xFF4C7A82);
-        text(c, "[1] ОБМЕН С РУКОЙ", rx, py + 144, 0xFF4C7A82);
-        text(c, "[Q] ВЫБРОСИТЬ", rx, py + 154, 0xFF4C7A82);
 
-        // --- description bar
+        // --- description strip
         ItemStack info = ItemStack.EMPTY;
+        int hh = handAt(mx, my);
         if (hoverOwner >= 0) info = slotById(GridRules.FIRST + hoverOwner).getStack();
-        else if (over(mx, my, handX(), handY(), 32, 32)) info = hand.getStack();
-        else if (over(mx, my, headX(), headY(), 24, 24)) info = head.getStack();
-        int by = py + PH - 40;
-        c.fill(px + 10, by - 2, px + PW - 10, by - 1, alpha(AMBER, 0.35f));
+        else if (hh >= 0) info = slotById(HAND0_ID + hh).getStack();
+        else if (overHead) info = head.getStack();
+        int by = py + 200, bw = PW - 52;
+        c.fill(px + 20, by, px + PW - 20, by + 32, LINING);
         if (!info.isEmpty()) {
             int[] f = GridRules.footprint(info);
-            textShadow(c, info.getName().getString(), px + 12, by + 3, WHITE);
-            textRight(c, "РАЗМЕР " + f[0] + "×" + f[1], px + PW - 12, by + 3, AMBER);
+            String size = "РАЗМЕР " + f[0] + "×" + f[1];
+            textShadow(c, fit(info.getName().getString(), bw - font().getWidth(size) - 10), px + 26, by + 3, WHITE);
+            textRight(c, size, px + PW - 26, by + 3, GLOW);
             String[] d = ItemInfo.description(info);
-            if (d != null) for (int i = 0; i < Math.min(2, d.length); i++) text(c, d[i], px + 12, by + 14 + i * 10, GREY);
+            if (d != null) for (int i = 0; i < Math.min(2, d.length); i++) text(c, fit(d[i], bw), px + 26, by + 13 + i * 9, 0xFFA0A488);
         } else {
-            text(c, "НАВЕДИТЕ КУРСОР НА ПРЕДМЕТ", px + 12, by + 3, 0xFF4C7A82);
+            text(c, fit("[ЛКМ] ВЗЯТЬ/ПОЛОЖИТЬ   [SHIFT] В РУКУ   [1-3] В СЛОТ   [Q] ВЫБРОСИТЬ", bw), px + 26, by + 12, 0xFF8C9070);
         }
 
         // --- carried stack follows the cursor
@@ -249,10 +308,12 @@ public class TacticalInventoryScreen extends HandledScreen<PlayerScreenHandler> 
             int[] f = GridRules.footprint(cursor);
             c.getMatrices().push();
             c.getMatrices().translate(0, 0, 300);
-            c.fill(mx - 2, my - 2, mx + f[0] * CS - 2, my + f[1] * CS - 2, alpha(AMBER, 0.15f));
-            drawStack(c, cursor, mx - 2, my - 2, f[0], f[1]);
+            int cx = (int) mx, cy = (int) my;
+            c.fill(cx - 2, cy - 2, cx + f[0] * CS - 2, cy + f[1] * CS - 2, 0x40E3C679);
+            drawStack(c, cursor, cx - 2, cy - 2, f[0], f[1]);
             c.getMatrices().pop();
         }
+        c.getMatrices().pop();
     }
 
     // ------------------------------------------------------------------ placement logic
@@ -279,8 +340,9 @@ public class TacticalInventoryScreen extends HandledScreen<PlayerScreenHandler> 
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    public boolean mouseClicked(double rawX, double rawY, int button) {
         if (client == null || client.interactionManager == null) return false;
+        double mx = rawX / scale, my = rawY / scale;
         rebuildOwners();
         ItemStack cursor = handler.getCursorStack();
         boolean shift = hasShiftDown();
@@ -292,8 +354,10 @@ public class TacticalInventoryScreen extends HandledScreen<PlayerScreenHandler> 
                 if (o < 0) return true;
                 Slot s = slotById(GridRules.FIRST + o);
                 if (shift) {
-                    // equip: swap with the hand slot
-                    click(s, 0, SlotActionType.SWAP);
+                    // equip: first empty hand slot, otherwise swap with the selected one
+                    int target = player.getInventory().selectedSlot;
+                    for (int i = 0; i < HANDS; i++) if (slotById(HAND0_ID + i).getStack().isEmpty()) { target = i; break; }
+                    click(s, target, SlotActionType.SWAP);
                 } else {
                     click(s, button, SlotActionType.PICKUP);
                 }
@@ -303,8 +367,9 @@ public class TacticalInventoryScreen extends HandledScreen<PlayerScreenHandler> 
             }
             return true;
         }
-        if (over(mx, my, handX(), handY(), 32, 32)) { click(slotById(HAND_ID), button, SlotActionType.PICKUP); return true; }
-        if (over(mx, my, headX(), headY(), 24, 24)) { click(slotById(HEAD_ID), button, SlotActionType.PICKUP); return true; }
+        int hand = handAt(mx, my);
+        if (hand >= 0) { click(slotById(HAND0_ID + hand), button, SlotActionType.PICKUP); return true; }
+        if (over(mx, my, headX(), headY(), HS, HS)) { click(slotById(HEAD_ID), button, SlotActionType.PICKUP); return true; }
         if (!cursor.isEmpty() && !inPanel(mx, my)) {
             onMouseClick(null, ScreenHandler.EMPTY_SPACE_SLOT_INDEX, button, SlotActionType.PICKUP);
             return true;
@@ -323,20 +388,21 @@ public class TacticalInventoryScreen extends HandledScreen<PlayerScreenHandler> 
         if (client == null) return false;
         if (keyCode == 256 || client.options.inventoryKey.matchesKey(keyCode, scanCode)) { close(); return true; }
         rebuildOwners();
-        // Only hotbar key 1 is meaningful (there is a single hand slot). Keys 2..9 are swallowed.
-        for (int i = 1; i < 9; i++) if (client.options.hotbarKeys[i].matchesKey(keyCode, scanCode)) return true;
-        double mx = client.mouse.getX() * width / client.getWindow().getWidth();
-        double my = client.mouse.getY() * height / client.getWindow().getHeight();
+        for (int i = HANDS; i < 9; i++) if (client.options.hotbarKeys[i].matchesKey(keyCode, scanCode)) return true;
+        double mx = client.mouse.getX() * width / client.getWindow().getWidth() / scale;
+        double my = client.mouse.getY() * height / client.getWindow().getHeight() / scale;
         int col = cellCol(mx), row = cellRow(my);
         Slot target = null;
         if (inGrid(col, row) && owner[row][col] >= 0) target = slotById(GridRules.FIRST + owner[row][col]);
-        else if (over(mx, my, handX(), handY(), 32, 32)) target = slotById(HAND_ID);
+        else if (handAt(mx, my) >= 0) target = slotById(HAND0_ID + handAt(mx, my));
         if (target == null) return true;
-        if (client.options.hotbarKeys[0].matchesKey(keyCode, scanCode) && target.id != HAND_ID) {
-            click(target, 0, SlotActionType.SWAP);
-        } else if (client.options.dropKey.matchesKey(keyCode, scanCode)) {
-            click(target, hasControlDown() ? 1 : 0, SlotActionType.THROW);
+        for (int i = 0; i < HANDS; i++) {
+            if (client.options.hotbarKeys[i].matchesKey(keyCode, scanCode)) {
+                if (target.id != HAND0_ID + i) click(target, i, SlotActionType.SWAP);
+                return true;
+            }
         }
+        if (client.options.dropKey.matchesKey(keyCode, scanCode)) click(target, hasControlDown() ? 1 : 0, SlotActionType.THROW);
         return true;
     }
 }
