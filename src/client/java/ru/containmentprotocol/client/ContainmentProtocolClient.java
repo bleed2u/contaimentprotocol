@@ -84,6 +84,14 @@ public class ContainmentProtocolClient implements ClientModInitializer {
                             cargo, balance, extractionSeconds, powerOnline, lockdown, onlinePlayers, sampleCounts))));
                 });
         EntityModelLayerRegistry.registerModelLayer(ModelLayers.MASK, GeneratedModels::protective_mask);
+        EntityModelLayerRegistry.registerModelLayer(ModelLayers.UNIFORM, () -> ru.containmentprotocol.client.model.GearModels.uniform(false));
+        EntityModelLayerRegistry.registerModelLayer(ModelLayers.UNIFORM_SLIM, () -> ru.containmentprotocol.client.model.GearModels.uniform(true));
+        EntityModelLayerRegistry.registerModelLayer(ModelLayers.BAG, ru.containmentprotocol.client.model.GearModels::bag);
+        net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
+            if (renderer instanceof net.minecraft.client.render.entity.PlayerEntityRenderer pr) {
+                helper.register(new ru.containmentprotocol.client.render.UniformFeature(pr));
+            }
+        });
         ArmorRenderer.register(new MaskArmorRenderer(), ModItems.PROTECTIVE_MASK);
         HudRenderer.register();
         operatorKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -117,7 +125,8 @@ public class ContainmentProtocolClient implements ClientModInitializer {
             if (client.player != null && client.currentScreen != null
                     && client.currentScreen.getClass() == InventoryScreen.class
                     && !client.player.isCreative() && !client.player.isSpectator()) {
-                client.setScreen(new TacticalInventoryScreen(client.player));
+                client.setScreen(null);
+                BagAnimation.open(client);
             }
         });
         LOGGER.info("CONTAINMENT PROTOCOL client initialized.");

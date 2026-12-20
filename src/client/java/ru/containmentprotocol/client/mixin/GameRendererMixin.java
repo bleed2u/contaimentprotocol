@@ -21,6 +21,10 @@ public abstract class GameRendererMixin {
 
     @Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
     private void cp$fov(Camera camera, float tickDelta, boolean changingFov, CallbackInfoReturnable<Double> cir) {
-        if (changingFov && Immersion.active()) cir.setReturnValue(cir.getReturnValue() * Immersion.fovScale());
+        if (!changingFov) return;
+        double f = cir.getReturnValue();
+        if (Immersion.active()) f *= Immersion.fovScale();
+        if (ru.containmentprotocol.client.BagAnimation.active()) f *= ru.containmentprotocol.client.BagAnimation.fovScale();
+        cir.setReturnValue(f);
     }
 }

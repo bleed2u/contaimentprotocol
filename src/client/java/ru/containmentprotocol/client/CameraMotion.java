@@ -46,6 +46,7 @@ public final class CameraMotion {
         float dt = Math.min(0.1f, Math.max(0.0005f, mc.getLastFrameDuration() / 20f));
         time += dt;
         Immersion.frame(mc, p, dt);
+        BagAnimation.frame(mc, p, dt);
         Viewmodel.update(p, dt, MathHelper.lerpAngleDegrees(tickDelta, p.prevYaw, p.getYaw()), MathHelper.lerp(tickDelta, p.prevPitch, p.getPitch()));
 
         float yaw = MathHelper.lerpAngleDegrees(tickDelta, p.prevYaw, p.getYaw());
@@ -113,6 +114,7 @@ public final class CameraMotion {
 
         // view-space transforms: roll about the screen axis, small sideways shift for the lean, vertical landing dip
         if (Immersion.active()) m.translate(0, 0, Immersion.dolly());
+        if (BagAnimation.active()) m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(BagAnimation.dip()));
         m.translate(-leanAmt * 0.28, landD * 0.55 + beat * 0.02, 0);
         m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(totalRoll));
         m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pitch));
