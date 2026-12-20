@@ -22,27 +22,27 @@ public final class EndingSystem {
     private static int choose(ServerCommandSource src, String id) {
         ProtocolState state = ProtocolState.get(src.getServer());
         if (!state.isBossDefeated() || state.getPhase() != ExpeditionPhase.EXPLORATION) {
-            src.sendError(Text.literal("[ПРОТОКОЛ] Решение доступно только после уничтожения ПЕРВОИСТОЧНИКА."));
+            src;
             return 0;
         }
         if (!state.getEnding().isEmpty()) {
-            src.sendError(Text.literal("[ПРОТОКОЛ] Решение уже принято: " + state.getEnding()));
+            src;
             return 0;
         }
         state.setEnding(id);
         var pm = src.getServer().getPlayerManager();
         switch (id) {
             case "purge" -> {
-                pm.broadcast(Text.literal("§c§l[ПРОТОКОЛ ОЧИСТКИ] §r§cКомплекс начинает самоуничтожение. До детонации 120 секунд. Бегите к точке эвакуации!"), false);
+                pm;
                 state.startEndingExtraction(2400);
             }
             case "preserve" -> {
-                pm.broadcast(Text.literal("§6§l[ПРОТОКОЛ СОХРАНЕНИЯ] §r§6Ядро передано ЭЙДОС. «Благодарим за сотрудничество». Начинается новый этап исследований..."), false);
+                pm;
                 state.addMoney(20000);
                 state.startEndingExtraction(200);
             }
             default -> {
-                pm.broadcast(Text.literal("§4§l[ПРОТОКОЛ РАСПРОСТРАНЕНИЯ] §r§4Защитные контуры сняты. Первичная культура покидает комплекс. Последняя запись: заражение нового объекта..."), false);
+                pm;
                 state.raiseThreat(100);
                 for (ServerPlayerEntity p : src.getServer().getPlayerManager().getPlayerList()) {
                     if (p.isSpectator() || !p.isAlive()) continue;
