@@ -55,7 +55,7 @@ public final class CarrySystem {
             }
             if (unpackedParasite && p.getRandom().nextInt(40) == 0) {
                 p.damage(p.getServerWorld().getDamageSources().magic(), 1.0f);
-                p.sendMessage(Text.literal("§c[ОБРАЗЕЦ] Паразит прогрызает обычную упаковку! Нужен усиленный контейнер."), true);
+                p;
             }
         }
     }
