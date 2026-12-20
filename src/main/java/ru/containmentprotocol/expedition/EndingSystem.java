@@ -33,16 +33,16 @@ public final class EndingSystem {
         var pm = src.getServer().getPlayerManager();
         switch (id) {
             case "purge" -> {
-                pm;
+                ;
                 state.startEndingExtraction(2400);
             }
             case "preserve" -> {
-                pm;
+                ;
                 state.addMoney(20000);
                 state.startEndingExtraction(200);
             }
             default -> {
-                pm;
+                ;
                 state.raiseThreat(100);
                 for (ServerPlayerEntity p : src.getServer().getPlayerManager().getPlayerList()) {
                     if (p.isSpectator() || !p.isAlive()) continue;
