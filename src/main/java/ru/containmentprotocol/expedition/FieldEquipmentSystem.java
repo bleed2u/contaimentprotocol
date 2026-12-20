@@ -34,9 +34,9 @@ public final class FieldEquipmentSystem {
                     sample.getOrCreateNbt().putBoolean("ContainmentPacked", true);
                     sample.setCustomName(Text.literal("§bЗапечатанный " + (sample.isOf(ModItems.SAMPLE_PARASITE) ? "паразит" : "заражённое ядро")));
                     stack.decrement(1);
-                    player;
+                    ;
                 } else {
-                    player;
+                    ;
                 }
                 return TypedActionResult.success(stack, world.isClient);
             }
@@ -46,9 +46,9 @@ public final class FieldEquipmentSystem {
                     player.heal(8.0f);
                     if (player.getHealth() > before) {
                         stack.decrement(1);
-                        serverPlayer;
+                        ;
                     } else {
-                        serverPlayer;
+                        ;
                     }
                 }
                 return TypedActionResult.success(stack, world.isClient);
@@ -56,7 +56,7 @@ public final class FieldEquipmentSystem {
             if (stack.isOf(ModItems.MOTION_DETECTOR)) {
                 if (!world.isClient && player instanceof ServerPlayerEntity serverPlayer) {
                     if (player.getItemCooldownManager().isCoolingDown(ModItems.MOTION_DETECTOR)) {
-                        serverPlayer;
+                        ;
                         return TypedActionResult.fail(stack);
                     }
                     player.getItemCooldownManager().set(ModItems.MOTION_DETECTOR, 100);
@@ -65,10 +65,10 @@ public final class FieldEquipmentSystem {
                     List<HostileEntity> contacts = world.getEntitiesByClass(HostileEntity.class, area,
                             FieldEquipmentSystem::isBio);
                     if (contacts.isEmpty()) {
-                        serverPlayer;
+                        ;
                     } else {
                         double nearest = contacts.stream().mapToDouble(player::squaredDistanceTo).min().orElse(0);
-                        serverPlayer;
+                        ;
                     }
                     world.playSound(null, player.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(),
                             net.minecraft.sound.SoundCategory.PLAYERS, 0.6f, contacts.isEmpty() ? 1.7f : 0.6f);
@@ -86,7 +86,7 @@ public final class FieldEquipmentSystem {
             hostile.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 120, 4));
             hostile.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 120, 1));
             stack.decrement(1);
-            player;
+            ;
             world.playSound(null, entity.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_BEACON_DEACTIVATE,
                     net.minecraft.sound.SoundCategory.PLAYERS, 0.8f, 0.7f);
             return ActionResult.SUCCESS;
