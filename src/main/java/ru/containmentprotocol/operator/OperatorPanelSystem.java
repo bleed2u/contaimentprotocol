@@ -54,7 +54,7 @@ public final class OperatorPanelSystem {
             Map.entry("quota_3000", "cp quota set 3000"),
             Map.entry("quota_5000", "cp quota set 5000"),
             Map.entry("quota_8000", "cp quota set 8000"),
-            Map.entry("quota_12000", "cp quota set 12000"),
+            Map.entry("quota_12000", "cp quota set 12000")
     );
 
 
