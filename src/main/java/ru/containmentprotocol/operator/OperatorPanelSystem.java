@@ -4,6 +4,13 @@ import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import ru.containmentprotocol.entity.ModEntities;
+import ru.containmentprotocol.item.ModItems;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.Identifier;
@@ -47,23 +54,51 @@ public final class OperatorPanelSystem {
             Map.entry("quota_3000", "cp quota set 3000"),
             Map.entry("quota_5000", "cp quota set 5000"),
             Map.entry("quota_8000", "cp quota set 8000"),
-            Map.entry("quota_12000", "cp quota set 12000"),
-            Map.entry("sample_tissue", "cp sample add tissue 1"),
-            Map.entry("sample_blood", "cp sample add blood 1"),
-            Map.entry("sample_parasite", "cp sample add parasite 1"),
-            Map.entry("sample_organ", "cp sample add organ 1"),
-            Map.entry("sample_core", "cp sample add infected_core 1"),
-            Map.entry("sample_culture", "cp sample add primary_culture 1"),
-            Map.entry("sample_reactor", "cp sample add reactor 1"),
-            Map.entry("spawn_bio_01", "summon containment_protocol:bio_01 ~ ~ ~"),
-            Map.entry("spawn_bio_02", "summon containment_protocol:bio_02 ~ ~ ~"),
-            Map.entry("spawn_bio_03", "summon containment_protocol:bio_03 ~ ~ ~"),
-            Map.entry("spawn_bio_04", "summon containment_protocol:bio_04 ~ ~ ~"),
-            Map.entry("spawn_bio_05", "summon containment_protocol:bio_05 ~ ~ ~"),
-            Map.entry("spawn_bio_07", "summon containment_protocol:bio_07 ~ ~ ~"),
-            Map.entry("spawn_bio_08", "summon containment_protocol:bio_08 ~ ~ ~"),
-            Map.entry("spawn_parasite", "summon containment_protocol:bio_parasite ~ ~ ~")
+            Map.entry("quota_12000", "cp quota set 12000")
     );
+
+
+    private static boolean spawnBio(ServerPlayerEntity player, String action) {
+        var world = player.getServerWorld();
+        Entity entity = switch (action) {
+            case "spawn_bio_01" -> ModEntities.BIO_01.create(world);
+            case "spawn_bio_02" -> ModEntities.BIO_02.create(world);
+            case "spawn_bio_03" -> ModEntities.BIO_03.create(world);
+            case "spawn_bio_04" -> ModEntities.BIO_04.create(world);
+            case "spawn_bio_05" -> ModEntities.BIO_05.create(world);
+            case "spawn_bio_07" -> ModEntities.BIO_07.create(world);
+            case "spawn_bio_08" -> ModEntities.BIO_08.create(world);
+            case "spawn_parasite" -> ModEntities.BIO_PARASITE.create(world);
+            default -> null;
+        };
+        if (entity == null) return false;
+        Direction facing = player.getHorizontalFacing();
+        BlockPos pos = player.getBlockPos().offset(facing, 2);
+        entity.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, player.getYaw(), 0.0f);
+        if (entity instanceof net.minecraft.entity.mob.MobEntity mob) mob.setPersistent();
+        world.spawnEntity(entity);
+        return true;
+    }
+
+    private static boolean giveSample(ServerPlayerEntity player, String action) {
+        String id = switch (action) {
+            case "sample_tissue" -> "tissue";
+            case "sample_blood" -> "blood";
+            case "sample_parasite" -> "parasite";
+            case "sample_organ" -> "organ";
+            case "sample_core" -> "infected_core";
+            case "sample_culture" -> "primary_culture";
+            case "sample_reactor" -> "reactor";
+            default -> null;
+        };
+        if (id == null) return false;
+        Item item = ModItems.getSampleItem(id);
+        if (item != null) {
+            ItemStack stack = new ItemStack(item);
+            if (!player.getInventory().insertStack(stack)) player.dropItem(stack, false);
+        }
+        return true;
+    }
 
     private OperatorPanelSystem() {}
 
@@ -79,6 +114,7 @@ public final class OperatorPanelSystem {
             String action = buf.readString(64);
             server.execute(() -> {
                 if (!server.getPlayerManager().isOperator(player.getGameProfile())) return;
+                if (spawnBio(player, action) || giveSample(player, action)) return;
                 String command = ACTIONS.get(action);
                 if (command == null && action.matches("difficulty_[1-9]|difficulty_10")) {
                     command = "cp level set " + action.substring("difficulty_".length());

@@ -32,7 +32,7 @@ public final class HudRenderer {
     /** True when the vanilla hotbar / status bars should be replaced by the mod HUD. */
     public static boolean enabled() {
         MinecraftClient mc = MinecraftClient.getInstance();
-        return mc.player != null && !mc.player.isSpectator() && !mc.player.isCreative() && !mc.options.hudHidden;
+        return mc.player != null && !mc.player.isSpectator() && !mc.options.hudHidden;
     }
 
     private static void render(DrawContext c, float tickDelta) {

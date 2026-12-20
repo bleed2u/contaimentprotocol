@@ -25,10 +25,14 @@ public final class FacilityTerminalSystem {
 
     public static void register() {
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
-            if (!world.getBlockState(hit.getBlockPos()).isOf(ModBlocks.FACILITY_TERMINAL)) return ActionResult.PASS;
+            BlockPos clickedPos = hit.getBlockPos();
+            BlockState clickedState = world.getBlockState(clickedPos);
+            if (!clickedState.isOf(ModBlocks.FACILITY_TERMINAL)) return ActionResult.PASS;
+            BlockPos terminalBase = clickedState.get(ru.containmentprotocol.block.FacilityTerminalBlock.HALF)
+                    == net.minecraft.block.enums.DoubleBlockHalf.UPPER ? clickedPos.down() : clickedPos;
             if (world.isClient) return ActionResult.SUCCESS;
             if (!(player instanceof ServerPlayerEntity serverPlayer)) return ActionResult.PASS;
-            sendSnapshot(serverPlayer, hit.getBlockPos());
+            sendSnapshot(serverPlayer, terminalBase);
             return ActionResult.SUCCESS;
         });
 
@@ -51,6 +55,25 @@ public final class FacilityTerminalSystem {
         MinecraftServer server = player.getServer();
         if (server == null) return;
         ProtocolState state = ProtocolState.get(server);
+        if (action.startsWith("buy_")) {
+            String equipment = switch (action) {
+                case "buy_flashlight" -> "flashlight";
+                case "buy_medkit" -> "medkit";
+                case "buy_motion_detector" -> "motion_detector";
+                case "buy_protective_mask" -> "protective_mask";
+                case "buy_suppression_device" -> "suppression_device";
+                case "buy_noise_lure" -> "noise_lure";
+                case "buy_reinforced_container" -> "reinforced_container";
+                case "buy_field_scanner" -> "field_scanner";
+                case "buy_access_card_1" -> "access_card_1";
+                case "buy_access_card_2" -> "access_card_2";
+                case "buy_access_card_3" -> "access_card_3";
+                default -> null;
+            };
+            if (equipment != null) server.getCommandManager().executeWithPrefix(
+                    player.getCommandSource().withSilent(), "arsenal buy " + equipment);
+            return;
+        }
         switch (action) {
             case "start" -> {
                 if (state.getPhase().isActive()) {
