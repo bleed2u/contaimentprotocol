@@ -27,6 +27,7 @@ public final class OperatorPanelSystem {
             Map.entry("power_on", "cp power restore"),
             Map.entry("power_off", "cp power cut"),
             Map.entry("loot_place", "cp loot place"),
+            Map.entry("bio_profile_spawn", "cp bio spawn"),
             Map.entry("sample_sell", "cp sample sell"),
             Map.entry("buy_flashlight", "arsenal buy flashlight"),
             Map.entry("buy_medkit", "arsenal buy medkit"),
@@ -86,14 +87,20 @@ public final class OperatorPanelSystem {
                     // Explicit map above is the only supported spawn list.
                     return;
                 }
-                if (command == null && (action.equals("door_clear") || action.matches("door_set_[1-3]"))) {
+                if (command == null && (action.equals("door_clear") || action.matches("door_set_[1-3]")
+                        || action.equals("loot_mark") || action.equals("loot_unmark"))) {
                     HitResult hit = player.raycast(6.0, 0.0f, false);
                     if (hit instanceof BlockHitResult blockHit) {
                         var pos = blockHit.getBlockPos();
-                        command = action.equals("door_clear")
-                                ? "cp door clear " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
-                                : "cp door set " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
-                                  + " " + action.substring("door_set_".length());
+                        if (action.equals("door_clear")) {
+                            command = "cp door clear " + pos.getX() + " " + pos.getY() + " " + pos.getZ();
+                        } else if (action.startsWith("door_set_")) {
+                            command = "cp door set " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
+                                    + " " + action.substring("door_set_".length());
+                        } else {
+                            command = "cp loot " + (action.equals("loot_mark") ? "mark " : "unmark ")
+                                    + pos.getX() + " " + pos.getY() + " " + pos.getZ();
+                        }
                     }
                 }
                 if (command != null) {
