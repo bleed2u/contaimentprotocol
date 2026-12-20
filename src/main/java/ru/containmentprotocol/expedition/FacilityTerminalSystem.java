@@ -44,7 +44,7 @@ public final class FacilityTerminalSystem {
         if (!player.getServerWorld().isChunkLoaded(pos)
                 || !player.getServerWorld().getBlockState(pos).isOf(ModBlocks.FACILITY_TERMINAL)
                 || player.squaredDistanceTo(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 64.0) {
-            player;
+            ;
             return;
         }
 
@@ -54,7 +54,7 @@ public final class FacilityTerminalSystem {
         switch (action) {
             case "start" -> {
                 if (state.getPhase().isActive()) {
-                    player;
+                    ;
                 } else {
                     state.startExpedition();
                     server.getPlayerManager();
@@ -64,29 +64,29 @@ public final class FacilityTerminalSystem {
                 if (state.getPhase() == ExpeditionPhase.DEPLOYMENT) {
                     state.beginExploration();
                     server.getPlayerManager();
-                } else player;
+                } else {}
             }
             case "extract" -> {
                 if (state.getPhase() == ExpeditionPhase.EXPLORATION) {
                     int collected = state.collectPlayerInventories(server);
                     state.beginExtraction();
                     server.getPlayerManager();
-                } else player;
+                } else {}
             }
             case "power" -> {
                 if (!state.getActiveMajorEvent().isEmpty() && !state.getActiveMajorEvent().equals("power_outage")) {
-                    player;
+                    ;
                 } else if (state.getPhase() == ExpeditionPhase.EXPLORATION) {
                     boolean online = !state.isFacilityPowerOnline();
                     state.setFacilityPowerOnline(online);
                     server.getPlayerManager();
-                } else player;
+                } else {}
             }
             case "lockdown" -> {
                 if (!state.getActiveMajorEvent().isEmpty() && !state.getActiveMajorEvent().equals("lockdown")) {
-                    player;
+                    ;
                 } else if (state.getPhase() != ExpeditionPhase.EXPLORATION || !state.isFacilityPowerOnline()) {
-                    player;
+                    ;
                 } else {
                     boolean active = !state.isFacilityLockdown();
                     state.setFacilityLockdown(active);
@@ -96,7 +96,7 @@ public final class FacilityTerminalSystem {
             }
             case "difficulty_down", "difficulty_up" -> {
                 if (state.getPhase().isActive()) {
-                    player;
+                    ;
                 } else {
                     int delta = "difficulty_up".equals(action) ? 1 : -1;
                     state.setDifficultyLevel(state.getDifficultyLevel() + delta);
@@ -104,7 +104,7 @@ public final class FacilityTerminalSystem {
                 }
             }
             case "refresh" -> { }
-            default -> player;
+            default -> {}
         }
         sendSnapshot(player, pos);
     }
