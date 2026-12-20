@@ -29,18 +29,18 @@ public final class FacilityPowerSystem {
             if (nearBoss) {
                 boolean on = !world.getBlockState(pos).get(FacilityPowerSwitchBlock.POWERED);
                 world.setBlockState(pos, world.getBlockState(pos).with(FacilityPowerSwitchBlock.POWERED, on), 3);
-                serverPlayer;
+                ;
                 ((ServerWorld) world).spawnParticles(ParticleTypes.ELECTRIC_SPARK,
                         pos.getX() + 0.5, pos.getY() + 0.65, pos.getZ() + 0.5, 12, 0.25, 0.2, 0.25, 0.02);
                 return ActionResult.SUCCESS;
             }
             if (!state.getActiveMajorEvent().isEmpty()
                     && !state.getActiveMajorEvent().equals("power_outage")) {
-                serverPlayer;
+                ;
                 return ActionResult.FAIL;
             }
             if (state.getPhase() != ExpeditionPhase.EXPLORATION) {
-                serverPlayer;
+                ;
                 return ActionResult.FAIL;
             }
 
