@@ -28,10 +28,11 @@ public final class OperatorPanelScreen extends Screen {
         int left = (width - panelW) / 2;
         int top = Math.max(28, (height - 300) / 2);
         int tabY = top + 42;
-        addDrawableChild(button(left + 12, tabY, 118, "ОПЕРАЦИЯ", () -> { page = 0; init(); }));
-        addDrawableChild(button(left + 136, tabY, 118, "ОБЪЕКТЫ BIO", () -> { page = 1; init(); }));
-        addDrawableChild(button(left + 260, tabY, 118, "ЭКОНОМИКА", () -> { page = 2; init(); }));
-        addDrawableChild(button(left + 384, tabY, 118, "ТЕСТИРОВАНИЕ", () -> { page = 3; init(); }));
+        addDrawableChild(button(left + 10, tabY, 96, "ОПЕРАЦИЯ", () -> { page = 0; init(); }));
+        addDrawableChild(button(left + 110, tabY, 96, "ОБЪЕКТЫ BIO", () -> { page = 1; init(); }));
+        addDrawableChild(button(left + 210, tabY, 96, "ЭКОНОМИКА", () -> { page = 2; init(); }));
+        addDrawableChild(button(left + 310, tabY, 96, "ТЕСТЫ", () -> { page = 3; init(); }));
+        addDrawableChild(button(left + 410, tabY, 96, "АРСЕНАЛ", () -> { page = 4; init(); }));
 
         int x1 = left + 14, x2 = left + 264, y = tabY + 34, bw = 238, bh = 22, gap = 6;
         if (page == 0) {
@@ -45,6 +46,10 @@ public final class OperatorPanelScreen extends Screen {
             addAction(x2,y+92,bw,bh,"ОТКЛЮЧИТЬ ПИТАНИЕ","power_off");
             addAction(x1,y+128,bw,bh,"РАЗМЕСТИТЬ КОНТЕЙНЕР С ОБРАЗЦАМИ","loot_place");
             addAction(x2,y+128,bw,bh,"ПРОДАТЬ ТЕСТОВЫЙ ГРУЗ","sample_sell");
+            addAction(x1,y+158,154,bh,"ДВЕРЬ: ДОСТУП I","door_set_1");
+            addAction(x1+160,y+158,154,bh,"ДВЕРЬ: ДОСТУП II","door_set_2");
+            addAction(x2,y+158,154,bh,"ДВЕРЬ: ДОСТУП III","door_set_3");
+            addAction(x2+160,y+158,78,bh,"СНЯТЬ","door_clear");
         } else if (page == 1) {
             String[] names = {"BIO-01 // НАБЛЮДАТЕЛЬ","BIO-02 // ЭХО","BIO-03 // СЛЕПОЙ","BIO-04 // ГРУЗЧИК",
                     "BIO-05 // ПУСТОЙ","BIO-06 // КОЛОНИЯ","BIO-07 // ИНКУБАТОР","BIO-08 // НОСИТЕЛЬ","МАЛЫЙ ПАРАЗИТ"};
@@ -56,7 +61,7 @@ public final class OperatorPanelScreen extends Screen {
             String[] ids = {"quota_1500","quota_3000","quota_5000","quota_8000","quota_12000",
                     "money_add_1000","money_add_5000","money_set_10000"};
             for (int i=0;i<names.length;i++) addAction(x1+(i%2)*250,y+(i/2)*29,238,bh,names[i],ids[i]);
-        } else {
+        } else if (page == 3) {
             String[] names = {"ОБРАЗЕЦ: ТКАНЬ","ОБРАЗЕЦ: КРОВЬ","ОБРАЗЕЦ: ПАРАЗИТ","ОБРАЗЕЦ: ОРГАН",
                     "ОБРАЗЕЦ: ИНФИЦИРОВАННОЕ ЯДРО","ОБРАЗЕЦ: ПЕРВИЧНАЯ КУЛЬТУРА","ОБРАЗЕЦ: РЕАКТОР"};
             String[] ids = {"sample_tissue","sample_blood","sample_parasite","sample_organ","sample_core","sample_culture","sample_reactor"};
@@ -65,6 +70,13 @@ public final class OperatorPanelScreen extends Screen {
                 final int level=i;
                 addDrawableChild(button(x1+((i-1)%5)*50,y+151+((i-1)/5)*28,46,"L"+i,()->action("difficulty_"+level)));
             }
+        } else {
+            String[] names = {"ФОНАРИК — $100","АПТЕЧКА — $250","ДАТЧИК ДВИЖЕНИЯ — $350","ЗАЩИТНАЯ МАСКА — $400",
+                    "УСТРОЙСТВО ПОДАВЛЕНИЯ — $900","ШУМОВАЯ ПРИМАНКА — $300","УСИЛЕННЫЙ КОНТЕЙНЕР — $450",
+                    "БИОСКАНЕР — $500","КАРТА ДОСТУПА I — $600","КАРТА ДОСТУПА II — $600","КАРТА ДОСТУПА III — $600"};
+            String[] ids = {"buy_flashlight","buy_medkit","buy_motion_detector","buy_protective_mask","buy_suppression_device",
+                    "buy_noise_lure","buy_reinforced_container","buy_field_scanner","buy_access_card_1","buy_access_card_2","buy_access_card_3"};
+            for (int i=0;i<names.length;i++) addAction(x1+(i%2)*250,y+(i/2)*27,238,bh,names[i],ids[i]);
         }
         addDrawableChild(button(left + panelW - 94, top + 8, 80, "ЗАКРЫТЬ", () -> close()));
     }
@@ -88,7 +100,7 @@ public final class OperatorPanelScreen extends Screen {
         c.drawText(textRenderer,"EIDOS  /  ОПЕРАТОРСКИЙ КОНТУР",left+14,top+12,WHITE,false);
         c.drawText(textRenderer,"CONTAINMENT PROTOCOL     //     ПАНЕЛЬ УПРАВЛЕНИЯ",left+14,top+23,MUTED,false);
         c.fill(left+12,top+70,left+panelW-12,top+71,LINE);
-        String[] labels={"УПРАВЛЕНИЕ ЭКСПЕДИЦИЕЙ","РЕЕСТР БИООБЪЕКТОВ","ФИНАНСЫ И КВОТЫ","ТЕСТОВЫЕ ИНСТРУМЕНТЫ"};
+        String[] labels={"УПРАВЛЕНИЕ ЭКСПЕДИЦИЕЙ","РЕЕСТР БИООБЪЕКТОВ","ФИНАНСЫ И КВОТЫ","ТЕСТОВЫЕ ИНСТРУМЕНТЫ","АРСЕНАЛ И СНАРЯЖЕНИЕ"};
         c.drawText(textRenderer,labels[page],left+14,top+78,AMBER,false);
         c.fill(left+12,top+100,left+panelW-12,top+101,LINE);
         c.drawText(textRenderer,"ДОСТУП: ОПЕРАТОР     /     SERVER AUTHORITY",left+14,top+280,MUTED,false);
