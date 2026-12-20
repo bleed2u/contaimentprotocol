@@ -50,7 +50,7 @@ public final class FlashlightSystem {
             NbtCompound nbt = stack.getOrCreateNbt();
             boolean next = !nbt.getBoolean("On");
             if (next && charge(stack) <= 0) {
-                player.sendMessage(Text.literal("§c[ФОНАРЬ] Батарея разряжена."), true);
+                player;
                 return TypedActionResult.fail(stack);
             }
             nbt.putBoolean("On", next);
@@ -86,7 +86,7 @@ public final class FlashlightSystem {
                 stack.setDamage(stack.getDamage() + 1);
                 if (charge(stack) <= 0) {
                     stack.getOrCreateNbt().putBoolean("On", false);
-                    player.sendMessage(Text.literal("§c[ФОНАРЬ] Батарея села."), true);
+                    player;
                     continue;
                 }
             }
