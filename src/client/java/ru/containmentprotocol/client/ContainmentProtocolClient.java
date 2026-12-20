@@ -2,6 +2,12 @@ package ru.containmentprotocol.client;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
+import ru.containmentprotocol.operator.OperatorPanelSystem;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import ru.containmentprotocol.client.hud.HudData;
 import ru.containmentprotocol.client.hud.HudRenderer;
@@ -31,6 +37,7 @@ import ru.containmentprotocol.expedition.FacilityTerminalSystem;
 
 public class ContainmentProtocolClient implements ClientModInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger("containment_protocol/client");
+    private static KeyBinding operatorKey;
 
     @Override
     public void onInitializeClient() {
@@ -78,6 +85,18 @@ public class ContainmentProtocolClient implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(ModelLayers.MASK, GeneratedModels::protective_mask);
         ArmorRenderer.register(new MaskArmorRenderer(), ModItems.PROTECTIVE_MASK);
         HudRenderer.register();
+        operatorKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.containment_protocol.operator", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F8,
+                "category.containment_protocol"));
+        ClientPlayNetworking.registerGlobalReceiver(OperatorPanelSystem.OPEN_RESPONSE, (client, handler, buf, responseSender) -> {
+            boolean allowed = buf.readBoolean();
+            client.execute(() -> { if (allowed) client.setScreen(new OperatorPanelScreen()); });
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (operatorKey.wasPressed()) {
+                if (client.player != null) ClientPlayNetworking.send(OperatorPanelSystem.OPEN_REQUEST, PacketByteBufs.create());
+            }
+        });
         ItemAnimations.register();
         ItemInfo.register();
         ClientPlayNetworking.registerGlobalReceiver(HudSyncSystem.HUD_SYNC,
