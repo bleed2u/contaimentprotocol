@@ -71,25 +71,25 @@ public class FacilityTerminalScreen extends Screen {
 
         ButtonWidget start = ButtonWidget.builder(Text.literal("ЗАПУСТИТЬ ЭКСПЕДИЦИЮ"),
                 button -> sendAction("start"))
-                .dimensions(left + 14, top + 328, buttonWidth, 20).build();
+                .dimensions(left + 14, top + 304, buttonWidth, 20).build();
         start.active = !isActivePhase();
         addDrawableChild(start);
 
         ButtonWidget explore = ButtonWidget.builder(Text.literal("НАЧАТЬ ИССЛЕДОВАНИЕ"),
                 button -> sendAction("explore"))
-                .dimensions(left + 14 + buttonWidth + gap, top + 328, buttonWidth, 20).build();
+                .dimensions(left + 14 + buttonWidth + gap, top + 304, buttonWidth, 20).build();
         explore.active = "deployment".equals(phase);
         addDrawableChild(explore);
 
         ButtonWidget extract = ButtonWidget.builder(Text.literal("НАЧАТЬ ЭВАКУАЦИЮ"),
                 button -> sendAction("extract"))
-                .dimensions(left + 14, top + 304, buttonWidth, 20).build();
+                .dimensions(left + 14, top + 328, buttonWidth, 20).build();
         extract.active = "exploration".equals(phase);
         addDrawableChild(extract);
 
         ButtonWidget power = ButtonWidget.builder(Text.literal(powerOnline ? "ОТКЛЮЧИТЬ ПИТАНИЕ" : "ВОССТАНОВИТЬ ПИТАНИЕ"),
                 button -> sendAction("power"))
-                .dimensions(left + 14 + buttonWidth + gap, top + 304, buttonWidth, 20).build();
+                .dimensions(left + 14 + buttonWidth + gap, top + 328, buttonWidth, 20).build();
         power.active = "exploration".equals(phase);
         addDrawableChild(power);
 
@@ -119,9 +119,9 @@ public class FacilityTerminalScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context);
         int left = (width - 336) / 2;
-        int top = (height - 352) / 2;
-        context.fill(left - 2, top - 2, left + 338, top + 354, 0xFF080B10);
-        context.fill(left, top, left + 336, top + 352, 0xFF151B23);
+        int top = (height - 376) / 2;
+        context.fill(left - 2, top - 2, left + 338, top + 378, 0xFF080B10);
+        context.fill(left, top, left + 336, top + 376, 0xFF151B23);
         context.fill(left, top, left + 336, top + 3, 0xFFB52B36);
         context.fill(left + 14, top + 43, left + 322, top + 44, 0xFF39434F);
 
