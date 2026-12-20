@@ -38,7 +38,7 @@ public final class FacilityAtmosphereSystem {
 
             ProtocolState state = ProtocolState.get(operator.getServer());
             if (!state.isCameraSystemOnline()) {
-                operator;
+                ;
                 return ActionResult.SUCCESS;
             }
             BlockPos camera = hit.getBlockPos();
@@ -47,18 +47,18 @@ public final class FacilityAtmosphereSystem {
                     !p.isSpectator() && p.getBoundingBox().intersects(view));
             List<HostileEntity> bio = operator.getServerWorld().getEntitiesByClass(
                     HostileEntity.class, view, FacilityAtmosphereSystem::isBio);
-            operator;
-            operator;
+            ;
+            ;
             for (ServerPlayerEntity member : personnel) {
-                operator;
+                ;
             }
             if (!bio.isEmpty()) {
-                operator;
+                ;
                 operator.getServerWorld().spawnParticles(ParticleTypes.ELECTRIC_SPARK,
                         camera.getX() + 0.5, camera.getY() + 0.7, camera.getZ() + 0.5,
                         8, 0.2, 0.2, 0.2, 0.01);
             } else {
-                operator;
+                ;
             }
             operator.getServerWorld().playSound(null, camera, SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(),
                     SoundCategory.BLOCKS, 0.45f, 1.8f);
@@ -109,7 +109,7 @@ public final class FacilityAtmosphereSystem {
         }
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             if (player.isSpectator() || player.isDead()) continue;
-            player;
+            ;
             player.getServerWorld().playSound(null, player.getBlockPos(),
                     SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.AMBIENT, 0.55f, pitch);
         }
