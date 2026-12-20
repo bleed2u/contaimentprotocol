@@ -15,8 +15,8 @@ import net.minecraft.util.Identifier;
 import ru.containmentprotocol.ContainmentProtocol;
 
 public final class ModBlocks {
-    public static final Block FACILITY_TERMINAL = register("facility_terminal",
-            new Block(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
+    public static final FacilityTerminalBlock FACILITY_TERMINAL = registerTall("facility_terminal",
+            new FacilityTerminalBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
                     .strength(4.0f, 6.0f).requiresTool().nonOpaque().sounds(BlockSoundGroup.METAL)));
 
     public static final GenesisBiomassBlock BIOMASS_GROWTH = (GenesisBiomassBlock) register("biomass_growth",
@@ -55,6 +55,13 @@ public final class ModBlocks {
         Identifier identifier = new Identifier(ContainmentProtocol.MOD_ID, id);
         Registry.register(Registries.BLOCK, identifier, block);
         Registry.register(Registries.ITEM, identifier, new BlockItem(block, new Item.Settings()));
+        return block;
+    }
+
+    private static FacilityTerminalBlock registerTall(String id, FacilityTerminalBlock block) {
+        Identifier identifier = new Identifier(ContainmentProtocol.MOD_ID, id);
+        Registry.register(Registries.BLOCK, identifier, block);
+        Registry.register(Registries.ITEM, identifier, new TallBlockItem(block, new Item.Settings()));
         return block;
     }
 
