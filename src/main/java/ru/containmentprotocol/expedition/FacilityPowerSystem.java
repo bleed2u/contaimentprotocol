@@ -29,20 +29,18 @@ public final class FacilityPowerSystem {
             if (nearBoss) {
                 boolean on = !world.getBlockState(pos).get(FacilityPowerSwitchBlock.POWERED);
                 world.setBlockState(pos, world.getBlockState(pos).with(FacilityPowerSwitchBlock.POWERED, on), 3);
-                serverPlayer.sendMessage(Text.literal(on
-                        ? "§c[РЕЛЕ ЯДРА] Контур защиты Первоисточника запитан."
-                        : "§a[РЕЛЕ ЯДРА] Реле отключено."), true);
+                serverPlayer;
                 ((ServerWorld) world).spawnParticles(ParticleTypes.ELECTRIC_SPARK,
                         pos.getX() + 0.5, pos.getY() + 0.65, pos.getZ() + 0.5, 12, 0.25, 0.2, 0.25, 0.02);
                 return ActionResult.SUCCESS;
             }
             if (!state.getActiveMajorEvent().isEmpty()
                     && !state.getActiveMajorEvent().equals("power_outage")) {
-                serverPlayer.sendMessage(Text.literal("§c[CONTAINMENT] Нельзя переключить питание во время другого аварийного события."), true);
+                serverPlayer;
                 return ActionResult.FAIL;
             }
             if (state.getPhase() != ExpeditionPhase.EXPLORATION) {
-                serverPlayer.sendMessage(Text.literal("§7[CONTAINMENT] Переключатель доступен только во время исследования."), true);
+                serverPlayer;
                 return ActionResult.FAIL;
             }
 
@@ -59,7 +57,7 @@ public final class FacilityPowerSystem {
             String message = restored
                     ? "§a[CONTAINMENT] ПИТАНИЕ ВОССТАНОВЛЕНО. Системы комплекса активны."
                     : "§4[CONTAINMENT] АВАРИЯ ПИТАНИЯ. Системы комплекса отключены.";
-            serverPlayer.getServer().getPlayerManager().broadcast(Text.literal(message), false);
+            serverPlayer.getServer().getPlayerManager();
             return ActionResult.SUCCESS;
         });
     }
