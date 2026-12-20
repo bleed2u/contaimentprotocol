@@ -22,11 +22,11 @@ public final class EndingSystem {
     private static int choose(ServerCommandSource src, String id) {
         ProtocolState state = ProtocolState.get(src.getServer());
         if (!state.isBossDefeated() || state.getPhase() != ExpeditionPhase.EXPLORATION) {
-            src;
+            ;
             return 0;
         }
         if (!state.getEnding().isEmpty()) {
-            src;
+            ;
             return 0;
         }
         state.setEnding(id);
