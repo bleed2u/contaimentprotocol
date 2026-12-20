@@ -19,9 +19,9 @@ public final class FacilityAccessSystem {
   if(world.isClient||!(player instanceof ServerPlayerEntity sp))return ActionResult.PASS;
   BlockPos pos=hit.getBlockPos();BlockState block=world.getBlockState(pos);int required=getRequiredLevel(block.getBlock());if(required==0)return ActionResult.PASS;
   ProtocolState state=ProtocolState.get(sp.getServer());
-  if(state.isFacilityLockdown()){closeDoorIfOpen(world,pos,block);sp;world.playSound(null,pos,net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,net.minecraft.sound.SoundCategory.BLOCKS,.6f,.55f);return ActionResult.FAIL;}
-  if(!state.isFacilityPowerOnline()){sp;return ActionResult.FAIL;}
-  int card=getCardLevel(sp);if(card<required){sp;world.playSound(null,pos,net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,net.minecraft.sound.SoundCategory.BLOCKS,.5f,.7f);return ActionResult.FAIL;}
+  if(state.isFacilityLockdown()){closeDoorIfOpen(world,pos,block);;world.playSound(null,pos,net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,net.minecraft.sound.SoundCategory.BLOCKS,.6f,.55f);return ActionResult.FAIL;}
+  if(!state.isFacilityPowerOnline()){;return ActionResult.FAIL;}
+  int card=getCardLevel(sp);if(card<required){;world.playSound(null,pos,net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,net.minecraft.sound.SoundCategory.BLOCKS,.5f,.7f);return ActionResult.FAIL;}
   boolean opening=!block.get(DoorBlock.OPEN);((ServerWorld)world).spawnParticles(ParticleTypes.ELECTRIC_SPARK,pos.getX()+.5,pos.getY()+1.0,pos.getZ()+.5,5,.12,.18,.12,.01);
   ;
   return ActionResult.PASS;
