@@ -6,6 +6,11 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.screen.ScreenHandler;
+import net.minecraft.util.Identifier;
+import ru.containmentprotocol.ContainmentProtocol;
 import ru.containmentprotocol.item.ModItems;
 
 import java.util.ArrayList;
@@ -41,14 +46,68 @@ public final class GridRules {
         put(ModItems.PROTECTIVE_MASK, 2, 1);
     }
 
+    /** C2S: rotate an item by 90 degrees. Payload: int slot id (9..35 = backpack cell) or -1 for the carried stack. */
+    public static final Identifier ROTATE = new Identifier(ContainmentProtocol.MOD_ID, "rotate_item");
+    private static final String ROT_TAG = "CpRot";
+
     private GridRules() {}
+
+    public static boolean rotated(ItemStack stack) {
+        return !stack.isEmpty() && stack.hasNbt() && stack.getNbt().getBoolean(ROT_TAG);
+    }
+
+    private static void toggle(ItemStack stack) {
+        if (rotated(stack)) {
+            NbtCompound nbt = stack.getNbt();
+            nbt.remove(ROT_TAG);
+            if (nbt.isEmpty()) stack.setNbt(null);
+        } else {
+            stack.getOrCreateNbt().putBoolean(ROT_TAG, true);
+        }
+    }
+
+    private static void rotate(ServerPlayerEntity player, int slotId) {
+        ScreenHandler handler = player.currentScreenHandler;
+        if (slotId == -1) {
+            ItemStack cursor = handler.getCursorStack();
+            int[] f = footprint(cursor);
+            if (cursor.isEmpty() || f[0] == f[1]) return;
+            toggle(cursor);
+            handler.syncState();
+            return;
+        }
+        if (slotId < FIRST || slotId >= FIRST + COLS * ROWS) return;
+        PlayerInventory inv = player.getInventory();
+        ItemStack stack = inv.getStack(slotId);
+        if (stack.isEmpty()) return;
+        ItemStack test = stack.copy();
+        toggle(test);
+        int[] f = footprint(test);
+        if (f[0] == f[1]) return;
+        int me = slotId - FIRST;
+        boolean[][] occ = new boolean[ROWS][COLS];
+        for (int i = 0; i < COLS * ROWS; i++) {
+            if (i == me) continue;
+            ItemStack o = inv.getStack(FIRST + i);
+            if (o.isEmpty()) continue;
+            int[] g = footprint(o);
+            int c = i % COLS, r = i / COLS;
+            for (int rr = r; rr < Math.min(ROWS, r + g[1]); rr++)
+                for (int cc = c; cc < Math.min(COLS, c + g[0]); cc++) occ[rr][cc] = true;
+        }
+        if (!fits(occ, me % COLS, me / COLS, f[0], f[1])) return;
+        toggle(stack);
+        inv.markDirty();
+        handler.sendContentUpdates();
+    }
 
     private static void put(Item item, int w, int h) { FOOTPRINTS.put(item, new int[]{w, h}); }
 
     /** {width, height} in cells; unknown items are 1x1. */
     public static int[] footprint(ItemStack stack) {
         int[] f = stack.isEmpty() ? null : FOOTPRINTS.get(stack.getItem());
-        return f == null ? new int[]{1, 1} : f;
+        if (f == null) return new int[]{1, 1};
+        return rotated(stack) ? new int[]{f[1], f[0]} : f;
     }
 
     public static boolean fits(boolean[][] occupied, int col, int row, int w, int h) {
@@ -63,6 +122,10 @@ public final class GridRules {
 
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(GridRules::tick);
+        ServerPlayNetworking.registerGlobalReceiver(ROTATE, (server, player, handler, buf, sender) -> {
+            int slotId = buf.readInt();
+            server.execute(() -> rotate(player, slotId));
+        });
     }
 
     private static void tick(MinecraftServer server) {
