@@ -5,8 +5,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ru.containmentprotocol.command.ModCommands;
@@ -55,6 +53,7 @@ public class ContainmentProtocol implements ModInitializer {
         GenesisPurificationSystem.register();
         FlashlightSystem.register();
         HudSyncSystem.register();
+        ru.containmentprotocol.operator.OperatorPanelSystem.register();
         ru.containmentprotocol.expedition.CarrySystem.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 ModCommands.register(dispatcher));
@@ -63,7 +62,7 @@ public class ContainmentProtocol implements ModInitializer {
             LOGGER.info("CONTAINMENT PROTOCOL initialized. Phase: {}", state.getPhase().id());
         });
         ServerTickEvents.END_SERVER_TICK.register(this::tickServer);
-        LOGGER.info("CONTAINMENT PROTOCOL v0.28.0 visual overhaul loaded.");
+        LOGGER.info("CONTAINMENT PROTOCOL v0.29.0 operator panel loaded.");
     }
 
     private void tickServer(MinecraftServer server) {
@@ -90,8 +89,6 @@ public class ContainmentProtocol implements ModInitializer {
             }
             if (hasParticipants && !hasLivingParticipant) {
                 state.failExpedition();
-                server.getPlayerManager().broadcast(Text.literal(
-                        "§4[CONTAINMENT] КОМАНДА УНИЧТОЖЕНА. Экспедиция провалена, собранные образцы потеряны."), false);
                 return;
             }
         }
@@ -100,17 +97,6 @@ public class ContainmentProtocol implements ModInitializer {
             boolean extractionComplete = state.tickExpedition();
             if (extractionComplete) {
                 state.completeExtraction();
-                for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-                    player.sendMessage(Text.literal(state.isQuotaMet()
-                            ? "§a[CP] КВОТА ВЫПОЛНЕНА! Выплата: $" + state.getLastPayout()
-                            : "§c[CP] КВОТА НЕ ВЫПОЛНЕНА. Выплата за груз: $" + state.getLastPayout()), false);
-                    player.sendMessage(Text.literal("§6[CP] Командный баланс: $" + state.getTeamMoney()), false);
-                }
-            }
-            if (state.getExpeditionTicks() % 20 == 0) {
-                for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-                    player.sendMessage(Text.literal(state.getHudLine()), true);
-                }
             }
         }
     }
