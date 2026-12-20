@@ -35,7 +35,7 @@ public final class NoiseLureSystem {
 
             if (!(world instanceof ServerWorld serverWorld)
                     || ProtocolState.get(serverPlayer.getServer()).getPhase() != ExpeditionPhase.EXPLORATION) {
-                serverPlayer;
+                ;
                 return ActionResult.FAIL;
             }
             BlockPos position = hit.getBlockPos().offset(hit.getSide());
@@ -45,7 +45,7 @@ public final class NoiseLureSystem {
                     SoundCategory.BLOCKS, 1.0f, 0.55f);
             serverWorld.spawnParticles(ParticleTypes.NOTE, position.getX() + 0.5,
                     position.getY() + 0.6, position.getZ() + 0.5, 10, 0.25, 0.15, 0.25, 0.5);
-            serverPlayer;
+            ;
             return ActionResult.SUCCESS;
         });
 
