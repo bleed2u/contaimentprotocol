@@ -19,11 +19,11 @@ public final class FacilityAccessSystem {
   if(world.isClient||!(player instanceof ServerPlayerEntity sp))return ActionResult.PASS;
   BlockPos pos=hit.getBlockPos();BlockState block=world.getBlockState(pos);int required=getRequiredLevel(block.getBlock());if(required==0)return ActionResult.PASS;
   ProtocolState state=ProtocolState.get(sp.getServer());
-  if(state.isFacilityLockdown()){closeDoorIfOpen(world,pos,block);sp.sendMessage(Text.literal("§4[ACCESS DENIED] КОМПЛЕКС ЗАБЛОКИРОВАН. Доступ временно запрещён."),true);world.playSound(null,pos,net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,net.minecraft.sound.SoundCategory.BLOCKS,.6f,.55f);return ActionResult.FAIL;}
-  if(!state.isFacilityPowerOnline()){sp.sendMessage(Text.literal("§4[ACCESS DENIED] Нет питания. Электронный замок не отвечает."),true);return ActionResult.FAIL;}
-  int card=getCardLevel(sp);if(card<required){sp.sendMessage(Text.literal("§c[ACCESS DENIED] Требуется карта доступа уровня "+required+". Ваш уровень: "+(card==0?"нет карты":card)+"."),true);world.playSound(null,pos,net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,net.minecraft.sound.SoundCategory.BLOCKS,.5f,.7f);return ActionResult.FAIL;}
+  if(state.isFacilityLockdown()){closeDoorIfOpen(world,pos,block);sp;world.playSound(null,pos,net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,net.minecraft.sound.SoundCategory.BLOCKS,.6f,.55f);return ActionResult.FAIL;}
+  if(!state.isFacilityPowerOnline()){sp;return ActionResult.FAIL;}
+  int card=getCardLevel(sp);if(card<required){sp;world.playSound(null,pos,net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,net.minecraft.sound.SoundCategory.BLOCKS,.5f,.7f);return ActionResult.FAIL;}
   boolean opening=!block.get(DoorBlock.OPEN);((ServerWorld)world).spawnParticles(ParticleTypes.ELECTRIC_SPARK,pos.getX()+.5,pos.getY()+1.0,pos.getZ()+.5,5,.12,.18,.12,.01);
-  sp.sendMessage(Text.literal(opening?"§a[ACCESS GRANTED] Доступ подтверждён. Дверь уровня "+required+" открывается.":"§7[ACCESS] Дверь закрывается."),true);
+  sp;
   return ActionResult.PASS;
  });}
  private static int getRequiredLevel(net.minecraft.block.Block b){if(b==ModBlocks.CONTAINMENT_DOOR_1)return 1;if(b==ModBlocks.CONTAINMENT_DOOR_2)return 2;if(b==ModBlocks.CONTAINMENT_DOOR_3)return 3;return 0;}
