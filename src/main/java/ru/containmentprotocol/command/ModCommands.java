@@ -123,12 +123,12 @@ public final class ModCommands {
     private static int buyEquipment(ServerCommandSource source, String id) {
         ServerPlayerEntity player = source.getPlayer();
         if (player == null) {
-            source;
+            ;
             return 0;
         }
         ProtocolState state = ProtocolState.get(source.getServer());
         if (state.getPhase().isActive()) {
-            source;
+            ;
             return 0;
         }
 
@@ -148,12 +148,12 @@ public final class ModCommands {
             case "access_card_2" -> { item = ModItems.ACCESS_CARD_2; price = 600; name = "Электронный ключ — уровень 2"; }
             case "access_card_3" -> { item = ModItems.ACCESS_CARD_3; price = 600; name = "Электронный ключ — уровень 3"; }
             default -> {
-                source;
+                ;
                 return 0;
             }
         }
         if (state.getTeamMoney() < price) {
-            source;
+            ;
             return 0;
         }
         ItemStack stack = new ItemStack(item);
@@ -161,41 +161,41 @@ public final class ModCommands {
             player.dropItem(stack, false);
         }
         state.addMoney(-price);
-        source;
+        ;
         return 1;
     }
 
     private static int facilityStatus(ServerCommandSource source) {
         ProtocolState state = ProtocolState.get(source.getServer());
-        source;
+        ;
         return 1;
     }
 
     private static int setFacilityProfile(ServerCommandSource source, String id) {
         FacilityProfile profile = FacilityProfile.byId(id);
         if (profile == null || !profile.isAvailable()) {
-            source;
+            ;
             return 0;
         }
         ProtocolState state = ProtocolState.get(source.getServer());
         if (state.getPhase().isActive()) {
-            source;
+            ;
             return 0;
         }
         state.setFacilityProfile(profile);
-        source;
+        ;
         return 1;
     }
 
     private static int status(ServerCommandSource source) {
         ProtocolState s = ProtocolState.get(source.getServer());
-        source;
+        ;
         return 1;
     }
 
     private static int powerStatus(ServerCommandSource source) {
         ProtocolState state = ProtocolState.get(source.getServer());
-        source;
+        ;
         return 1;
     }
 
@@ -210,13 +210,13 @@ public final class ModCommands {
 
     private static int setDoorAccess(ServerCommandSource source, BlockPos pos, int level) {
         if (!(source.getWorld().getBlockState(pos).getBlock() instanceof net.minecraft.block.DoorBlock)) {
-            source;
+            ;
             return 0;
         }
         BlockPos lower = source.getWorld().getBlockState(pos).get(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? pos.down() : pos;
         ProtocolState.get(source.getServer()).setDoorAccessLevel(lower.asLong(), level);
         ProtocolState.get(source.getServer()).setDoorAccessLevel(lower.up().asLong(), 0);
-        source;
+        ;
         return 1;
     }
 
@@ -226,36 +226,36 @@ public final class ModCommands {
                 && source.getWorld().getBlockState(pos).get(DoorBlock.HALF) == DoubleBlockHalf.UPPER) lower = pos.down();
         ProtocolState.get(source.getServer()).setDoorAccessLevel(lower.asLong(), 0);
         ProtocolState.get(source.getServer()).setDoorAccessLevel(lower.up().asLong(), 0);
-        source;
+        ;
         return 1;
     }
 
     private static int start(ServerCommandSource source) {
         ProtocolState s = ProtocolState.get(source.getServer());
         if (s.getPhase().isActive()) {
-            source;
+            ;
             return 0;
         }
         s.startExpedition();
-        source;
+        ;
         return 1;
     }
 
     private static int explore(ServerCommandSource source) {
         ProtocolState s = ProtocolState.get(source.getServer());
         if (s.getPhase() != ExpeditionPhase.DEPLOYMENT) {
-            source;
+            ;
             return 0;
         }
         s.beginExploration();
-        source;
+        ;
         return 1;
     }
 
     private static int extract(ServerCommandSource source) {
         ProtocolState s = ProtocolState.get(source.getServer());
         if (s.getPhase() != ExpeditionPhase.EXPLORATION) {
-            source;
+            ;
             return 0;
         }
         int collected = s.collectPlayerInventories(source.getServer());
@@ -276,7 +276,7 @@ public final class ModCommands {
             default -> { source; return 0; }
         }
         if (entity == null) {
-            source;
+            ;
             return 0;
         }
         BlockPos pos = BlockPos.ofFloored(source.getPosition()).offset(source.getPlayer() == null
@@ -286,93 +286,93 @@ public final class ModCommands {
         entity.setCustomNameVisible(true);
         ((net.minecraft.entity.mob.MobEntity) entity).setPersistent();
         if (!source.getWorld().spawnEntity(entity)) {
-            source;
+            ;
             return 0;
         }
-        source;
+        ;
         return 1;
     }
 
     private static int setLevel(ServerCommandSource source, int level) {
         ProtocolState.get(source.getServer()).setDifficultyLevel(level);
-        source;
+        ;
         return 1;
     }
 
     private static int placeLootCrate(ServerCommandSource source) {
         if (source.getPlayer() == null) {
-            source;
+            ;
             return 0;
         }
         BlockPos pos = BlockPos.ofFloored(source.getPosition())
                 .offset(source.getPlayer().getHorizontalFacing(), 2);
         if (!source.getWorld().setBlockState(pos, Blocks.BARREL.getDefaultState())) {
-            source;
+            ;
             return 0;
         }
         ProtocolState.get(source.getServer()).registerLootCrate(pos.asLong());
-        source;
+        ;
         return 1;
     }
 
     private static int markLootContainer(ServerCommandSource source, BlockPos pos) {
         if (!(source.getWorld().getBlockEntity(pos) instanceof Inventory)) {
-            source;
+            ;
             return 0;
         }
         ProtocolState.get(source.getServer()).registerLootCrate(pos.asLong());
-        source;
+        ;
         return 1;
     }
 
     private static int unmarkLootContainer(ServerCommandSource source, BlockPos pos) {
         boolean removed = ProtocolState.get(source.getServer()).unregisterLootCrate(pos.asLong());
         if (!removed) {
-            source;
+            ;
             return 0;
         }
-        source;
+        ;
         return 1;
     }
 
     private static int reset(ServerCommandSource source) {
         ProtocolState.get(source.getServer()).resetExpedition();
-        source;
+        ;
         return 1;
     }
 
     private static int setQuota(ServerCommandSource source, int amount) {
         ProtocolState.get(source.getServer()).setQuota(amount);
-        source;
+        ;
         return 1;
     }
 
     private static int addMoney(ServerCommandSource source, int amount) {
         ProtocolState.get(source.getServer()).addMoney(amount);
-        source;
+        ;
         return 1;
     }
 
     private static int setMoney(ServerCommandSource source, int amount) {
         ProtocolState.get(source.getServer()).setMoney(amount);
-        source;
+        ;
         return 1;
     }
 
     private static int addSample(ServerCommandSource source, String id, int count) {
         ProtocolState s = ProtocolState.get(source.getServer());
         if (!s.addSample(id, count)) {
-            source;
+            ;
             return 0;
         }
-        source;
+        ;
         return 1;
     }
 
     private static int sellSamples(ServerCommandSource source) {
         ProtocolState s = ProtocolState.get(source.getServer());
         int sold = s.sellSamples();
-        source;
+        ;
         return sold > 0 ? 1 : 0;
     }
 }
