@@ -9,7 +9,6 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
@@ -44,9 +43,6 @@ public final class PlayerInjurySystem {
             if (!DOWNED.containsKey(id)) {
                 DOWNED.put(id, BLEEDOUT_TICKS);
                 player.setSwimming(true);
-                server.getPlayerManager().broadcast(Text.literal(
-                        "§c[МЕДЭВАК] " + player.getName().getString()
-                                + " критически ранен! Подойдите и взаимодействуйте, чтобы оказать помощь."), false);
             }
             player.setHealth(1.0f);
             player.setVelocity(Vec3d.ZERO);
@@ -72,9 +68,6 @@ public final class PlayerInjurySystem {
             downedPlayer.removeStatusEffect(StatusEffects.WEAKNESS);
             downedPlayer.removeStatusEffect(StatusEffects.BLINDNESS);
             downedPlayer.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 60, 1, true, false));
-            rescuer.getServer().getPlayerManager().broadcast(Text.literal(
-                    "§a[МЕДЭВАК] " + rescuer.getName().getString() + " стабилизировал сотрудника "
-                            + downedPlayer.getName().getString() + "."), false);
             return ActionResult.SUCCESS;
         });
 
@@ -118,9 +111,6 @@ public final class PlayerInjurySystem {
                 iterator.remove();
                 FINAL_DEATHS.add(id);
                 player.damage(player.getServerWorld().getDamageSources().genericKill(), 1000.0f);
-                server.getPlayerManager().broadcast(Text.literal(
-                        "§4[МЕДЭВАК] Сотрудник " + player.getName().getString()
-                                + " скончался от полученных ран."), false);
             } else {
                 entry.setValue(remaining);
                 player.setVelocity(Vec3d.ZERO);
@@ -128,10 +118,6 @@ public final class PlayerInjurySystem {
                     player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 30, 8, true, false));
                     player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 30, 4, true, false));
                     player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 30, 0, true, false));
-                }
-                if (remaining % 100 == 0) {
-                    player.sendMessage(Text.literal("§c[МЕДЭВАК] Критическое состояние. До гибели: "
-                            + (remaining / 20) + " сек. Позовите напарника!"), true);
                 }
             }
         }
