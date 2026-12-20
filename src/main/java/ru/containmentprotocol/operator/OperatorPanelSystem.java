@@ -4,6 +4,8 @@ import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.Identifier;
 import ru.containmentprotocol.ContainmentProtocol;
 
@@ -26,6 +28,17 @@ public final class OperatorPanelSystem {
             Map.entry("power_off", "cp power cut"),
             Map.entry("loot_place", "cp loot place"),
             Map.entry("sample_sell", "cp sample sell"),
+            Map.entry("buy_flashlight", "arsenal buy flashlight"),
+            Map.entry("buy_medkit", "arsenal buy medkit"),
+            Map.entry("buy_motion_detector", "arsenal buy motion_detector"),
+            Map.entry("buy_protective_mask", "arsenal buy protective_mask"),
+            Map.entry("buy_suppression_device", "arsenal buy suppression_device"),
+            Map.entry("buy_noise_lure", "arsenal buy noise_lure"),
+            Map.entry("buy_reinforced_container", "arsenal buy reinforced_container"),
+            Map.entry("buy_field_scanner", "arsenal buy field_scanner"),
+            Map.entry("buy_access_card_1", "arsenal buy access_card_1"),
+            Map.entry("buy_access_card_2", "arsenal buy access_card_2"),
+            Map.entry("buy_access_card_3", "arsenal buy access_card_3"),
             Map.entry("money_add_1000", "cp money add 1000"),
             Map.entry("money_add_5000", "cp money add 5000"),
             Map.entry("money_set_10000", "cp money set 10000"),
@@ -46,7 +59,6 @@ public final class OperatorPanelSystem {
             Map.entry("spawn_bio_03", "summon containment_protocol:bio_03 ~ ~ ~"),
             Map.entry("spawn_bio_04", "summon containment_protocol:bio_04 ~ ~ ~"),
             Map.entry("spawn_bio_05", "summon containment_protocol:bio_05 ~ ~ ~"),
-            Map.entry("spawn_bio_06", "summon containment_protocol:bio_06 ~ ~ ~"),
             Map.entry("spawn_bio_07", "summon containment_protocol:bio_07 ~ ~ ~"),
             Map.entry("spawn_bio_08", "summon containment_protocol:bio_08 ~ ~ ~"),
             Map.entry("spawn_parasite", "summon containment_protocol:bio_parasite ~ ~ ~")
@@ -73,6 +85,16 @@ public final class OperatorPanelSystem {
                 if (command == null && action.matches("spawn_bio_0[1-8]")) {
                     // Explicit map above is the only supported spawn list.
                     return;
+                }
+                if (command == null && (action.equals("door_clear") || action.matches("door_set_[1-3]"))) {
+                    HitResult hit = player.raycast(6.0, 0.0f, false);
+                    if (hit instanceof BlockHitResult blockHit) {
+                        var pos = blockHit.getBlockPos();
+                        command = action.equals("door_clear")
+                                ? "cp door clear " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
+                                : "cp door set " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
+                                  + " " + action.substring("door_set_".length());
+                    }
                 }
                 if (command != null) {
                     server.getCommandManager().executeWithPrefix(
