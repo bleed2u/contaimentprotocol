@@ -2,6 +2,7 @@ package ru.containmentprotocol.client;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -42,7 +43,7 @@ public class FacilityTerminalScreen extends Screen {
     @Override
     protected void init() {
         int left = (width - 336) / 2;
-        int top = (height - 352) / 2;
+        int top = (height - 376) / 2;
         int buttonWidth = 150;
         int gap = 12;
 
@@ -62,15 +63,21 @@ public class FacilityTerminalScreen extends Screen {
         raiseDifficulty.active = !isActivePhase();
         addDrawableChild(raiseDifficulty);
 
+        ButtonWidget shop = ButtonWidget.builder(Text.literal("ОТКРЫТЬ АРСЕНАЛ / МАГАЗИН"),
+                button -> MinecraftClient.getInstance().setScreen(new FacilityTerminalShopScreen(terminalPos, balance)))
+                .dimensions(left + 14, top + 280, 308, 20).build();
+        shop.active = !isActivePhase();
+        addDrawableChild(shop);
+
         ButtonWidget start = ButtonWidget.builder(Text.literal("ЗАПУСТИТЬ ЭКСПЕДИЦИЮ"),
                 button -> sendAction("start"))
-                .dimensions(left + 14, top + 280, buttonWidth, 20).build();
+                .dimensions(left + 14, top + 328, buttonWidth, 20).build();
         start.active = !isActivePhase();
         addDrawableChild(start);
 
         ButtonWidget explore = ButtonWidget.builder(Text.literal("НАЧАТЬ ИССЛЕДОВАНИЕ"),
                 button -> sendAction("explore"))
-                .dimensions(left + 14 + buttonWidth + gap, top + 280, buttonWidth, 20).build();
+                .dimensions(left + 14 + buttonWidth + gap, top + 328, buttonWidth, 20).build();
         explore.active = "deployment".equals(phase);
         addDrawableChild(explore);
 
@@ -89,7 +96,7 @@ public class FacilityTerminalScreen extends Screen {
         ButtonWidget lockdownButton = ButtonWidget.builder(
                 Text.literal(lockdown ? "СНЯТЬ БЛОКИРОВКУ КОМПЛЕКСА" : "АКТИВИРОВАТЬ БЛОКИРОВКУ"),
                 button -> sendAction("lockdown"))
-                .dimensions(left + 14, top + 328, 308, 20).build();
+                .dimensions(left + 14, top + 352, 308, 20).build();
         lockdownButton.active = "exploration".equals(phase) && powerOnline;
         addDrawableChild(lockdownButton);
     }
