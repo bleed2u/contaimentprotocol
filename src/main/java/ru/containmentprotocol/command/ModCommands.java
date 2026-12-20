@@ -273,7 +273,7 @@ public final class ModCommands {
             case GENESIS -> { entity = ModEntities.BIO_03.create(source.getWorld()); bioName = "BIO-03 — Слепой"; }
             case MEDEA -> { entity = ModEntities.BIO_02.create(source.getWorld()); bioName = "BIO-02 — Эхо"; }
             case ZERO -> { entity = ModEntities.BIO_01.create(source.getWorld()); bioName = "BIO-01 — Искажённый Наблюдатель"; }
-            default -> { source; return 0; }
+            default -> { ; return 0; }
         }
         if (entity == null) {
             ;
