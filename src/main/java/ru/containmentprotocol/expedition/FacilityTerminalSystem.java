@@ -44,7 +44,7 @@ public final class FacilityTerminalSystem {
         if (!player.getServerWorld().isChunkLoaded(pos)
                 || !player.getServerWorld().getBlockState(pos).isOf(ModBlocks.FACILITY_TERMINAL)
                 || player.squaredDistanceTo(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 64.0) {
-            player.sendMessage(Text.literal("§c[CP] Терминал недоступен: подойди ближе."), true);
+            ;
             return;
         }
 
@@ -54,64 +54,57 @@ public final class FacilityTerminalSystem {
         switch (action) {
             case "start" -> {
                 if (state.getPhase().isActive()) {
-                    player.sendMessage(Text.literal("§c[CP] Экспедиция уже активна."), true);
+                    ;
                 } else {
                     state.startExpedition();
-                    server.getPlayerManager().broadcast(Text.literal("§c[CP] Экспедиция №"
-                            + state.getExpeditionNumber() + " запущена через терминал."), false);
+                    server.getPlayerManager();
                 }
             }
             case "explore" -> {
                 if (state.getPhase() == ExpeditionPhase.DEPLOYMENT) {
                     state.beginExploration();
-                    server.getPlayerManager().broadcast(Text.literal("§c[CP] Исследование комплекса началось."), false);
-                } else player.sendMessage(Text.literal("§c[CP] Сейчас нельзя начать исследование."), true);
+                    server.getPlayerManager();
+                } else {}
             }
             case "extract" -> {
                 if (state.getPhase() == ExpeditionPhase.EXPLORATION) {
                     int collected = state.collectPlayerInventories(server);
                     state.beginExtraction();
-                    server.getPlayerManager().broadcast(Text.literal("§e[CP] ЭВАКУАЦИЯ НАЧАЛАСЬ! "
-                            + "В общий груз передано образцов: " + collected + "."), false);
-                } else player.sendMessage(Text.literal("§c[CP] Эвакуация сейчас недоступна."), true);
+                    server.getPlayerManager();
+                } else {}
             }
             case "power" -> {
                 if (!state.getActiveMajorEvent().isEmpty() && !state.getActiveMajorEvent().equals("power_outage")) {
-                    player.sendMessage(Text.literal("§c[CP] Нельзя менять питание во время другого аварийного события."), true);
+                    ;
                 } else if (state.getPhase() == ExpeditionPhase.EXPLORATION) {
                     boolean online = !state.isFacilityPowerOnline();
                     state.setFacilityPowerOnline(online);
-                    server.getPlayerManager().broadcast(Text.literal(online
-                            ? "§a[CP] ПИТАНИЕ ВОССТАНОВЛЕНО ЧЕРЕЗ ТЕРМИНАЛ."
-                            : "§4[CP] АВАРИЯ ПИТАНИЯ: СИСТЕМЫ КОМПЛЕКСА ОТКЛЮЧЕНЫ."), false);
-                } else player.sendMessage(Text.literal("§7[CP] Управление питанием доступно во время исследования."), true);
+                    server.getPlayerManager();
+                } else {}
             }
             case "lockdown" -> {
                 if (!state.getActiveMajorEvent().isEmpty() && !state.getActiveMajorEvent().equals("lockdown")) {
-                    player.sendMessage(Text.literal("§c[CP] Нельзя менять блокировку во время другого аварийного события."), true);
+                    ;
                 } else if (state.getPhase() != ExpeditionPhase.EXPLORATION || !state.isFacilityPowerOnline()) {
-                    player.sendMessage(Text.literal("§c[CP] Блокировка доступна во время исследования при наличии питания."), true);
+                    ;
                 } else {
                     boolean active = !state.isFacilityLockdown();
                     state.setFacilityLockdown(active);
                     if (active) closeSecuredDoors(server, state);
-                    server.getPlayerManager().broadcast(Text.literal(active
-                            ? "§4[CONTAINMENT] ПРОТОКОЛ БЛОКИРОВКИ АКТИВИРОВАН. Защищённые двери закрыты для всех."
-                            : "§a[CONTAINMENT] ПРОТОКОЛ БЛОКИРОВКИ СНЯТ."), false);
+                    server.getPlayerManager();
                 }
             }
             case "difficulty_down", "difficulty_up" -> {
                 if (state.getPhase().isActive()) {
-                    player.sendMessage(Text.literal("§c[CP] Сложность нельзя менять во время активной экспедиции."), true);
+                    ;
                 } else {
                     int delta = "difficulty_up".equals(action) ? 1 : -1;
                     state.setDifficultyLevel(state.getDifficultyLevel() + delta);
-                    server.getPlayerManager().broadcast(Text.literal("§e[CP] Уровень сложности установлен: "
-                            + state.getDifficultyLevel() + " / 10."), false);
+                    server.getPlayerManager();
                 }
             }
             case "refresh" -> { }
-            default -> player.sendMessage(Text.literal("§c[CP] Неизвестная команда терминала."), true);
+            default -> {}
         }
         sendSnapshot(player, pos);
     }

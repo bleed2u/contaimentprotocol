@@ -38,7 +38,7 @@ public final class FacilityAtmosphereSystem {
 
             ProtocolState state = ProtocolState.get(operator.getServer());
             if (!state.isCameraSystemOnline()) {
-                operator.sendMessage(Text.literal("§c[SECURITY CAMERA] Система наблюдения отключена."), true);
+                ;
                 return ActionResult.SUCCESS;
             }
             BlockPos camera = hit.getBlockPos();
@@ -47,20 +47,18 @@ public final class FacilityAtmosphereSystem {
                     !p.isSpectator() && p.getBoundingBox().intersects(view));
             List<HostileEntity> bio = operator.getServerWorld().getEntitiesByClass(
                     HostileEntity.class, view, FacilityAtmosphereSystem::isBio);
-            operator.sendMessage(Text.literal("§b[SECURITY CAMERA] §fКамера " + camera.toShortString()), false);
-            operator.sendMessage(Text.literal("§7Персонал в секторе: §f" + personnel.size()
-                    + " §8| §cBIO-контакты: §f" + bio.size()), false);
+            ;
+            ;
             for (ServerPlayerEntity member : personnel) {
-                operator.sendMessage(Text.literal("§8• §f" + member.getName().getString()
-                        + " §7— " + member.getBlockPos().toShortString()), false);
+                ;
             }
             if (!bio.isEmpty()) {
-                operator.sendMessage(Text.literal("§4ВНИМАНИЕ: биологические сигнатуры обнаружены."), false);
+                ;
                 operator.getServerWorld().spawnParticles(ParticleTypes.ELECTRIC_SPARK,
                         camera.getX() + 0.5, camera.getY() + 0.7, camera.getZ() + 0.5,
                         8, 0.2, 0.2, 0.2, 0.01);
             } else {
-                operator.sendMessage(Text.literal("§aСектор чист. Активных BIO-сигнатур не обнаружено."), false);
+                ;
             }
             operator.getServerWorld().playSound(null, camera, SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(),
                     SoundCategory.BLOCKS, 0.45f, 1.8f);
@@ -111,7 +109,7 @@ public final class FacilityAtmosphereSystem {
         }
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             if (player.isSpectator() || player.isDead()) continue;
-            player.sendMessage(Text.literal(message), true);
+            ;
             player.getServerWorld().playSound(null, player.getBlockPos(),
                     SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.AMBIENT, 0.55f, pitch);
         }

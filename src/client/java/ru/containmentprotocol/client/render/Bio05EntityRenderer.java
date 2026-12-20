@@ -1,16 +1,12 @@
 package ru.containmentprotocol.client.render;
 
 import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.MobEntityRenderer;
-import net.minecraft.client.render.entity.model.EntityModelLayers;
-import net.minecraft.client.render.entity.model.ZombieEntityModel;
-import net.minecraft.util.Identifier;
+import ru.containmentprotocol.client.model.BioModels;
+import ru.containmentprotocol.client.model.ModelLayers;
 import ru.containmentprotocol.entity.Bio05Entity;
 
-public class Bio05EntityRenderer extends MobEntityRenderer<Bio05Entity, ZombieEntityModel<Bio05Entity>> {
-    private static final Identifier TEXTURE = new Identifier("minecraft", "textures/entity/zombie_villager/zombie_villager.png");
+public class Bio05EntityRenderer extends BioRenderer<Bio05Entity, BioModels.Hollow<Bio05Entity>> {
     public Bio05EntityRenderer(EntityRendererFactory.Context context) {
-        super(context, new ZombieEntityModel<>(context.getPart(EntityModelLayers.ZOMBIE)), 0.5f);
+        super(context, new BioModels.Hollow<>(context.getPart(ModelLayers.BIO_05)), "bio_05", 0.45f, 1.0f, (e, t) -> 0.45f + 0.55f * (float) Math.abs(Math.sin(t * 0.07f)));
     }
-    @Override public Identifier getTexture(Bio05Entity entity) { return TEXTURE; }
 }

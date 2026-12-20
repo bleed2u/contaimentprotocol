@@ -15,6 +15,7 @@ public final class SampleRegistry {
         register("organ", "Образец органа", 600);
         register("infected_core", "Заражённое ядро", 1000);
         register("primary_culture", "Первичная культура", 2500);
+        register("reactor", "Экспериментальный реактор", 3000);
     }
 
     private SampleRegistry() {}

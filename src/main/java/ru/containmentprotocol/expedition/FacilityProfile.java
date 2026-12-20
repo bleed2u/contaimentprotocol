@@ -6,8 +6,8 @@ import java.util.Locale;
 public enum FacilityProfile {
     BIOS("bios", "BIOS", true),
     GENESIS("genesis", "GENESIS", true),
-    MEDEA("medea", "MEDEA", false),
-    ZERO("zero", "ZERO", false);
+    MEDEA("medea", "MEDEA", true),
+    ZERO("zero", "ZERO", true);
 
     private final String id;
     private final String displayName;

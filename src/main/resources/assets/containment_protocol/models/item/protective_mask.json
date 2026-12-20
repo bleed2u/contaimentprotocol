@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "minecraft:item/leather_helmet"
-  }
+ "parent": "containment_protocol:item/model/protective_mask"
 }

@@ -17,7 +17,7 @@ import ru.containmentprotocol.ContainmentProtocol;
 public final class ModBlocks {
     public static final Block FACILITY_TERMINAL = register("facility_terminal",
             new Block(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
-                    .strength(4.0f, 6.0f).requiresTool().sounds(BlockSoundGroup.METAL)));
+                    .strength(4.0f, 6.0f).requiresTool().nonOpaque().sounds(BlockSoundGroup.METAL)));
 
     public static final GenesisBiomassBlock BIOMASS_GROWTH = (GenesisBiomassBlock) register("biomass_growth",
             new GenesisBiomassBlock(false, AbstractBlock.Settings.copy(Blocks.NETHER_WART_BLOCK)
@@ -25,25 +25,25 @@ public final class ModBlocks {
 
     public static final GenesisBiomassBlock BIOMASS_NODE = (GenesisBiomassBlock) register("biomass_node",
             new GenesisBiomassBlock(true, AbstractBlock.Settings.copy(Blocks.CRYING_OBSIDIAN)
-                    .strength(2.5f, 3.0f).requiresTool().ticksRandomly().sounds(BlockSoundGroup.SLIME)));
+                    .strength(2.5f, 3.0f).requiresTool().nonOpaque().ticksRandomly().sounds(BlockSoundGroup.SLIME)));
 
     public static final Block GENESIS_PURIFICATION_CONSOLE = register("genesis_purification_console",
             new Block(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
-                    .strength(4.0f, 6.0f).requiresTool().sounds(BlockSoundGroup.METAL)));
+                    .strength(4.0f, 6.0f).requiresTool().nonOpaque().sounds(BlockSoundGroup.METAL)));
 
     public static final FacilityPowerSwitchBlock FACILITY_POWER_SWITCH =
             (FacilityPowerSwitchBlock) register("facility_power_switch",
                     new FacilityPowerSwitchBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
-                            .strength(4.0f, 6.0f).requiresTool().sounds(BlockSoundGroup.METAL)));
+                            .strength(4.0f, 6.0f).requiresTool().nonOpaque().sounds(BlockSoundGroup.METAL)));
 
     public static final Block FACILITY_CAMERA = register("facility_camera",
             new Block(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK)
-                    .strength(3.0f, 6.0f).requiresTool().sounds(BlockSoundGroup.METAL)));
+                    .strength(3.0f, 6.0f).requiresTool().nonOpaque().sounds(BlockSoundGroup.METAL)));
 
     public static final FacilityEmergencyLightBlock EMERGENCY_LIGHT =
             (FacilityEmergencyLightBlock) register("emergency_light",
                     new FacilityEmergencyLightBlock(AbstractBlock.Settings.copy(Blocks.REDSTONE_LAMP)
-                            .strength(2.0f).sounds(BlockSoundGroup.METAL)));
+                            .strength(2.0f).nonOpaque().sounds(BlockSoundGroup.METAL)));
 
     public static final DoorBlock CONTAINMENT_DOOR_1 = registerDoor("containment_door_1");
     public static final DoorBlock CONTAINMENT_DOOR_2 = registerDoor("containment_door_2");

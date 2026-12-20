@@ -1,1 +1,3 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"containment_protocol:item/incident_report_01"}}
+{
+ "parent": "containment_protocol:item/model/incident_report_01"
+}

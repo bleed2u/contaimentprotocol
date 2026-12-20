@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ru.containmentprotocol.command.ModCommands;
@@ -27,6 +26,8 @@ import ru.containmentprotocol.expedition.FieldEquipmentSystem;
 import ru.containmentprotocol.expedition.PlayerInjurySystem;
 import ru.containmentprotocol.expedition.NoiseLureSystem;
 import ru.containmentprotocol.expedition.GenesisPurificationSystem;
+import ru.containmentprotocol.expedition.FlashlightSystem;
+import ru.containmentprotocol.expedition.HudSyncSystem;
 import ru.containmentprotocol.loot.SampleLootSystem;
 
 public class ContainmentProtocol implements ModInitializer {
@@ -51,6 +52,10 @@ public class ContainmentProtocol implements ModInitializer {
         PlayerInjurySystem.register();
         NoiseLureSystem.register();
         GenesisPurificationSystem.register();
+        FlashlightSystem.register();
+        HudSyncSystem.register();
+        ru.containmentprotocol.operator.OperatorPanelSystem.register();
+        ru.containmentprotocol.expedition.CarrySystem.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 ModCommands.register(dispatcher));
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
@@ -58,7 +63,7 @@ public class ContainmentProtocol implements ModInitializer {
             LOGGER.info("CONTAINMENT PROTOCOL initialized. Phase: {}", state.getPhase().id());
         });
         ServerTickEvents.END_SERVER_TICK.register(this::tickServer);
-        LOGGER.info("CONTAINMENT PROTOCOL v0.27.0 BIO-07 / BIO-08 systems loaded.");
+        LOGGER.info("CONTAINMENT PROTOCOL v0.29.0 operator panel loaded.");
     }
 
     private void tickServer(MinecraftServer server) {
@@ -85,8 +90,6 @@ public class ContainmentProtocol implements ModInitializer {
             }
             if (hasParticipants && !hasLivingParticipant) {
                 state.failExpedition();
-                server.getPlayerManager().broadcast(Text.literal(
-                        "§4[CONTAINMENT] КОМАНДА УНИЧТОЖЕНА. Экспедиция провалена, собранные образцы потеряны."), false);
                 return;
             }
         }
@@ -95,17 +98,6 @@ public class ContainmentProtocol implements ModInitializer {
             boolean extractionComplete = state.tickExpedition();
             if (extractionComplete) {
                 state.completeExtraction();
-                for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-                    player.sendMessage(Text.literal(state.isQuotaMet()
-                            ? "§a[CP] КВОТА ВЫПОЛНЕНА! Выплата: $" + state.getLastPayout()
-                            : "§c[CP] КВОТА НЕ ВЫПОЛНЕНА. Выплата за груз: $" + state.getLastPayout()), false);
-                    player.sendMessage(Text.literal("§6[CP] Командный баланс: $" + state.getTeamMoney()), false);
-                }
-            }
-            if (state.getExpeditionTicks() % 20 == 0) {
-                for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-                    player.sendMessage(Text.literal(state.getHudLine()), true);
-                }
             }
         }
     }

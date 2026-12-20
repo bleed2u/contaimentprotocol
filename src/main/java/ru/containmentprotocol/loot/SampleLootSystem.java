@@ -54,23 +54,23 @@ public final class SampleLootSystem {
 
             if (usingScanner) {
                 if (state.getPhase() != ExpeditionPhase.EXPLORATION) {
-                    serverPlayer.sendMessage(Text.literal("§7[CP] Сканер активен только во время исследования комплекса."), true);
+                    ;
                     return ActionResult.SUCCESS;
                 }
 
                 long packedPos = hit.getBlockPos().asLong();
                 if (state.isLootedCrate(packedPos)) {
-                    serverPlayer.sendMessage(Text.literal("§7[CP] Контейнер уже исследован. Новых образцов не обнаружено."), true);
+                    ;
                     return ActionResult.SUCCESS;
                 }
 
                 String containerKey = world.getRegistryKey().getValue() + ":" + packedPos;
                 if (RESERVED_CONTAINERS.contains(containerKey)) {
-                    serverPlayer.sendMessage(Text.literal("§e[CP] Этот контейнер уже сканирует другой сотрудник."), true);
+                    ;
                     return ActionResult.SUCCESS;
                 }
                 if (ACTIVE_SCANS.containsKey(serverPlayer.getUuid())) {
-                    serverPlayer.sendMessage(Text.literal("§e[CP] Сначала заверши текущее сканирование."), true);
+                    ;
                     return ActionResult.SUCCESS;
                 }
 
@@ -84,7 +84,7 @@ public final class SampleLootSystem {
                 RESERVED_CONTAINERS.add(containerKey);
 
                 serverPlayer.swingHand(hand);
-                serverPlayer.sendMessage(Text.literal("§b[CP] Сканирование начато. Не отходи от контейнера..."), true);
+                ;
                 world.playSound(null, hit.getBlockPos(), SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(),
                         SoundCategory.PLAYERS, 0.7F, 1.35F);
                 return ActionResult.SUCCESS;
@@ -117,7 +117,7 @@ public final class SampleLootSystem {
                     || !player.getServerWorld().getRegistryKey().equals(task.dimension)
                     || player.squaredDistanceTo(task.pos.getX() + 0.5, task.pos.getY() + 0.5, task.pos.getZ() + 0.5) > 16.0) {
                 if (player != null) {
-                    player.sendMessage(Text.literal("§c[CP] Сканирование прервано."), true);
+                    ;
                 }
                 completedOrCancelled.add(task.playerId);
                 continue;
@@ -133,7 +133,7 @@ public final class SampleLootSystem {
                 world.spawnParticles(ParticleTypes.END_ROD, x, y, z, 3, 0.18, 0.12, 0.18, 0.005);
                 player.swingHand(task.hand);
                 int percent = Math.min(100, task.elapsed * 100 / SCAN_DURATION_TICKS);
-                player.sendMessage(Text.literal("§b[CP] Сканирование: " + percent + "%"), true);
+                ;
             }
 
             if (task.elapsed >= SCAN_DURATION_TICKS) {
@@ -143,7 +143,7 @@ public final class SampleLootSystem {
                     world.playSound(null, task.pos, SoundEvents.BLOCK_BEACON_ACTIVATE,
                             SoundCategory.PLAYERS, 0.45F, 1.6F);
                 } else {
-                    player.sendMessage(Text.literal("§7[CP] Контейнер недоступен или уже исследован."), true);
+                    ;
                 }
                 completedOrCancelled.add(task.playerId);
             }
@@ -171,7 +171,7 @@ public final class SampleLootSystem {
         }
 
         if (emptySlots.isEmpty()) {
-            player.sendMessage(Text.literal("§7[CP] Нет свободных слотов для найденных образцов. Освободи место и повтори сканирование."), false);
+            ;
             return;
         }
 
@@ -187,6 +187,7 @@ public final class SampleLootSystem {
         if (level >= 3) add(weightedPool, "organ", (genesis ? 4 : 2) + threat / 35);
         if (level >= 5) add(weightedPool, "infected_core", (genesis ? 2 : 1) + threat / 40);
         if (level >= 7) add(weightedPool, "primary_culture", (genesis ? 4 : 1) + threat / 50);
+        if (level >= 9) add(weightedPool, "reactor", 1 + threat / 60);
 
         int maxFinds = Math.min(emptySlots.size(), 1 + world.getRandom().nextInt(4));
         int filled = 0;
@@ -215,9 +216,7 @@ public final class SampleLootSystem {
 
         inventory.markDirty();
         state.markLootedCrate(packedPos);
-        player.sendMessage(Text.literal("§a[CP] Сканирование завершено. Найдено образцов: " + filled
-                + (documentFound ? " §b| Найден архивный документ." : "")
-                + ". Уровень комплекса: " + level + " | Угроза: " + threat + "%"), false);
+        ;
     }
 
     private static void add(List<String> pool, String id, int weight) {

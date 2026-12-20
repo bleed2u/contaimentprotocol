@@ -34,9 +34,9 @@ public final class FieldEquipmentSystem {
                     sample.getOrCreateNbt().putBoolean("ContainmentPacked", true);
                     sample.setCustomName(Text.literal("§bЗапечатанный " + (sample.isOf(ModItems.SAMPLE_PARASITE) ? "паразит" : "заражённое ядро")));
                     stack.decrement(1);
-                    player.sendMessage(Text.literal("§a[КОНТЕЙНЕР] Опасный образец герметично упакован."), true);
+                    ;
                 } else {
-                    player.sendMessage(Text.literal("§7[КОНТЕЙНЕР] Возьмите паразита или заражённое ядро во вторую руку."), true);
+                    ;
                 }
                 return TypedActionResult.success(stack, world.isClient);
             }
@@ -46,9 +46,9 @@ public final class FieldEquipmentSystem {
                     player.heal(8.0f);
                     if (player.getHealth() > before) {
                         stack.decrement(1);
-                        serverPlayer.sendMessage(Text.literal("§a[МЕДИЦИНА] Аптечка использована. Восстановлено здоровье."), true);
+                        ;
                     } else {
-                        serverPlayer.sendMessage(Text.literal("§7[МЕДИЦИНА] Здоровье уже полностью восстановлено."), true);
+                        ;
                     }
                 }
                 return TypedActionResult.success(stack, world.isClient);
@@ -56,20 +56,19 @@ public final class FieldEquipmentSystem {
             if (stack.isOf(ModItems.MOTION_DETECTOR)) {
                 if (!world.isClient && player instanceof ServerPlayerEntity serverPlayer) {
                     if (player.getItemCooldownManager().isCoolingDown(ModItems.MOTION_DETECTOR)) {
-                        serverPlayer.sendMessage(Text.literal("§7[ДАТЧИК] Сенсор перезаряжается."), true);
+                        ;
                         return TypedActionResult.fail(stack);
                     }
                     player.getItemCooldownManager().set(ModItems.MOTION_DETECTOR, 100);
+                    ru.containmentprotocol.entity.Bio09Entity.onEquipmentActivated(world, player);
                     Box area = player.getBoundingBox().expand(24.0);
                     List<HostileEntity> contacts = world.getEntitiesByClass(HostileEntity.class, area,
                             FieldEquipmentSystem::isBio);
                     if (contacts.isEmpty()) {
-                        serverPlayer.sendMessage(Text.literal("§a[ДАТЧИК] Движение не обнаружено в радиусе 24 блоков."), true);
+                        ;
                     } else {
                         double nearest = contacts.stream().mapToDouble(player::squaredDistanceTo).min().orElse(0);
-                        serverPlayer.sendMessage(Text.literal("§c[ДАТЧИК] BIO-контакты: " + contacts.size()
-                                + " | ближайший: " + String.format(java.util.Locale.ROOT, "%.1f", Math.sqrt(nearest))
-                                + " блоков."), true);
+                        ;
                     }
                     world.playSound(null, player.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(),
                             net.minecraft.sound.SoundCategory.PLAYERS, 0.6f, contacts.isEmpty() ? 1.7f : 0.6f);
@@ -87,7 +86,7 @@ public final class FieldEquipmentSystem {
             hostile.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 120, 4));
             hostile.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 120, 1));
             stack.decrement(1);
-            player.sendMessage(Text.literal("§b[ПОДАВЛЕНИЕ] Биологический объект временно обездвижен."), true);
+            ;
             world.playSound(null, entity.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_BEACON_DEACTIVATE,
                     net.minecraft.sound.SoundCategory.PLAYERS, 0.8f, 0.7f);
             return ActionResult.SUCCESS;

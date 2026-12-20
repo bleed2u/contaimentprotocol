@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "containment_protocol:item/sample_blood"
-  }
+ "parent": "containment_protocol:item/model/sample_blood"
 }

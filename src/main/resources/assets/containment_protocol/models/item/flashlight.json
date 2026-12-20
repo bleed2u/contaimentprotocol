@@ -1,0 +1,11 @@
+{
+ "parent": "containment_protocol:item/model/flashlight_off",
+ "overrides": [
+  {
+   "predicate": {
+    "containment_protocol:on": 1
+   },
+   "model": "containment_protocol:item/model/flashlight_on"
+  }
+ ]
+}

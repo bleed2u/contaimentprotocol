@@ -1,7 +1,6 @@
 package ru.containmentprotocol.expedition;
 
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.text.Text;
 import ru.containmentprotocol.data.ProtocolState;
 
 /**
@@ -39,6 +38,6 @@ public final class FacilityAlertSystem {
             default -> message = "§4[CONTAINMENT] ALERT 4/4: КРИТИЧЕСКАЯ СИТУАЦИЯ. Немедленно завершите сбор и эвакуируйтесь.";
         }
 
-        server.getPlayerManager().broadcast(Text.literal(message), false);
+        // Threat escalation is represented by the tactical HUD, not chat.
     }
 }

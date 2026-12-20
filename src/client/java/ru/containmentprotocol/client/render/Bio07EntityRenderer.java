@@ -1,20 +1,21 @@
 package ru.containmentprotocol.client.render;
 
 import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.MobEntityRenderer;
-import net.minecraft.client.render.entity.model.EntityModelLayers;
-import net.minecraft.client.render.entity.model.ZombieEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
+import ru.containmentprotocol.client.model.BioModels;
+import ru.containmentprotocol.client.model.ModelLayers;
 import ru.containmentprotocol.entity.Bio07Entity;
 
-public class Bio07EntityRenderer extends MobEntityRenderer<Bio07Entity, ZombieEntityModel<Bio07Entity>> {
-    private static final Identifier TEXTURE = new Identifier("minecraft", "textures/entity/zombie/husk.png");
+public class Bio07EntityRenderer extends BioRenderer<Bio07Entity, BioModels.Incubator<Bio07Entity>> {
     public Bio07EntityRenderer(EntityRendererFactory.Context context) {
-        super(context, new ZombieEntityModel<>(context.getPart(EntityModelLayers.ZOMBIE)), 1.0f);
+        super(context, new BioModels.Incubator<>(context.getPart(ModelLayers.BIO_07)), "bio_07", 1.1f, 1.0f,
+                (e, t) -> 0.5f + 0.5f * (float) Math.abs(Math.sin(t * 0.09f)));
     }
-    @Override public Identifier getTexture(Bio07Entity entity) { return TEXTURE; }
-    @Override protected void scale(Bio07Entity entity, MatrixStack matrices, float amount) {
-        matrices.scale(1.8f, 2.0f, 1.8f);
+
+    @Override
+    protected void scale(Bio07Entity entity, MatrixStack matrices, float amount) {
+        // The whole organism slowly swells and contracts.
+        float breathe = 1.0f + 0.025f * (float) Math.sin((entity.age + amount) * 0.09f);
+        matrices.scale(breathe, 1.0f + (breathe - 1.0f) * 1.6f, breathe);
     }
 }

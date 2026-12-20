@@ -34,6 +34,11 @@ public class ProtocolState extends PersistentState {
     private String activeMajorEvent = "";
     private int majorEventTicks = 0;
     private int genesisPurificationTicks = 0;
+    private boolean bossDefeated = false;
+    private boolean quotaAuto = true;
+    private boolean lastQuotaMissed = false;
+    private String codeWord = "";
+    private String ending = "";
     private FacilityProfile facilityProfile = FacilityProfile.BIOS;
     private final Map<String, Integer> samples = new HashMap<>();
     private final Set<Long> lootCrates = new HashSet<>();
@@ -68,6 +73,20 @@ public class ProtocolState extends PersistentState {
     public void tickMajorEvent() { if (majorEventTicks > 0) { majorEventTicks--; if (majorEventTicks == 0 && !activeMajorEvent.equals("power_outage") && !activeMajorEvent.equals("lockdown")) activeMajorEvent = ""; if (majorEventTicks % 20 == 0 || majorEventTicks == 0) markDirty(); } }
     public void clearMajorEvent() { activeMajorEvent = ""; majorEventTicks = 0; markDirty(); }
     public FacilityProfile getFacilityProfile() { return facilityProfile; }
+    public static final int[] QUOTA_TABLE = {1500, 3000, 5000, 8000, 12000, 17000};
+    private static final String[] CODE_WORDS = {"ЛИСТОПАД", "МАЯК", "ЯНТАРЬ", "КОМПАС", "ОБСИДИАН", "ПРИЛИВ", "ЗИМОВЬЕ", "ГРАНИТ", "РОССЫПЬ", "ФАРВАТЕР", "КВАРЦ", "ТУМАН"};
+    public static int quotaFor(int expedition) {
+        if (expedition <= 0) return QUOTA_TABLE[0];
+        return expedition <= QUOTA_TABLE.length ? QUOTA_TABLE[expedition - 1] : QUOTA_TABLE[QUOTA_TABLE.length - 1] + 3000 * (expedition - QUOTA_TABLE.length);
+    }
+    public String getCodeWord() { return codeWord; }
+    public boolean wasLastQuotaMissed() { return lastQuotaMissed; }
+    public void startEndingExtraction(int ticks) { if (phase == ExpeditionPhase.EXPLORATION) { phase = ExpeditionPhase.EXTRACTION; extractionTicks = ticks; markDirty(); } }
+    public void raiseThreat(int amount) { threatLevel = Math.min(100, threatLevel + amount); markDirty(); }
+    public boolean isBossDefeated() { return bossDefeated; }
+    public void setBossDefeated(boolean value) { bossDefeated = value; markDirty(); }
+    public String getEnding() { return ending; }
+    public void setEnding(String id) { ending = id == null ? "" : id; markDirty(); }
 
     public void setFacilityProfile(FacilityProfile profile) {
         if (profile != null && profile.isAvailable() && facilityProfile != profile) {
@@ -142,6 +161,12 @@ public class ProtocolState extends PersistentState {
         genesisPurificationTicks = 0;
         samples.clear();
         expeditionNumber++;
+        if (quotaAuto) quota = quotaFor(expeditionNumber);
+        // A missed quota is punished: the next expedition starts with an elevated threat level.
+        if (lastQuotaMissed) threatLevel = 15;
+        bossDefeated = false;
+        ending = "";
+        codeWord = CODE_WORDS[(int) (Math.random() * CODE_WORDS.length)];
         markDirty();
     }
 
@@ -183,6 +208,7 @@ public class ProtocolState extends PersistentState {
         int value = getCargoValue();
         lastPayout = value;
         quotaMet = value >= quota;
+        lastQuotaMissed = !quotaMet;
         teamMoney += value;
         if (quotaMet) teamMoney += Math.max(100, quota / 10);
         samples.clear();
@@ -224,6 +250,7 @@ public class ProtocolState extends PersistentState {
     }
 
     public void setQuota(int amount) {
+        quotaAuto = false;
         quota = Math.max(0, amount);
         markDirty();
     }
@@ -305,6 +332,11 @@ public class ProtocolState extends PersistentState {
         nbt.putInt("MajorEventTicks", majorEventTicks);
         nbt.putInt("GenesisPurificationTicks", genesisPurificationTicks);
         nbt.putString("FacilityProfile", facilityProfile.id());
+        nbt.putBoolean("BossDefeated", bossDefeated);
+        nbt.putString("Ending", ending);
+        nbt.putBoolean("QuotaAuto", quotaAuto);
+        nbt.putBoolean("LastQuotaMissed", lastQuotaMissed);
+        nbt.putString("CodeWord", codeWord);
         nbt.putLongArray("LootCrates", lootCrates.stream().mapToLong(Long::longValue).toArray());
         nbt.putLongArray("LootedCrates", lootedCrates.stream().mapToLong(Long::longValue).toArray());
         NbtCompound doorsNbt = new NbtCompound();
@@ -334,6 +366,11 @@ public class ProtocolState extends PersistentState {
         if (nbt.contains("ActiveMajorEvent")) state.activeMajorEvent = nbt.getString("ActiveMajorEvent");
         if (nbt.contains("MajorEventTicks")) state.majorEventTicks = Math.max(0, nbt.getInt("MajorEventTicks"));
         if (nbt.contains("GenesisPurificationTicks")) state.genesisPurificationTicks = Math.max(0, nbt.getInt("GenesisPurificationTicks"));
+        state.bossDefeated = nbt.getBoolean("BossDefeated");
+        state.ending = nbt.getString("Ending");
+        state.quotaAuto = !nbt.contains("QuotaAuto") || nbt.getBoolean("QuotaAuto");
+        state.lastQuotaMissed = nbt.getBoolean("LastQuotaMissed");
+        state.codeWord = nbt.getString("CodeWord");
         if (nbt.contains("FacilityProfile")) {
             FacilityProfile savedProfile = FacilityProfile.byId(nbt.getString("FacilityProfile"));
             state.facilityProfile = savedProfile == null || !savedProfile.isAvailable() ? FacilityProfile.BIOS : savedProfile;

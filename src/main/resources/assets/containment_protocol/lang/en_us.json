@@ -37,5 +37,10 @@
   "item.containment_protocol.reinforced_container": "Reinforced Container",
   "block.containment_protocol.biomass_growth": "Organic Biomass",
   "block.containment_protocol.biomass_node": "Biomass Node",
-  "block.containment_protocol.genesis_purification_console": "GENESIS Purification Console"
+  "block.containment_protocol.genesis_purification_console": "GENESIS Purification Console",
+  "item.containment_protocol.flashlight": "Flashlight",
+  "item.containment_protocol.sample_reactor": "Experimental Reactor",
+  "entity.containment_protocol.bio_09": "BIO-09 — PRIMARY SOURCE",
+  "key.containment_protocol.operator": "Открыть панель оператора (F8)",
+  "category.containment_protocol": "CONTAINMENT PROTOCOL"
 }
