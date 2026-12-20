@@ -52,8 +52,8 @@ public final class OperatorPanelScreen extends Screen {
             addAction(x2+160,y+158,78,bh,"СНЯТЬ","door_clear");
         } else if (page == 1) {
             String[] names = {"BIO-01 // НАБЛЮДАТЕЛЬ","BIO-02 // ЭХО","BIO-03 // СЛЕПОЙ","BIO-04 // ГРУЗЧИК",
-                    "BIO-05 // ПУСТОЙ","BIO-06 // КОЛОНИЯ","BIO-07 // ИНКУБАТОР","BIO-08 // НОСИТЕЛЬ","МАЛЫЙ ПАРАЗИТ"};
-            String[] ids = {"spawn_bio_01","spawn_bio_02","spawn_bio_03","spawn_bio_04","spawn_bio_05","spawn_bio_06","spawn_bio_07","spawn_bio_08","spawn_parasite"};
+                    "BIO-05 // ПУСТОЙ","BIO-07 // ИНКУБАТОР","BIO-08 // НОСИТЕЛЬ","МАЛЫЙ ПАРАЗИТ"};
+            String[] ids = {"spawn_bio_01","spawn_bio_02","spawn_bio_03","spawn_bio_04","spawn_bio_05","spawn_bio_07","spawn_bio_08","spawn_parasite"};
             for (int i=0;i<names.length;i++) addAction(x1+(i%2)*250,y+(i/2)*29,238,bh,names[i],ids[i]);
         } else if (page == 2) {
             String[] names = {"КВОТА $1 500","КВОТА $3 000","КВОТА $5 000","КВОТА $8 000","КВОТА $12 000",
