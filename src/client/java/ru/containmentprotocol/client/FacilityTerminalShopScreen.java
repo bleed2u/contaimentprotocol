@@ -73,6 +73,7 @@ public final class FacilityTerminalShopScreen extends Screen {
         context.drawTextWithShadow(textRenderer, "СНАРЯЖЕНИЕ ДЛЯ СЛЕДУЮЩЕЙ ЭКСПЕДИЦИИ", left + 14, top + 31, 0xFF8B98A5);
         context.drawTextWithShadow(textRenderer, "БАЛАНС КОМАНДЫ: $" + balance, left + 14, top + 48, 0xFF72D69A);
         super.render(context, mouseX, mouseY, delta);
+        Immersion.bootOverlay(context, width, height);
     }
 
     @Override

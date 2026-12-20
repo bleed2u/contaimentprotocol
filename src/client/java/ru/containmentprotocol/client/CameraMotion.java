@@ -45,6 +45,8 @@ public final class CameraMotion {
         if (p == null || !mc.options.getPerspective().isFirstPerson() || p.isSpectator()) { init = false; return; }
         float dt = Math.min(0.1f, Math.max(0.0005f, mc.getLastFrameDuration() / 20f));
         time += dt;
+        Immersion.frame(mc, p, dt);
+        Viewmodel.update(p, dt, MathHelper.lerpAngleDegrees(tickDelta, p.prevYaw, p.getYaw()), MathHelper.lerp(tickDelta, p.prevPitch, p.getPitch()));
 
         float yaw = MathHelper.lerpAngleDegrees(tickDelta, p.prevYaw, p.getYaw());
         if (!init) { lastYaw = yaw; lastHealth = p.getHealth(); lastVy = 0; wasGround = p.isOnGround(); init = true; }
@@ -110,6 +112,7 @@ public final class CameraMotion {
         float pitch = sprintPitch + landD * 7f + breath + beat * 2f + shakePitch;
 
         // view-space transforms: roll about the screen axis, small sideways shift for the lean, vertical landing dip
+        if (Immersion.active()) m.translate(0, 0, Immersion.dolly());
         m.translate(-leanAmt * 0.28, landD * 0.55 + beat * 0.02, 0);
         m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(totalRoll));
         m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pitch));

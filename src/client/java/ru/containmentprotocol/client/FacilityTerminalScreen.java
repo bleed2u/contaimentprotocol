@@ -170,6 +170,7 @@ public class FacilityTerminalScreen extends Screen {
         drawManifestLine(context, left + 14, top + 250, "ПАРАЗИТ", sampleCounts[2], "ОРГАН", sampleCounts[3]);
         drawManifestLine(context, left + 14, top + 263, "ИНФИЦИРОВАННОЕ ЯДРО", sampleCounts[4], "КУЛЬТУРА", sampleCounts[5]);
         super.render(context, mouseX, mouseY, delta);
+        Immersion.bootOverlay(context, width, height);
     }
 
     private void drawManifestLine(DrawContext context, int x, int y,

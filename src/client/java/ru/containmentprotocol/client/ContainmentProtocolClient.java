@@ -78,9 +78,9 @@ public class ContainmentProtocolClient implements ClientModInitializer {
                     int onlinePlayers = buf.readInt();
                     int[] sampleCounts = new int[6];
                     for (int i = 0; i < sampleCounts.length; i++) sampleCounts[i] = buf.readInt();
-                    client.execute(() -> client.setScreen(new FacilityTerminalScreen(
+                    client.execute(() -> Immersion.open(client, terminalPos, () -> client.setScreen(new FacilityTerminalScreen(
                             terminalPos, phase, facilityProfile, expedition, difficulty, threat, samples, quota,
-                            cargo, balance, extractionSeconds, powerOnline, lockdown, onlinePlayers, sampleCounts)));
+                            cargo, balance, extractionSeconds, powerOnline, lockdown, onlinePlayers, sampleCounts))));
                 });
         EntityModelLayerRegistry.registerModelLayer(ModelLayers.MASK, GeneratedModels::protective_mask);
         ArmorRenderer.register(new MaskArmorRenderer(), ModItems.PROTECTIVE_MASK);
@@ -98,6 +98,7 @@ public class ContainmentProtocolClient implements ClientModInitializer {
             }
         });
         CameraMotion.register();
+        Viewmodel.register();
         ItemAnimations.register();
         ItemInfo.register();
         ClientPlayNetworking.registerGlobalReceiver(HudSyncSystem.HUD_SYNC,
