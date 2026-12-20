@@ -72,7 +72,6 @@ public final class FacilityTerminalSystem {
             };
             if (equipment != null) server.getCommandManager().executeWithPrefix(
                     player.getCommandSource().withSilent(), "arsenal buy " + equipment);
-            sendSnapshot(player, pos);
             return;
         }
         switch (action) {
