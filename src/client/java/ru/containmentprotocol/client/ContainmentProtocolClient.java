@@ -97,6 +97,7 @@ public class ContainmentProtocolClient implements ClientModInitializer {
                 if (client.player != null) ClientPlayNetworking.send(OperatorPanelSystem.OPEN_REQUEST, PacketByteBufs.create());
             }
         });
+        CameraMotion.register();
         ItemAnimations.register();
         ItemInfo.register();
         ClientPlayNetworking.registerGlobalReceiver(HudSyncSystem.HUD_SYNC,
@@ -105,6 +106,11 @@ public class ContainmentProtocolClient implements ClientModInitializer {
                 });
         // Replace the vanilla survival inventory by the tactical one.
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            // single hand slot: the selected hotbar slot is always 0
+            if (client.player != null && !client.player.isCreative() && !client.player.isSpectator()
+                    && client.player.getInventory().selectedSlot != 0) {
+                client.player.getInventory().selectedSlot = 0;
+            }
             if (client.player != null && client.currentScreen != null
                     && client.currentScreen.getClass() == InventoryScreen.class
                     && !client.player.isCreative() && !client.player.isSpectator()) {

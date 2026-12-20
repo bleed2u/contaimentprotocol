@@ -29,8 +29,13 @@ public final class FieldEquipmentSystem {
             ItemStack stack = player.getStackInHand(hand);
             if (stack.isOf(ModItems.REINFORCED_CONTAINER)) {
                 if (world.isClient) return TypedActionResult.success(stack, true);
-                ItemStack sample = player.getStackInHand(hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND);
-                if (sample.isOf(ModItems.SAMPLE_PARASITE) || sample.isOf(ModItems.SAMPLE_INFECTED_CORE)) {
+                ItemStack sample = ItemStack.EMPTY;
+                for (int i = 0; i < player.getInventory().size() && sample.isEmpty(); i++) {
+                    ItemStack cand = player.getInventory().getStack(i);
+                    if ((cand.isOf(ModItems.SAMPLE_PARASITE) || cand.isOf(ModItems.SAMPLE_INFECTED_CORE))
+                            && !(cand.hasNbt() && cand.getNbt().getBoolean("ContainmentPacked"))) sample = cand;
+                }
+                if (!sample.isEmpty()) {
                     sample.getOrCreateNbt().putBoolean("ContainmentPacked", true);
                     sample.setCustomName(Text.literal("§bЗапечатанный " + (sample.isOf(ModItems.SAMPLE_PARASITE) ? "паразит" : "заражённое ядро")));
                     stack.decrement(1);

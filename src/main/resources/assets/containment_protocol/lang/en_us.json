@@ -42,5 +42,7 @@
   "item.containment_protocol.sample_reactor": "Experimental Reactor",
   "entity.containment_protocol.bio_09": "BIO-09 — PRIMARY SOURCE",
   "key.containment_protocol.operator": "Открыть панель оператора (F8)",
-  "category.containment_protocol": "CONTAINMENT PROTOCOL"
+  "category.containment_protocol": "CONTAINMENT PROTOCOL",
+  "key.containment_protocol.lean_left": "Lean left",
+  "key.containment_protocol.lean_right": "Lean right"
 }

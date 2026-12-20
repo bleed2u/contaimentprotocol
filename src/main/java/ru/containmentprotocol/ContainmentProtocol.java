@@ -55,6 +55,7 @@ public class ContainmentProtocol implements ModInitializer {
         FlashlightSystem.register();
         HudSyncSystem.register();
         ru.containmentprotocol.operator.OperatorPanelSystem.register();
+        ru.containmentprotocol.inventory.GridRules.register();
         ru.containmentprotocol.expedition.CarrySystem.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 ModCommands.register(dispatcher));

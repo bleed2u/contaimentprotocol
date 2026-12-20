@@ -6,11 +6,14 @@ import net.minecraft.client.font.TextRenderer;
 
 /** Shared drawing helpers: angular GTFO-style panels with Alien Isolation phosphor colours. */
 public final class Ui {
-    public static final int AMBER = 0xFFFFB347;
-    public static final int AMBER_DIM = 0xFF8A5E22;
-    public static final int WHITE = 0xFFE8ECEF;
-    public static final int GREY = 0xFF8C96A0;
-    public static final int DARK = 0xE0101418;
+    // Holographic laboratory palette (names kept from the old amber scheme).
+    public static final int AMBER = 0xFF6FE8F2;
+    public static final int AMBER_DIM = 0xFF2B7F8A;
+    public static final int WHITE = 0xFFE6FAFC;
+    public static final int GREY = 0xFF7FA7AE;
+    public static final int DARK = 0xB00A1A22;
+    public static final int CELL = 0x8010303A;
+    public static final int WARN = 0xFFFFB347;
     public static final int RED = 0xFFFF4A4A;
     public static final int GREEN = 0xFF6BE39A;
     public static final int CYAN = 0xFF58D8E8;
@@ -24,21 +27,62 @@ public final class Ui {
         return (al << 24) | (color & 0xFFFFFF);
     }
 
-    /** Dark translucent panel with cut corners, a thin border and bright corner brackets. */
+    /** Subtle holographic flicker multiplier (0.9..1). */
+    public static float flicker() {
+        long t = System.currentTimeMillis();
+        float f = 0.96f + 0.03f * (float) Math.sin(t * 0.013) + 0.02f * (float) Math.sin(t * 0.071);
+        if ((t / 97) % 53 == 0) f -= 0.12f;
+        return Math.max(0.6f, Math.min(1f, f));
+    }
+
+    /** Translucent hologram panel: chamfered corners, double outline, glowing header tick, scanlines. */
     public static void panel(DrawContext c, int x, int y, int w, int h, int accent) {
-        c.fill(x + 2, y, x + w - 2, y + h, DARK);
-        c.fill(x, y + 2, x + w, y + h - 2, DARK);
-        c.fill(x + 2, y, x + w - 2, y + 1, alpha(accent, 0.35f));
-        c.fill(x + 2, y + h - 1, x + w - 2, y + h, alpha(accent, 0.35f));
-        c.fill(x, y + 2, x + 1, y + h - 2, alpha(accent, 0.35f));
-        c.fill(x + w - 1, y + 2, x + w, y + h - 2, alpha(accent, 0.35f));
-        int b = 6;
-        c.fill(x, y + 2, x + 1, y + 2 + b, accent); c.fill(x + 2, y, x + 2 + b, y + 1, accent);
-        c.fill(x + w - 1, y + h - 2 - b, x + w, y + h - 2, accent); c.fill(x + w - 2 - b, y + h - 1, x + w - 2, y + h, accent);
+        float fl = flicker();
+        int ch = 4;
+        int bg = alpha(DARK, fl);
+        for (int i = 0; i < ch; i++) {
+            c.fill(x + ch - i, y + i, x + w - ch + i, y + i + 1, bg);
+            c.fill(x + ch - i, y + h - 1 - i, x + w - ch + i, y + h - i, bg);
+        }
+        c.fill(x, y + ch, x + w, y + h - ch, bg);
+        int line = alpha(accent, 0.55f * fl);
+        c.fill(x + ch, y, x + w - ch, y + 1, line);
+        c.fill(x + ch, y + h - 1, x + w - ch, y + h, line);
+        c.fill(x, y + ch, x + 1, y + h - ch, line);
+        c.fill(x + w - 1, y + ch, x + w, y + h - ch, line);
+        for (int i = 0; i < ch; i++) {
+            c.fill(x + ch - i - 1, y + i, x + ch - i, y + i + 1, line);
+            c.fill(x + w - ch + i, y + i, x + w - ch + i + 1, y + i + 1, line);
+            c.fill(x + ch - i - 1, y + h - 1 - i, x + ch - i, y + h - i, line);
+            c.fill(x + w - ch + i, y + h - 1 - i, x + w - ch + i + 1, y + h - i, line);
+        }
+        // inner outline
+        c.fill(x + ch + 2, y + 2, x + w - ch - 2, y + 3, alpha(accent, 0.15f * fl));
+        c.fill(x + ch + 2, y + h - 3, x + w - ch - 2, y + h - 2, alpha(accent, 0.15f * fl));
+        // header tick
+        c.fill(x + ch + 2, y, x + ch + 22, y + 2, alpha(accent, fl));
+        scanlines(c, x + 2, y + 2, w - 4, h - 4, 0.05f);
+    }
+
+    /** Hologram grid cell with a thin outline; hot = highlighted. */
+    public static void cell(DrawContext c, int x, int y, int w, int h, int color, boolean hot) {
+        c.fill(x, y, x + w, y + h, alpha(color, hot ? 0.28f : 0.12f));
+        int o = alpha(color, hot ? 1f : 0.45f);
+        c.fill(x, y, x + w, y + 1, o);
+        c.fill(x, y + h - 1, x + w, y + h, o);
+        c.fill(x, y, x + 1, y + h, o);
+        c.fill(x + w - 1, y, x + w, y + h, o);
+    }
+
+    /** Section title with an underline rule. */
+    public static void header(DrawContext c, String s, int x, int y, int w, int color) {
+        text(c, s, x, y, color);
+        c.fill(x, y + 10, x + w, y + 11, alpha(color, 0.4f));
+        c.fill(x, y + 10, x + 14, y + 11, color);
     }
 
     public static void scanlines(DrawContext c, int x, int y, int w, int h, float strength) {
-        int col = (int) (strength * 255) << 24;
+        int col = ((int) (strength * 255) << 24) | 0x001018;
         for (int yy = y + 1; yy < y + h; yy += 3) c.fill(x, yy, x + w, yy + 1, col);
     }
 
@@ -54,7 +98,7 @@ public final class Ui {
     }
 
     public static void bar(DrawContext c, int x, int y, int w, int h, float value, int color) {
-        c.fill(x, y, x + w, y + h, 0xFF1B2028);
+        c.fill(x, y, x + w, y + h, 0x80103038);
         int fw = (int) (w * Math.max(0f, Math.min(1f, value)));
         if (fw > 0) c.fill(x, y, x + fw, y + h, color);
         c.fill(x, y + h - 1, x + w, y + h, 0x55000000);
