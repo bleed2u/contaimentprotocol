@@ -1,1 +1,10 @@
-{"variants":{"":{"model":"containment_protocol:block/facility_terminal"}}}
+{
+  "variants": {
+    "half=lower": {
+      "model": "containment_protocol:block/facility_terminal"
+    },
+    "half=upper": {
+      "model": "containment_protocol:block/facility_terminal_upper"
+    }
+  }
+}
