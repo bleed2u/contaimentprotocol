@@ -1,0 +1,84 @@
+package ru.containmentprotocol.operator;
+
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Identifier;
+import ru.containmentprotocol.ContainmentProtocol;
+
+import java.util.Map;
+
+/** Server-authoritative operator controls. Every action is permission checked and whitelisted. */
+public final class OperatorPanelSystem {
+    public static final Identifier OPEN_REQUEST = new Identifier(ContainmentProtocol.MOD_ID, "operator_open");
+    public static final Identifier OPEN_RESPONSE = new Identifier(ContainmentProtocol.MOD_ID, "operator_open_result");
+    public static final Identifier ACTION = new Identifier(ContainmentProtocol.MOD_ID, "operator_action");
+
+    private static final Map<String, String> ACTIONS = Map.ofEntries(
+            Map.entry("exp_start", "cp start"),
+            Map.entry("exp_explore", "cp explore"),
+            Map.entry("exp_extract", "cp extract"),
+            Map.entry("exp_reset", "cp reset"),
+            Map.entry("facility_bios", "cp facility set bios"),
+            Map.entry("facility_genesis", "cp facility set genesis"),
+            Map.entry("power_on", "cp power restore"),
+            Map.entry("power_off", "cp power cut"),
+            Map.entry("loot_place", "cp loot place"),
+            Map.entry("sample_sell", "cp sample sell"),
+            Map.entry("money_add_1000", "cp money add 1000"),
+            Map.entry("money_add_5000", "cp money add 5000"),
+            Map.entry("money_set_10000", "cp money set 10000"),
+            Map.entry("quota_1500", "cp quota set 1500"),
+            Map.entry("quota_3000", "cp quota set 3000"),
+            Map.entry("quota_5000", "cp quota set 5000"),
+            Map.entry("quota_8000", "cp quota set 8000"),
+            Map.entry("quota_12000", "cp quota set 12000"),
+            Map.entry("sample_tissue", "cp sample add tissue 1"),
+            Map.entry("sample_blood", "cp sample add blood 1"),
+            Map.entry("sample_parasite", "cp sample add parasite 1"),
+            Map.entry("sample_organ", "cp sample add organ 1"),
+            Map.entry("sample_core", "cp sample add infected_core 1"),
+            Map.entry("sample_culture", "cp sample add primary_culture 1"),
+            Map.entry("sample_reactor", "cp sample add reactor 1"),
+            Map.entry("spawn_bio_01", "summon containment_protocol:bio_01 ~ ~ ~"),
+            Map.entry("spawn_bio_02", "summon containment_protocol:bio_02 ~ ~ ~"),
+            Map.entry("spawn_bio_03", "summon containment_protocol:bio_03 ~ ~ ~"),
+            Map.entry("spawn_bio_04", "summon containment_protocol:bio_04 ~ ~ ~"),
+            Map.entry("spawn_bio_05", "summon containment_protocol:bio_05 ~ ~ ~"),
+            Map.entry("spawn_bio_06", "summon containment_protocol:bio_06 ~ ~ ~"),
+            Map.entry("spawn_bio_07", "summon containment_protocol:bio_07 ~ ~ ~"),
+            Map.entry("spawn_bio_08", "summon containment_protocol:bio_08 ~ ~ ~"),
+            Map.entry("spawn_parasite", "summon containment_protocol:bio_parasite ~ ~ ~")
+    );
+
+    private OperatorPanelSystem() {}
+
+    public static void register() {
+        ServerPlayNetworking.registerGlobalReceiver(OPEN_REQUEST, (server, player, handler, buf, responseSender) ->
+                server.execute(() -> {
+                    PacketByteBuf response = PacketByteBufs.create();
+                    response.writeBoolean(server.getPlayerManager().isOperator(player.getGameProfile()));
+                    ServerPlayNetworking.send(player, OPEN_RESPONSE, response);
+                }));
+
+        ServerPlayNetworking.registerGlobalReceiver(ACTION, (server, player, handler, buf, responseSender) -> {
+            String action = buf.readString(64);
+            server.execute(() -> {
+                if (!server.getPlayerManager().isOperator(player.getGameProfile())) return;
+                String command = ACTIONS.get(action);
+                if (command == null && action.matches("difficulty_[1-9]|difficulty_10")) {
+                    command = "cp level set " + action.substring("difficulty_".length());
+                }
+                if (command == null && action.matches("spawn_bio_0[1-8]")) {
+                    // Explicit map above is the only supported spawn list.
+                    return;
+                }
+                if (command != null) {
+                    server.getCommandManager().executeWithPrefix(
+                            player.getCommandSource().withLevel(2).withSilent(), command);
+                }
+            });
+        });
+    }
+}
