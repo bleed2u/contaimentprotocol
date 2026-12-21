@@ -67,6 +67,10 @@ public abstract class BioModel<T extends HostileEntity> extends SinglePartEntity
         rot(r2, Math.max(0f, -MathHelper.cos(a + MathHelper.PI + 1.1f)) * knee * d, 0, 0);
     }
 
+    /** Synced AI state of the organism (-1 when the entity is not a BioBase). */
+    protected static int st(HostileEntity e) { return e instanceof ru.containmentprotocol.entity.BioBase b ? b.bioState() : -1; }
+    protected static int var(HostileEntity e) { return e instanceof ru.containmentprotocol.entity.BioBase b ? b.variant() : 0; }
+
     protected static float rad(float degrees) { return degrees * 0.017453292F; }
     protected static float sin(float v) { return MathHelper.sin(v); }
     protected static float cos(float v) { return MathHelper.cos(v); }

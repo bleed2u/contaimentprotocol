@@ -15,10 +15,14 @@ public final class BioModels {
         @Override
         public void setAngles(T e, float limb, float dist, float age, float headYaw, float headPitch) {
             reset();
+            int state = st(e);
+            boolean frozenState = state == 1;
             float a = limb * 0.5f;
+            if (state == 2) a = Math.round(a * 2f) / 2f;          // jerky, stop-motion gait while bursting
             float d = clamp(dist * 1.8f, 0f, 1f);
-            boolean moving = dist > 0.03f;
-            boolean attack = e.isAttacking();
+            if (frozenState) d = 0f;
+            boolean moving = dist > 0.03f && !frozenState;
+            boolean attack = e.isAttacking() || state == 3;
             gait("leg_l", "leg_l2", "leg_r", "leg_r2", a, d, 0.85f, 1.2f);
             move("body", 0, Math.abs(sin(a)) * 0.9f * d, 0);
             rot("body", 0, 0, cos(a) * 0.05f * d);
@@ -134,11 +138,12 @@ public final class BioModels {
         public Hollow(ModelPart root) { super(root, GeneratedModels.BIO_05_PARTS); }
 
         private static float snap(float v) { return Math.round(v * 4f) / 4f; }
+        private static int state05(HostileEntity e) { return st(e); }
 
         @Override
         public void setAngles(T e, float limb, float dist, float age, float headYaw, float headPitch) {
             reset();
-            boolean moving = dist > 0.03f;
+            boolean moving = dist > 0.03f && st(e) != 0;
             if (moving) {
                 float a = limb * 0.7f;
                 float d = clamp(dist * 1.6f, 0f, 1f);
@@ -151,7 +156,7 @@ public final class BioModels {
                 rot("head", 0, snap(sin(age * 0.2f) * 0.5f), snap(sin(age * 0.13f) * 0.4f));
             } else {
                 // A "pose" derived from the entity id and time slice — it changes while unseen.
-                int slot = (int) ((e.getId() * 7L + e.age / 60) % 4);
+                int slot = state05(e) == 3 ? 3 : Math.floorMod(var(e) + e.getId(), 4);
                 float s = slot * 0.5f;
                 rot("arm_l", -0.1f - s * 0.6f, 0, -0.15f - (slot == 2 ? 1.0f : 0f));
                 rot("arm_r", -0.1f + s * 0.2f, 0, 0.15f + (slot == 1 ? 0.9f : 0f));
