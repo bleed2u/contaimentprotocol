@@ -18,8 +18,9 @@ BB = f"{ROOT}/tools/blockbench"
 os.makedirs(TEX, exist_ok=True); os.makedirs(BB, exist_ok=True)
 
 # --------------------------------------------------------------------------- palette (HUD language)
-GRAPH = (38, 43, 49); GRAPH_D = (24, 28, 33); GRAPH_L = (56, 64, 72)
-CYAN = (95, 214, 226); CYAN_D = (40, 112, 124); GREY_L = (172, 182, 188)
+GRAPH = (38, 41, 45); GRAPH_D = (22, 25, 28); GRAPH_L = (58, 62, 68)
+# CYAN/CYAN_D keep their names but are now the EIDOS amber accent colours
+CYAN = (255, 170, 69); CYAN_D = (169, 107, 45); GREY_L = (172, 182, 188)
 METAL = (150, 158, 164); METAL_D = (84, 90, 96); BLACK = (14, 16, 19)
 
 # --------------------------------------------------------------------------- 3x5 pixel font

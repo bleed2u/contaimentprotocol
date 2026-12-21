@@ -236,7 +236,7 @@ public class TacticalInventoryScreen extends HandledScreen<PlayerScreenHandler> 
         float fade = MathHelper.clamp((now - openedAt) / 220f, 0f, 1f);
         int A = (int) (fade * 255) << 24;
 
-        final int LINING = 0x10161B, LINING_L = 0x20282F, FABRIC = 0x2E343B, FABRIC_L = 0x434B54;
+        final int LINING = 0x14100C, LINING_L = 0x2A221A, FABRIC = 0x2E2A25, FABRIC_L = 0x463E34;
 
         // ---- bag body: far wall, side walls, floor, near rim -------------------------------------------------
         float WL = -0.55f, WR = 9.55f, VF = -0.7f, VN = 5.45f, HW = 2.5f;
@@ -247,19 +247,19 @@ public class TacticalInventoryScreen extends HandledScreen<PlayerScreenHandler> 
         quad(pr(WL, VF, 0), pr(WL, VN, 0), pr(WL, VN, HW * 0.55f), pr(WL, VF, HW), A | LINING, A | LINING, A | LINING_L, A | LINING_L);
         quad(pr(WR, VF, 0), pr(WR, VN, 0), pr(WR, VN, HW * 0.55f), pr(WR, VF, HW), A | LINING, A | LINING, A | LINING_L, A | LINING_L);
         // floor
-        quad(pr(WL, VF, 0), pr(WR, VF, 0), pr(WR, VN, 0), pr(WL, VN, 0), A | 0x0C1014, A | 0x0C1014, A | 0x161C21, A | 0x161C21);
+        quad(pr(WL, VF, 0), pr(WR, VF, 0), pr(WR, VN, 0), pr(WL, VN, 0), A | 0x0C0A07, A | 0x0C0A07, A | 0x1A150F, A | 0x1A150F);
         // pockets sewn onto the far wall (graphite flaps with cyan stitching)
         for (int i = 0; i < 4; i++) {
             float u0 = 0.3f + i * 2.4f, u1 = u0 + 2.1f;
             quad(pr(u0, VF, 0.15f), pr(u1, VF, 0.15f), pr(u1, VF, 1.15f), pr(u0, VF, 1.15f), A | FABRIC);
             quad(pr(u0, VF, 1.0f), pr(u1, VF, 1.0f), pr(u1, VF, 1.15f), pr(u0, VF, 1.15f), A | FABRIC_L);
-            quad(pr(u0, VF, 0.15f), pr(u1, VF, 0.15f), pr(u1, VF, 0.19f), pr(u0, VF, 0.19f), ((int) (fade * 170) << 24) | 0x2C7E8A);
+            quad(pr(u0, VF, 0.15f), pr(u1, VF, 0.15f), pr(u1, VF, 0.19f), pr(u0, VF, 0.19f), ((int) (fade * 170) << 24) | 0xA96B2D);
         }
         // rim of the walls (fabric band) and zipper teeth along the far edge
         quad(pr(WL, VF, HW), pr(WR, VF, HW), pr(WR, VF, HW + 0.28f), pr(WL, VF, HW + 0.28f), A | FABRIC_L);
         quad(pr(WL, VF, HW), pr(WL, VN, HW * 0.55f), pr(WL, VN, HW * 0.55f + 0.28f), pr(WL, VF, HW + 0.28f), A | FABRIC_L);
         quad(pr(WR, VF, HW), pr(WR, VN, HW * 0.55f), pr(WR, VN, HW * 0.55f + 0.28f), pr(WR, VF, HW + 0.28f), A | FABRIC_L);
-        int teeth = ((int) (fade * 200) << 24) | 0x5FD6E2;
+        int teeth = ((int) (fade * 200) << 24) | 0xFFAA45;
         for (float u = WL + 0.2f; u < WR - 0.1f; u += 0.34f)
             quad(pr(u, VF, HW + 0.05f), pr(u + 0.14f, VF, HW + 0.05f), pr(u + 0.14f, VF, HW + 0.26f), pr(u, VF, HW + 0.26f), teeth);
         // near rim: the outside of the bag's front wall
@@ -269,29 +269,29 @@ public class TacticalInventoryScreen extends HandledScreen<PlayerScreenHandler> 
         for (int r = 0; r < GridRules.ROWS; r++) {
             for (int col = 0; col < GridRules.COLS; col++) {
                 boolean hot = col == hc && r == hr;
-                planeRect(col + 0.04f, r + 0.04f, col + 0.96f, r + 0.96f, 0.01f, ((int) (fade * (hot ? 70 : 34)) << 24) | 0x5FD6E2);
-                planeFrame(col + 0.04f, r + 0.04f, col + 0.96f, r + 0.96f, 0.012f, 0.035f, ((int) (fade * (hot ? 255 : 110)) << 24) | 0x5FD6E2);
+                planeRect(col + 0.04f, r + 0.04f, col + 0.96f, r + 0.96f, 0.01f, ((int) (fade * (hot ? 70 : 34)) << 24) | 0xFFAA45);
+                planeFrame(col + 0.04f, r + 0.04f, col + 0.96f, r + 0.96f, 0.012f, 0.035f, ((int) (fade * (hot ? 255 : 110)) << 24) | 0xFFAA45);
             }
         }
         // pocket strip (hands + head)
         for (int i = 0; i < HANDS; i++) {
             boolean hot = hoverHand == i || i == player.getInventory().selectedSlot;
             float u = handU(i);
-            planeRect(u, HAND_V, u + HAND_S, HAND_V + HAND_S, 0.01f, ((int) (fade * (hot ? 70 : 30)) << 24) | 0x5FD6E2);
-            planeFrame(u, HAND_V, u + HAND_S, HAND_V + HAND_S, 0.012f, 0.045f, ((int) (fade * (hot ? 255 : 120)) << 24) | 0x5FD6E2);
+            planeRect(u, HAND_V, u + HAND_S, HAND_V + HAND_S, 0.01f, ((int) (fade * (hot ? 70 : 30)) << 24) | 0xFFAA45);
+            planeFrame(u, HAND_V, u + HAND_S, HAND_V + HAND_S, 0.012f, 0.045f, ((int) (fade * (hot ? 255 : 120)) << 24) | 0xFFAA45);
         }
-        planeRect(HEAD_U, HAND_V, HEAD_U + HAND_S, HAND_V + HAND_S, 0.01f, ((int) (fade * (hoverHead ? 70 : 30)) << 24) | 0x5FD6E2);
-        planeFrame(HEAD_U, HAND_V, HEAD_U + HAND_S, HAND_V + HAND_S, 0.012f, 0.045f, ((int) (fade * (hoverHead ? 255 : 120)) << 24) | 0x5FD6E2);
+        planeRect(HEAD_U, HAND_V, HEAD_U + HAND_S, HAND_V + HAND_S, 0.01f, ((int) (fade * (hoverHead ? 70 : 30)) << 24) | 0xFFAA45);
+        planeFrame(HEAD_U, HAND_V, HEAD_U + HAND_S, HAND_V + HAND_S, 0.012f, 0.045f, ((int) (fade * (hoverHead ? 255 : 120)) << 24) | 0xFFAA45);
         // ghost of the carried stack
         if (!cursor.isEmpty() && inGrid(hc, hr)) {
             int[] f = GridRules.footprint(cursor);
             boolean ok = canPlace(cursor, hc, hr);
-            int gc = ((ok ? 0x6BE39A : 0xFF4A4A)) | (0x66 << 24);
+            int gc = ((ok ? 0x6BE39A : 0xE54848)) | (0x66 << 24);
             for (int r = hr; r < hr + f[1]; r++)
                 for (int col = hc; col < hc + f[0]; col++)
                     if (inGrid(col, r)) planeRect(col + 0.06f, r + 0.06f, col + 0.94f, r + 0.94f, 0.02f, gc);
         }
-        if (denied) planeRect(0, 0, GridRules.COLS, GridRules.ROWS, 0.02f, 0x22FF4A4A);
+        if (denied) planeRect(0, 0, GridRules.COLS, GridRules.ROWS, 0.02f, 0x22E54848);
         // item shadows
         Set<Integer> shadow = new HashSet<>();
         for (int r = 0; r < GridRules.ROWS; r++)
@@ -444,13 +444,13 @@ public class TacticalInventoryScreen extends HandledScreen<PlayerScreenHandler> 
                 }
             }
         } else {
-            text(c, "НАВЕДИТЕ КУРСОР НА ПРЕДМЕТ", x + 10, ty, 0xFF4C7A82);
+            text(c, "НАВЕДИТЕ КУРСОР НА ПРЕДМЕТ", x + 10, ty, HINT);
         }
         // key hints
         int hy = y + h - 62;
         c.fill(x + 10, hy - 4, x + w - 10, hy - 3, alpha(AMBER, 0.25f));
         String[] hints = {"[ЛКМ] ВЗЯТЬ / ПОЛОЖИТЬ", "[R] ПОВЕРНУТЬ", "[SHIFT] В РУКУ", "[1-3] В СЛОТ РУКИ", "[Q] ВЫБРОСИТЬ"};
-        for (int i = 0; i < hints.length; i++) text(c, fit(hints[i], w - 20), x + 10, hy + i * 10, 0xFF6FA0A8);
+        for (int i = 0; i < hints.length; i++) text(c, fit(hints[i], w - 20), x + 10, hy + i * 10, GREY);
     }
 
     // ------------------------------------------------------------------ interaction

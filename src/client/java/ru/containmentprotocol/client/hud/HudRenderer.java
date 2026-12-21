@@ -86,7 +86,7 @@ public final class HudRenderer {
         float red = Math.max(damageFlash * 0.55f, low * (0.18f + 0.22f * pulse));
         float threat = HudData.active() ? HudData.threatSmooth / 100f : 0f;
         float dark = threat * 0.22f + (HudData.active() && !HudData.power ? 0.25f : 0f);
-        edge(c, w, h, 0xFF8A0000, red);
+        edge(c, w, h, 0xFF8A1818, red);
         edge(c, w, h, 0xFF000000, dark);
     }
 
@@ -114,7 +114,7 @@ public final class HudRenderer {
         text(c, "ЗДОРОВЬЕ", x + 8, y + 5, GREY);
         String hpText = HudData.downedSeconds > 0 ? "КРИТИЧНО" : Math.round(p.getHealth()) + " / " + Math.round(p.getMaxHealth());
         textRight(c, hpText, x + w - 8, y + 5, danger ? RED : AMBER);
-        segBar(c, x + 8, y + 17, w - 16, 7, hp, 20, danger ? RED : AMBER, 0xFF123038);
+        segBar(c, x + 8, y + 17, w - 16, 7, hp, 20, danger ? RED : AMBER, TRACK);
         // ECG trace
         int ex = x + 8, ey = y + 33, ew = w - 16;
         float speed = danger ? 0.22f : 0.1f;
@@ -136,7 +136,7 @@ public final class HudRenderer {
         // status chips
         int cx = x + 8;
         if (p.getAir() < p.getMaxAir()) {
-            bar(c, x + w - 54, y + 40, 46, 3, p.getAir() / (float) p.getMaxAir(), CYAN);
+            bar(c, x + w - 54, y + 40, 46, 3, p.getAir() / (float) p.getMaxAir(), AMBER);
         }
         ItemStack head = p.getEquippedStack(net.minecraft.entity.EquipmentSlot.HEAD);
         if (head.isOf(ModItems.PROTECTIVE_MASK)) { text(c, "МАСКА", cx, y + 40, GREEN); }
@@ -163,7 +163,7 @@ public final class HudRenderer {
                 float cd = p.getItemCooldownManager().getCooldownProgress(st.getItem(), tickDelta);
                 if (cd > 0f) c.fill(sx + 1, y0 + 1 + Math.round((slot - 2) * (1f - cd)), sx + slot - 1, y0 + slot - 1, 0x99000000);
             }
-            text(c, Integer.toString(i + 1), sx + 3, y0 + 2, sel ? WHITE : 0xFF4C7A82);
+            text(c, Integer.toString(i + 1), sx + 3, y0 + 2, sel ? WHITE : HINT);
             if (sel) c.fill(sx + slot / 2 - 4, y0 - 5, sx + slot / 2 + 4, y0 - 4, AMBER);
         }
         ItemStack held = p.getInventory().getStack(p.getInventory().selectedSlot);
@@ -217,7 +217,7 @@ public final class HudRenderer {
         textRight(c, money(total) + " / " + money(HudData.quota), x + w - 8, y + 30, q >= 1f ? GREEN : AMBER);
         bar(c, x + 8, y + 41, w - 16, 4, q, q >= 1f ? GREEN : AMBER);
         // quota tick marks
-        for (int i = 1; i < 4; i++) c.fill(x + 8 + (w - 16) * i / 4, y + 41, x + 9 + (w - 16) * i / 4, y + 45, 0xFF10141A);
+        for (int i = 1; i < 4; i++) c.fill(x + 8 + (w - 16) * i / 4, y + 41, x + 9 + (w - 16) * i / 4, y + 45, BG);
 
         if (!HudData.codeWord.isEmpty()) {
             String code = "КОД ГРУППЫ: " + HudData.codeWord;
@@ -225,14 +225,14 @@ public final class HudRenderer {
         }
         text(c, "УГРОЗА", x + 8, y + 51, GREY);
         float th = HudData.threatSmooth / 100f;
-        segBar(c, x + 48, y + 52, w - 56, 5, th, 20, th > 0.7f ? RED : (th > 0.4f ? AMBER : GREEN), 0xFF123038);
+        segBar(c, x + 48, y + 52, w - 56, 5, th, 20, th > 0.7f ? RED : (th > 0.4f ? AMBER : GREEN), TRACK);
 
-        text(c, "БАЛАНС " + money(HudData.money), x + 8, y + 64, 0xFF7C8792);
+        text(c, "БАЛАНС " + money(HudData.money), x + 8, y + 64, GREY);
         int cx = x + w - 8;
         String pw = HudData.power ? "ПИТАНИЕ" : "НЕТ ПИТАНИЯ";
         textRight(c, pw, cx, y + 64, HudData.power ? GREEN : RED);
-        text(c, (HudData.lockdown ? "■ БЛОКИРОВКА" : "□ БЛОКИРОВКА"), x + 8, y + 74, HudData.lockdown ? RED : 0xFF4C7A82);
-        textRight(c, HudData.camera ? "КАМЕРЫ" : "КАМЕРЫ ОТКЛ.", cx, y + 74, HudData.camera ? 0xFF7C8792 : RED);
+        text(c, (HudData.lockdown ? "■ БЛОКИРОВКА" : "□ БЛОКИРОВКА"), x + 8, y + 74, HudData.lockdown ? RED : HINT);
+        textRight(c, HudData.camera ? "КАМЕРЫ" : "КАМЕРЫ ОТКЛ.", cx, y + 74, HudData.camera ? GREY : RED);
     }
 
     // ============================================================ squad roster (top-right)
@@ -245,13 +245,13 @@ public final class HudRenderer {
         text(c, "ГРУППА СБОРА", x + 8, y + 5, GREY);
         int yy = y + 18;
         for (HudData.Member m : HudData.team) {
-            int col = m.state() == 2 ? 0xFF55595E : (m.state() == 1 ? RED : (m.health() < 0.35f ? AMBER : GREEN));
+            int col = m.state() == 2 ? 0xFF5A5F66 : (m.state() == 1 ? RED : (m.health() < 0.35f ? AMBER : GREEN));
             c.fill(x + 8, yy + 2, x + 11, yy + 10, col);
             String name = fit(m.name(), 62);
-            text(c, name, x + 15, yy + 2, m.state() == 2 ? 0xFF55595E : WHITE);
-            if (m.state() == 2) textRight(c, "УТРАЧЕН", x + w - 8, yy + 2, 0xFF55595E);
+            text(c, name, x + 15, yy + 2, m.state() == 2 ? 0xFF5A5F66 : WHITE);
+            if (m.state() == 2) textRight(c, "УТРАЧЕН", x + w - 8, yy + 2, 0xFF5A5F66);
             else if (m.state() == 1) textRight(c, "РАНЕН!", x + w - 8, yy + 2, RED);
-            else segBar(c, x + w - 62, yy + 3, 54, 5, m.health(), 10, col, 0xFF123038);
+            else segBar(c, x + w - 62, yy + 3, 54, 5, m.health(), 10, col, TRACK);
             yy += rowH;
         }
     }
@@ -262,19 +262,19 @@ public final class HudRenderer {
         int r = 46, size = r * 2 + 16;
         int x = right - size, y = bottom - size - 40;
         if (!has) return;
-        panel(c, x, y, size, size + 12, CYAN);
+        panel(c, x, y, size, size + 12, AMBER);
         int cx = x + size / 2, cy = y + r + 8;
         c.fill(cx - r, cy - r, cx + r + 1, cy + r + 1, 0x66021016);
-        circle(c, cx, cy, r, alpha(CYAN, 0.55f));
-        circle(c, cx, cy, r * 2 / 3, alpha(CYAN, 0.28f));
-        circle(c, cx, cy, r / 3, alpha(CYAN, 0.28f));
-        c.fill(cx - r, cy, cx + r + 1, cy + 1, alpha(CYAN, 0.18f));
-        c.fill(cx, cy - r, cx + 1, cy + r + 1, alpha(CYAN, 0.18f));
+        circle(c, cx, cy, r, alpha(AMBER, 0.55f));
+        circle(c, cx, cy, r * 2 / 3, alpha(AMBER, 0.28f));
+        circle(c, cx, cy, r / 3, alpha(AMBER, 0.28f));
+        c.fill(cx - r, cy, cx + r + 1, cy + 1, alpha(AMBER, 0.18f));
+        c.fill(cx, cy - r, cx + 1, cy + r + 1, alpha(AMBER, 0.18f));
         float sweep = (time * 0.07f) % MathHelper.TAU;
         for (int i = 0; i < 18; i++) {
             float a = sweep - i * 0.045f;
             int ex = cx + Math.round(MathHelper.cos(a) * (r - 1)), ey = cy + Math.round(MathHelper.sin(a) * (r - 1));
-            line(c, cx, cy, ex, ey, alpha(CYAN, (1f - i / 18f) * 0.55f));
+            line(c, cx, cy, ex, ey, alpha(AMBER, (1f - i / 18f) * 0.55f));
         }
         c.fill(cx - 1, cy - 1, cx + 2, cy + 2, WHITE);
 
@@ -304,7 +304,7 @@ public final class HudRenderer {
             c.fill(bx - 2, by, bx + 3, by + 1, alpha(RED, fade * 0.5f));
             contacts++;
         }
-        text(c, "ТРЕКЕР", x + 8, y + size, CYAN);
+        text(c, "ТРЕКЕР", x + 8, y + size, AMBER);
         textRight(c, contacts > 0 ? "КОНТАКТЫ " + contacts : "ЧИСТО", x + size - 8, y + size, contacts > 0 ? RED : GREEN);
     }
 
@@ -317,7 +317,7 @@ public final class HudRenderer {
         boolean flash = (int) (time / 8) % 2 == 0;
         panel(c, x, y, bw, bh, flash ? RED : 0xFF8A2A2A);
         c.fill(x + 3, y + 3, x + bw - 3, y + 4, alpha(RED, 0.35f));
-        textShadow(c, title, (w - font().getWidth(title)) / 2, y + 7, flash ? WHITE : 0xFFFFC0C0);
+        textShadow(c, title, (w - font().getWidth(title)) / 2, y + 7, flash ? WHITE : 0xFFFFC9C9);
         if (HudData.eventSeconds > 0) {
             String t = HudData.eventSeconds + " с";
             text(c, t, (w - font().getWidth(t)) / 2, y + 18, 0xFFFFA0A0);

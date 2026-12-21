@@ -66,12 +66,12 @@ public final class FacilityTerminalShopScreen extends Screen {
         renderBackground(context);
         int left = (width - 390) / 2;
         int top = (height - 300) / 2;
-        context.fill(left - 2, top - 2, left + 392, top + 302, 0xFF05080C);
-        context.fill(left, top, left + 390, top + 300, 0xFF151B23);
-        context.fill(left, top, left + 390, top + 3, 0xFFE0AD52);
-        context.drawTextWithShadow(textRenderer, "EIDOS  /  АРСЕНАЛ КОМПЛЕКСА", left + 14, top + 14, 0xFFE6E9ED);
-        context.drawTextWithShadow(textRenderer, "СНАРЯЖЕНИЕ ДЛЯ СЛЕДУЮЩЕЙ ЭКСПЕДИЦИИ", left + 14, top + 31, 0xFF8B98A5);
-        context.drawTextWithShadow(textRenderer, "БАЛАНС КОМАНДЫ: $" + balance, left + 14, top + 48, 0xFF72D69A);
+        context.fill(left - 2, top - 2, left + 392, top + 302, Ui.BG);
+        context.fill(left, top, left + 390, top + 300, Ui.SURFACE);
+        context.fill(left, top, left + 390, top + 3, Ui.AMBER);
+        context.drawTextWithShadow(textRenderer, "EIDOS  /  АРСЕНАЛ КОМПЛЕКСА", left + 14, top + 14, Ui.WHITE);
+        context.drawTextWithShadow(textRenderer, "СНАРЯЖЕНИЕ ДЛЯ СЛЕДУЮЩЕЙ ЭКСПЕДИЦИИ", left + 14, top + 31, Ui.GREY);
+        context.drawTextWithShadow(textRenderer, "БАЛАНС КОМАНДЫ: $" + balance, left + 14, top + 48, Ui.GREEN);
         super.render(context, mouseX, mouseY, delta);
         Immersion.bootOverlay(context, width, height);
     }

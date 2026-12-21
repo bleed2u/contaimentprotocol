@@ -6,17 +6,22 @@ import net.minecraft.client.font.TextRenderer;
 
 /** Shared drawing helpers: angular GTFO-style panels with Alien Isolation phosphor colours. */
 public final class Ui {
-    // Holographic laboratory palette (names kept from the old amber scheme).
-    public static final int AMBER = 0xFF6FE8F2;
-    public static final int AMBER_DIM = 0xFF2B7F8A;
-    public static final int WHITE = 0xFFE6FAFC;
-    public static final int GREY = 0xFF7FA7AE;
-    public static final int DARK = 0xB00A1A22;
-    public static final int CELL = 0x8010303A;
-    public static final int WARN = 0xFFFFB347;
-    public static final int RED = 0xFFFF4A4A;
-    public static final int GREEN = 0xFF6BE39A;
-    public static final int CYAN = 0xFF58D8E8;
+    // ---- EIDOS industrial amber palette: the single source of truth for every interface colour ------------
+    public static final int AMBER = 0xFFFFAA45;        // main accent
+    public static final int AMBER_LIGHT = 0xFFFFC477;  // light accent
+    public static final int AMBER_DIM = 0xFFA96B2D;    // secondary accent
+    public static final int BG = 0xFF101418;           // dark background
+    public static final int SURFACE = 0xFF1A2026;      // surfaces
+    public static final int WHITE = 0xFFE8ECEF;        // primary text
+    public static final int GREY = 0xFF8C96A0;         // secondary text
+    public static final int RED = 0xFFE54848;          // critical danger only
+    public static final int GREEN = 0xFF6BE39A;        // success
+    public static final int DARK = 0xB0101418;         // translucent panel fill
+    public static final int CELL = 0x801A2026;
+    public static final int WARN = AMBER_LIGHT;
+    public static final int TRACK = 0xFF2A2219;        // empty bar track (dark amber-brown)
+    public static final int LINE = 0xFF3A342B;         // neutral dividers
+    public static final int HINT = 0xFF7A6140;         // quiet hint text
 
     private Ui() {}
 
@@ -82,7 +87,7 @@ public final class Ui {
     }
 
     public static void scanlines(DrawContext c, int x, int y, int w, int h, float strength) {
-        int col = ((int) (strength * 255) << 24) | 0x001018;
+        int col = ((int) (strength * 255) << 24) | 0x100C06;
         for (int yy = y + 1; yy < y + h; yy += 3) c.fill(x, yy, x + w, yy + 1, col);
     }
 
@@ -98,7 +103,7 @@ public final class Ui {
     }
 
     public static void bar(DrawContext c, int x, int y, int w, int h, float value, int color) {
-        c.fill(x, y, x + w, y + h, 0x80103038);
+        c.fill(x, y, x + w, y + h, 0x802A2219);
         int fw = (int) (w * Math.max(0f, Math.min(1f, value)));
         if (fw > 0) c.fill(x, y, x + fw, y + h, color);
         c.fill(x, y + h - 1, x + w, y + h, 0x55000000);
