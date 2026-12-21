@@ -1,46 +1,56 @@
 package ru.containmentprotocol.entity;
 
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.World;
-import ru.containmentprotocol.expedition.DownedPlayerAvoidance;
-import ru.containmentprotocol.expedition.NoiseLureSystem;
 
-public class Bio01Entity extends ZombieEntity {
-    public Bio01Entity(EntityType<? extends ZombieEntity> entityType, World world) {
-        super(entityType, world);
-        setCanPickUpLoot(false);
-    }
+/**
+ * BIO-01 "Наблюдатель". Motionless while any living employee watches it. Out of sight it moves in unnatural jerks,
+ * can reappear behind glass or in rooms the team already visited, and kills at close range.
+ */
+public class Bio01Entity extends BioBase {
+    public static final int STALK = 0, FROZEN = 1, BURST = 2, STRIKE = 3;
+    private boolean frozen;
+    private int relocateCooldown = 300;
+
+    public Bio01Entity(EntityType<? extends ZombieEntity> type, World world) { super(type, world); }
+
+    @Override protected boolean holdsStill() { return frozen; }
 
     @Override
-    protected boolean burnsInDaylight() { return false; }
-
-    @Override
-    public void tick() {
-        super.tick();
-        if (!getWorld().isClient && isAlive()) {
-            PlayerEntity watcher = getWorld().getPlayers().stream()
-                    .filter(p -> p.isAlive() && !p.isSpectator() && !DownedPlayerAvoidance.shouldAvoid(this, p))
-                    .filter(p -> p.squaredDistanceTo(this) <= 18.0 * 18.0 && p.canSee(this))
-                    .findFirst().orElse(null);
-
-            if (watcher != null) {
-                // The Observer must remain perfectly still while any living employee watches it.
-                setTarget(null);
-                getNavigation().stop();
-                setVelocity(0.0, getVelocity().y, 0.0);
-                setSprinting(false);
-            }
+    protected void brain() {
+        PlayerEntity target = nearestEmployee(44.0);
+        frozen = target != null && watched(36.0);
+        if (frozen) {
+            setBioState(FROZEN);
+            stopMoving();
+            setSprinting(false);
+            return;
         }
-        DownedPlayerAvoidance.tick(this);
-        NoiseLureSystem.redirect(this);
-    }
+        if (target == null) { setBioState(STALK); getNavigation().stop(); return; }
 
-    @Override
-    public boolean tryAttack(Entity target) {
-        if (DownedPlayerAvoidance.shouldAvoid(this, target)) return false;
-        return super.tryAttack(target);
+        if (relocateCooldown > 0) relocateCooldown--;
+        if (relocateCooldown <= 0 && squaredDistanceTo(target) > 14.0 * 14.0) {
+            relocateCooldown = 360 + random.nextInt(360);
+            if (relocateUnseen(target, true, true)) return;
+        }
+
+        double d2 = squaredDistanceTo(target);
+        if (d2 <= 2.6 * 2.6) {
+            setBioState(STRIKE);
+            meleeIfClose(target, 2.6, 18);
+            return;
+        }
+        // Unnatural gait: short bursts of fast movement separated by dead stops.
+        int phase = (age + getId() * 7) % 16;
+        if (phase < 6) {
+            setBioState(BURST);
+            goTo(target.getPos(), 1.9);
+        } else {
+            setBioState(STALK);
+            stopMoving();
+            look(target.getEyePos());
+        }
     }
 }

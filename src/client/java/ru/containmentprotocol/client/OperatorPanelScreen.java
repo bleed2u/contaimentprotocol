@@ -1,5 +1,6 @@
 package ru.containmentprotocol.client;
 
+import ru.containmentprotocol.client.hud.Ui;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.gui.DrawContext;

@@ -69,6 +69,7 @@ public final class FieldEquipmentSystem {
                     Box area = player.getBoundingBox().expand(24.0);
                     List<HostileEntity> contacts = world.getEntitiesByClass(HostileEntity.class, area,
                             FieldEquipmentSystem::isBio);
+                    for (HostileEntity c : contacts) if (c instanceof ru.containmentprotocol.entity.Bio08Entity carrier) carrier.reveal(120);
                     if (contacts.isEmpty()) {
                         ;
                     } else {

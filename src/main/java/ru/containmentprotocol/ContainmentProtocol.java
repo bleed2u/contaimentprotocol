@@ -51,6 +51,7 @@ public class ContainmentProtocol implements ModInitializer {
         FieldEquipmentSystem.register();
         PlayerInjurySystem.register();
         NoiseLureSystem.register();
+        ru.containmentprotocol.expedition.VisitMemory.register();
         GenesisPurificationSystem.register();
         FlashlightSystem.register();
         HudSyncSystem.register();
