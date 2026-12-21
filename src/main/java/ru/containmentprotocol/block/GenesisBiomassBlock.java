@@ -80,11 +80,12 @@ public class GenesisBiomassBlock extends Block {
     private void releaseParasite(ServerWorld world, BlockPos pos, Random random) {
         BlockPos spawn = pos.offset(DIRECTIONS[random.nextInt(DIRECTIONS.length)]);
         if (!world.getBlockState(spawn).isAir() || !world.getBlockState(spawn.up()).isAir()) return;
-        SilverfishEntity parasite = EntityType.SILVERFISH.create(world);
+        if (world.getEntitiesByClass(ru.containmentprotocol.entity.BioParasiteEntity.class,
+                new net.minecraft.util.math.Box(pos).expand(16.0), e -> e.isAlive()).size() >= 3) return;
+        ru.containmentprotocol.entity.BioParasiteEntity parasite = ru.containmentprotocol.entity.ModEntities.BIO_PARASITE.create(world);
         if (parasite == null) return;
         parasite.refreshPositionAndAngles(spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
                 random.nextFloat() * 360.0f, 0.0f);
-        parasite.setCustomName(net.minecraft.text.Text.literal("Малый паразит"));
         world.spawnEntity(parasite);
     }
 
