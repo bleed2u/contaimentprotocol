@@ -68,7 +68,7 @@ public class TacticalInventoryScreen extends HandledScreen<PlayerScreenHandler> 
         panelW = Math.max(150, Math.min(210, (int) (width * 0.30f)));
         panelX = width - panelW - 10;
         float zoneW = panelX - 10;
-        K = Math.max(14f, Math.min(zoneW / 12.2f, height / 8.6f));
+        K = Math.max(14f, Math.min(zoneW / 13.4f, height / 8.6f));
         cx = zoneW / 2f + 2f;
         cy = height * 0.60f;
         F = K * D;
