@@ -5,7 +5,6 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
-import net.minecraft.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.data.DataTracker;
@@ -58,7 +57,6 @@ public abstract class BioBase extends ZombieEntity {
     @Override
     protected void initGoals() {
         goalSelector.add(0, new SwimGoal(this));
-        if (opensDoors()) goalSelector.add(1, new OpenDoorGoal(this, false));
         goalSelector.add(9, new LookAroundGoal(this));
     }
 
@@ -94,6 +92,24 @@ public abstract class BioBase extends ZombieEntity {
         brain();
         if (lureable() && !holdsStill()) NoiseLureSystem.redirect(this);
         detectStuck();
+        if (opensDoors() && age % 5 == 0 && !getNavigation().isIdle()) openDoorAhead();
+    }
+
+    /** Opens an ordinary closed door right in front of the organism (iron doors stay shut). */
+    private void openDoorAhead() {
+        Vec3d f = getRotationVec(1f).multiply(1, 0, 1);
+        if (f.lengthSquared() < 0.01) return;
+        f = f.normalize();
+        for (int dy = 0; dy <= 1; dy++) {
+            BlockPos p = BlockPos.ofFloored(getX() + f.x * 0.9, getY() + dy, getZ() + f.z * 0.9);
+            BlockState s = getWorld().getBlockState(p);
+            if (s.getBlock() instanceof DoorBlock && s.getBlock() != net.minecraft.block.Blocks.IRON_DOOR
+                    && s.contains(DoorBlock.OPEN) && !s.get(DoorBlock.OPEN)) {
+                getWorld().setBlockState(p, s.with(DoorBlock.OPEN, true), 10);
+                getWorld().playSound(null, p, net.minecraft.sound.SoundEvents.BLOCK_WOODEN_DOOR_OPEN, net.minecraft.sound.SoundCategory.HOSTILE, 0.8f, 0.9f);
+                return;
+            }
+        }
     }
 
     /** The organism's decision logic. Runs on the server every tick. */
