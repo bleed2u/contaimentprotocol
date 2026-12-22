@@ -27,6 +27,7 @@ public final class Viewmodel {
     private static float yawLag, pitchLag, lastYaw, lastPitch, sprint, move, phase, time;
     private static boolean init;
     private static float equipT = 1f;
+    private static boolean channel;
     private static net.minecraft.item.Item lastHeld;
 
     private Viewmodel() {}
@@ -46,7 +47,14 @@ public final class Viewmodel {
         });
     }
 
+    private static boolean timed(ItemStack s) {
+        return s.getItem() instanceof ru.containmentprotocol.item.TimedUseItem
+                || s.getItem() instanceof ru.containmentprotocol.item.TimedMaskItem
+                || s.getItem() instanceof ru.containmentprotocol.item.FacilityDocumentItem;
+    }
+
     private static void startItem(ItemStack s) {
+        if (timed(s)) return;               // timed items follow the real use progress instead
         if (useT >= 0f && useT < 0.35f) return;
         useStack = s; press = false; useT = 0f;
         useDur = s.isOf(ModItems.SUPPRESSION_DEVICE) ? 0.7f : s.isOf(ModItems.MEDKIT) ? 0.9f
@@ -93,7 +101,13 @@ public final class Viewmodel {
         net.minecraft.item.Item held = p.getMainHandStack().getItem();
         if (held != lastHeld) { lastHeld = held; equipT = 0f; }
         if (equipT < 1f) equipT = Math.min(1f, equipT + dt / 0.38f);
-        if (useT >= 0f) { useT += dt / useDur; if (useT >= 1f) useT = -1f; }
+        if (p.isUsingItem() && timed(p.getActiveItem())) {
+            ItemStack a = p.getActiveItem();
+            int max = Math.max(1, a.getMaxUseTime());
+            useStack = a; press = false; channel = true; useDur = max / 20f;
+            useT = MathHelper.clamp((max - p.getItemUseTimeLeft()) / (float) max, 0f, 0.999f);
+        } else if (channel) { channel = false; useT = -1f; }
+        else if (useT >= 0f) { useT += dt / useDur; if (useT >= 1f) useT = -1f; }
     }
 
     /** Applies sway + use animation to the view-model matrix of the main hand. */
@@ -168,8 +182,11 @@ public final class Viewmodel {
             m.translate(0, -0.15 * s, -0.1 * s);
             m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(35f * s));
         } else if (st.isOf(ModItems.SUPPRESSION_DEVICE)) {
-            m.translate(0, 0, 0.12 * snap);
-            m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-14f * snap));
+            // aim (raise and brace), then the recoil kick at the end of the channel
+            float aim = ease(Math.min(1f, t / 0.7f));
+            float kick = t > 0.9f ? (t - 0.9f) / 0.1f : 0f;
+            m.translate(0, 0.03 * aim, -0.05 * aim + 0.12 * kick);
+            m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-8f * aim - 10f * kick));
         } else if (st.isOf(ModItems.REINFORCED_CONTAINER)) {
             m.translate(0, -0.05 * s, -0.05 * s);
             m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(20f * MathHelper.sin(t * (float) Math.PI * 2f)));
