@@ -42,6 +42,8 @@ public class ProtocolState extends PersistentState {
     private final Map<String, Integer> upgrades = new HashMap<>();
     private final Map<String, String> statNames = new HashMap<>();
     private final Map<String, int[]> stats = new HashMap<>();   // downs, revives, deaths
+    private final Set<String> studied = new HashSet<>();
+    private String researchRequest = "";
     private String contractSample = "";
     private int contractCount = 0;
     private int contractReward = 0;
@@ -101,6 +103,12 @@ public class ProtocolState extends PersistentState {
         stats.forEach((k, v) -> out.add(statNames.getOrDefault(k, k) + ": ранен " + v[0] + ", спас " + v[1] + ", погиб " + v[2]));
         return out;
     }
+    public boolean isStudied(String id) { return studied.contains(id); }
+    public boolean markStudied(String id) { boolean n = studied.add(id); if (n) markDirty(); return n; }
+    public int studiedCount() { return (int) studied.stream().filter(x -> !x.equals("unknown")).count(); }
+    public void setResearchRequest(String id) { researchRequest = id; markDirty(); }
+    /** Story stage of the base: grows with finished expeditions. */
+    public int baseStage() { return Math.min(5, Math.max(1, expeditionNumber - (phase.isActive() ? 1 : 0))); }
     public boolean hasContract() { return !contractSample.isEmpty(); }
     public boolean isContractForced() { return contractForced; }
     public String getContractSample() { return contractSample; }
@@ -119,10 +127,12 @@ public class ProtocolState extends PersistentState {
     private void rollContract() {
         String[] pool = {"tissue", "blood", "parasite", "organ"};
         int max = Math.min(pool.length, 1 + expeditionNumber);
-        contractSample = pool[(int) (Math.random() * max)];
+        boolean research = !researchRequest.isEmpty() && SampleRegistry.get(researchRequest) != null;
+        contractSample = research ? researchRequest : pool[(int) (Math.random() * max)];
+        researchRequest = "";
         SampleRegistry.SampleType t = SampleRegistry.get(contractSample);
         contractCount = lastQuotaMissed ? 3 : 2;
-        contractReward = (t == null ? 100 : t.value()) * contractCount / 2;
+        contractReward = (t == null ? 100 : t.value()) * contractCount / (research ? 1 : 2);
         contractForced = lastQuotaMissed;
     }
     public boolean wasLastQuotaMissed() { return lastQuotaMissed; }
@@ -407,6 +417,10 @@ public class ProtocolState extends PersistentState {
         NbtCompound stNbt = new NbtCompound();
         stats.forEach((k, v) -> { stNbt.putIntArray(k, v); stNbt.putString("n_" + k, statNames.getOrDefault(k, k)); });
         nbt.put("Stats", stNbt);
+        nbt.putString("ResearchRequest", researchRequest);
+        net.minecraft.nbt.NbtList studiedList = new net.minecraft.nbt.NbtList();
+        for (String x : studied) studiedList.add(net.minecraft.nbt.NbtString.of(x));
+        nbt.put("Studied", studiedList);
         nbt.putString("ContractSample", contractSample);
         nbt.putInt("ContractCount", contractCount);
         nbt.putInt("ContractReward", contractReward);
@@ -454,6 +468,9 @@ public class ProtocolState extends PersistentState {
             int[] v = stN.getIntArray(k);
             if (v.length == 3) { state.stats.put(k, v); state.statNames.put(k, stN.getString("n_" + k)); }
         }
+        state.researchRequest = nbt.getString("ResearchRequest");
+        net.minecraft.nbt.NbtList sl = nbt.getList("Studied", 8);
+        for (int i = 0; i < sl.size(); i++) state.studied.add(sl.getString(i));
         state.contractSample = nbt.getString("ContractSample");
         state.contractCount = nbt.getInt("ContractCount");
         state.contractReward = nbt.getInt("ContractReward");

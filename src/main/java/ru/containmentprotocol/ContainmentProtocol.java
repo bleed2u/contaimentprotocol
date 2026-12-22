@@ -100,6 +100,7 @@ public class ContainmentProtocol implements ModInitializer {
             boolean extractionComplete = state.tickExpedition();
             if (extractionComplete) {
                 state.completeExtraction();
+                ru.containmentprotocol.expedition.LabSystem.onReturn(server, state);
             }
         }
     }

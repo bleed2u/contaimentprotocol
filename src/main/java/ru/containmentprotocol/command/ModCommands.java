@@ -112,6 +112,7 @@ public final class ModCommands {
 
         dispatcher.register(root);
         ru.containmentprotocol.expedition.EndingSystem.register(dispatcher);
+        ru.containmentprotocol.expedition.LabSystem.register(dispatcher);
         dispatcher.register(CommandManager.literal("base")
                 .then(CommandManager.literal("stats").executes(c -> {
                     ProtocolState st = ProtocolState.get(c.getSource().getServer());
