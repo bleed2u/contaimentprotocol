@@ -39,6 +39,9 @@ public class ProtocolState extends PersistentState {
     private boolean lastQuotaMissed = false;
     private String codeWord = "";
     // Contracts: a bonus job per expedition; forced by the organisation after a missed quota.
+    private final Map<String, Integer> upgrades = new HashMap<>();
+    private final Map<String, String> statNames = new HashMap<>();
+    private final Map<String, int[]> stats = new HashMap<>();   // downs, revives, deaths
     private String contractSample = "";
     private int contractCount = 0;
     private int contractReward = 0;
@@ -86,6 +89,18 @@ public class ProtocolState extends PersistentState {
         return expedition <= QUOTA_TABLE.length ? QUOTA_TABLE[expedition - 1] : QUOTA_TABLE[QUOTA_TABLE.length - 1] + 3000 * (expedition - QUOTA_TABLE.length);
     }
     public String getCodeWord() { return codeWord; }
+    public int upgradeLevel(String id) { return upgrades.getOrDefault(id, 0); }
+    public void setUpgradeLevel(String id, int level) { upgrades.put(id, level); markDirty(); }
+    public void bumpStat(java.util.UUID id, String name, int idx) {
+        stats.computeIfAbsent(id.toString(), k -> new int[3])[idx]++;
+        statNames.put(id.toString(), name);
+        markDirty();
+    }
+    public java.util.List<String> statLines() {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        stats.forEach((k, v) -> out.add(statNames.getOrDefault(k, k) + ": ранен " + v[0] + ", спас " + v[1] + ", погиб " + v[2]));
+        return out;
+    }
     public boolean hasContract() { return !contractSample.isEmpty(); }
     public boolean isContractForced() { return contractForced; }
     public String getContractSample() { return contractSample; }
@@ -386,6 +401,12 @@ public class ProtocolState extends PersistentState {
         nbt.putBoolean("QuotaAuto", quotaAuto);
         nbt.putBoolean("LastQuotaMissed", lastQuotaMissed);
         nbt.putString("CodeWord", codeWord);
+        NbtCompound upNbt = new NbtCompound();
+        upgrades.forEach(upNbt::putInt);
+        nbt.put("Upgrades", upNbt);
+        NbtCompound stNbt = new NbtCompound();
+        stats.forEach((k, v) -> { stNbt.putIntArray(k, v); stNbt.putString("n_" + k, statNames.getOrDefault(k, k)); });
+        nbt.put("Stats", stNbt);
         nbt.putString("ContractSample", contractSample);
         nbt.putInt("ContractCount", contractCount);
         nbt.putInt("ContractReward", contractReward);
@@ -425,6 +446,14 @@ public class ProtocolState extends PersistentState {
         state.quotaAuto = !nbt.contains("QuotaAuto") || nbt.getBoolean("QuotaAuto");
         state.lastQuotaMissed = nbt.getBoolean("LastQuotaMissed");
         state.codeWord = nbt.getString("CodeWord");
+        NbtCompound upN = nbt.getCompound("Upgrades");
+        for (String k : upN.getKeys()) state.upgrades.put(k, upN.getInt(k));
+        NbtCompound stN = nbt.getCompound("Stats");
+        for (String k : stN.getKeys()) {
+            if (k.startsWith("n_")) continue;
+            int[] v = stN.getIntArray(k);
+            if (v.length == 3) { state.stats.put(k, v); state.statNames.put(k, stN.getString("n_" + k)); }
+        }
         state.contractSample = nbt.getString("ContractSample");
         state.contractCount = nbt.getInt("ContractCount");
         state.contractReward = nbt.getInt("ContractReward");

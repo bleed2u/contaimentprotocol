@@ -75,8 +75,9 @@ public final class CarrySystem {
                 else if (s.isOf(ModItems.SAMPLE_INFECTED_CORE)) { heavy += s.getCount(); if (!packed(s)) unpackedCore = true; }
                 else if (s.isOf(ModItems.SAMPLE_PARASITE) && !packed(s)) unpackedParasite = true;
             }
-            if (heavy > 0) {
-                p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 50, Math.min(2, (heavy - 1) / 2), true, false));
+            int slow = Math.min(2, (heavy - 1) / 2) - ProtocolState.get(server).upgradeLevel("carry");
+            if (heavy > 0 && slow >= 0) {
+                p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 50, slow, true, false));
             }
             if (unpackedCore) {
                 for (HostileEntity h : p.getServerWorld().getEntitiesByClass(HostileEntity.class,
