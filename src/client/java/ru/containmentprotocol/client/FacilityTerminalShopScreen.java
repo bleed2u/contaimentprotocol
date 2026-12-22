@@ -41,7 +41,7 @@ public final class FacilityTerminalShopScreen extends Screen {
         for (int i = 0; i < NAMES.length; i++) {
             final int index = i;
             int x = left + 14 + (i % 2) * 184;
-            int y = top + 64 + (i / 2) * 31;
+            int y = top + 64 + (i / 2) * 27;
             addDrawableChild(ButtonWidget.builder(
                     Text.literal(NAMES[i] + "  /  $" + PRICES[i]),
                     button -> {
@@ -49,10 +49,17 @@ public final class FacilityTerminalShopScreen extends Screen {
                             send(IDS[index]);
                             balance -= PRICES[index];
                         }
-                    }).dimensions(x, y, 176, 24).build());
+                    }).dimensions(x, y, 176, 22).build());
+        }
+        String[] upNames = {"УЛУЧШ.: СТИМУЛЯТОРЫ", "УЛУЧШ.: ЭКЗОСКЕЛЕТ"};
+        String[] upIds = {"upgrade_bleedout", "upgrade_carry"};
+        for (int u = 0; u < 2; u++) {
+            final String id = upIds[u];
+            addDrawableChild(ButtonWidget.builder(Text.literal(upNames[u] + "  /  от $700"), button -> send(id))
+                    .dimensions(left + 14 + u * 184, top + 64 + 6 * 27, 176, 22).build());
         }
         addDrawableChild(ButtonWidget.builder(Text.literal("НАЗАД К ТЕРМИНАЛУ"),
-                button -> close()).dimensions(left + 14, top + 250, 362, 22).build());
+                button -> close()).dimensions(left + 14, top + 252, 362, 22).build());
     }
 
     private void send(String action) {

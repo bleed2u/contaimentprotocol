@@ -368,7 +368,7 @@ public class ProtocolState extends PersistentState {
                 ? " §8| §eЭВАКУАЦИЯ " + (extractionTicks / 20) + "с" : "";
         return "§c[CONTAINMENT] §f" + phase.id().toUpperCase()
                 + " §8| §6$" + teamMoney + " §8| §eКВОТА $" + quota
-                + " §8| §bГРУЗ $" + getCargoValue()
+                + " §8| §6ГРУЗ $" + getCargoValue()
                 + " §8| §dОБЪЕКТ " + facilityProfile.displayName()
                 + " §8| §4УГРОЗА " + threatLevel + "%"
                 + " §8| " + (facilityPowerOnline ? "§aПИТАНИЕ ON" : "§4ПИТАНИЕ OFF")

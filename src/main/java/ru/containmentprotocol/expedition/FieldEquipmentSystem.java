@@ -37,7 +37,7 @@ public final class FieldEquipmentSystem {
                 }
                 if (!sample.isEmpty()) {
                     sample.getOrCreateNbt().putBoolean("ContainmentPacked", true);
-                    sample.setCustomName(Text.literal("§bЗапечатанный " + (sample.isOf(ModItems.SAMPLE_PARASITE) ? "паразит" : "заражённое ядро")));
+                    sample.setCustomName(Text.literal("§6Запечатанный " + (sample.isOf(ModItems.SAMPLE_PARASITE) ? "паразит" : "заражённое ядро")));
                     stack.decrement(1);
                     ;
                 } else {

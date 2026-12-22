@@ -24,7 +24,7 @@ public class FacilityDocumentItem extends Item {
         ItemStack stack = user.getStackInHand(hand);
         if (!world.isClient && user instanceof ServerPlayerEntity player) {
             player.sendMessage(Text.literal("§8━━━━━━━━━━━━━━━━━━━━━━━━━━━━"), false);
-            player.sendMessage(Text.literal("§b[АРХИВ КОМПЛЕКСА] §f" + title), false);
+            player.sendMessage(Text.literal("§6[АРХИВ КОМПЛЕКСА] §f" + title), false);
             for (String line : lines) {
                 player.sendMessage(Text.literal("§7" + line), false);
             }

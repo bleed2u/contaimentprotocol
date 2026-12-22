@@ -74,6 +74,11 @@ public final class FacilityTerminalSystem {
                     player.getCommandSource().withSilent(), "arsenal buy " + equipment);
             return;
         }
+        if (action.equals("upgrade_bleedout") || action.equals("upgrade_carry")) {
+            server.getCommandManager().executeWithPrefix(player.getCommandSource(), "base upgrade " + action.substring(8));
+            sendSnapshot(player, pos);
+            return;
+        }
         switch (action) {
             case "start" -> {
                 if (state.getPhase().isActive()) {

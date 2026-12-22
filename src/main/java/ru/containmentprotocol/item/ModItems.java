@@ -67,6 +67,32 @@ public final class ModItems {
             "При отключении основного питания аварийные светильники",
             "должны активироваться автоматически. Проверять камеры каждые 10 минут.");
 
+    public static final Item ARCHIVE_03 = registerDocument("archive_03",
+            "Служебная записка №03: запертые камеры",
+            "Журнал замков показывает: камеры БИОС открывались изнутри.",
+            "Команды на открытие поступали с терминала внутри блока содержания.",
+            "Кто-то из сотрудников хотел, чтобы они вышли.");
+    public static final Item ARCHIVE_04 = registerDocument("archive_04",
+            "Протокол ГЕНЕЗИС: искусственные организмы",
+            "Организмы серии BIO не возникли в природе.",
+            "Их конструировали из тканей сотрудников и Первичной культуры.",
+            "Цель проекта в документах скрыта красной полосой.");
+    public static final Item ARCHIVE_05 = registerDocument("archive_05",
+            "Медицинская карта МЕДЕЯ",
+            "Испытуемые: сотрудники смен 11–19. Согласия не оформлялись.",
+            "Носитель сохраняет речь и привычки. Заражение скрывается неделями.",
+            "Рекомендация: не доверять персоналу, прошедшему лечение.");
+    public static final Item ARCHIVE_06 = registerDocument("archive_06",
+            "Скрытый архив: Первичная культура",
+            "Первичная культура — не угроза, а инструмент.",
+            "ЭЙДОС собирает образцы, чтобы вырастить управляемый вариант.",
+            "Комплекс НУЛЬ — не хранилище. Это инкубатор.");
+    public static final Item ARCHIVE_07 = registerDocument("archive_07",
+            "Комплекс НУЛЬ: заметка оператора",
+            "Источник реагирует на шум и свет.",
+            "Если ядро извлечь, ответ последует немедленно.",
+            "Решение о судьбе культуры примет последняя команда.");
+
     public static final ItemGroup ITEM_GROUP = Registry.register(Registries.ITEM_GROUP,
             new Identifier(ContainmentProtocol.MOD_ID, "samples"),
             FabricItemGroup.builder()
@@ -102,6 +128,11 @@ public final class ModItems {
                         entries.add(SAMPLE_PRIMARY_CULTURE);
                         entries.add(SAMPLE_REACTOR);
                         entries.add(RESEARCH_LOG_01);
+                        entries.add(ARCHIVE_03);
+                        entries.add(ARCHIVE_04);
+                        entries.add(ARCHIVE_05);
+                        entries.add(ARCHIVE_06);
+                        entries.add(ARCHIVE_07);
                         entries.add(RESEARCH_LOG_02);
                         entries.add(INCIDENT_REPORT_01);
                         entries.add(SECURITY_MEMO_01);
