@@ -33,6 +33,35 @@ public abstract class BioModel<T extends HostileEntity> extends SinglePartEntity
     @Override
     public ModelPart getPart() { return root; }
 
+    // ---- smoothing: every frame's pose is eased towards from the previous one, so state changes never pop.
+    private final Map<Integer, Map<String, float[]>> history = new HashMap<>();
+    private final Map<Integer, Float> lastAge = new HashMap<>();
+    /** Set by a subclass for deliberately stop-motion / twitchy poses that must not be smoothed. */
+    protected boolean jerky;
+
+    protected abstract void animate(T e, float limb, float dist, float age, float headYaw, float headPitch);
+
+    @Override
+    public final void setAngles(T e, float limb, float dist, float age, float headYaw, float headPitch) {
+        jerky = false;
+        animate(e, limb, dist, age, headYaw, headPitch);
+        if (history.size() > 96) { history.clear(); lastAge.clear(); }
+        float prevAge = lastAge.getOrDefault(e.getId(), age);
+        lastAge.put(e.getId(), age);
+        float dt = MathHelper.clamp(age - prevAge, 0f, 4f) / 20f;           // seconds since the previous frame
+        Map<String, float[]> prev = history.computeIfAbsent(e.getId(), k -> new HashMap<>());
+        float k = jerky || dt <= 0f ? 1f : 1f - (float) Math.exp(-dt * 14f);
+        for (Map.Entry<String, ModelPart> en : parts.entrySet()) {
+            ModelPart p = en.getValue();
+            float[] last = prev.get(en.getKey());
+            float[] cur = {p.pivotX, p.pivotY, p.pivotZ, p.pitch, p.yaw, p.roll};
+            if (last == null || k >= 1f) { prev.put(en.getKey(), cur); continue; }
+            for (int i = 0; i < 6; i++) cur[i] = last[i] + (cur[i] - last[i]) * k;
+            p.pivotX = cur[0]; p.pivotY = cur[1]; p.pivotZ = cur[2]; p.pitch = cur[3]; p.yaw = cur[4]; p.roll = cur[5];
+            prev.put(en.getKey(), cur);
+        }
+    }
+
     protected boolean has(String name) { return parts.containsKey(name); }
 
     /** Restore every animated part to its generated rest pose. */

@@ -34,6 +34,12 @@ public class BioRenderer<T extends HostileEntity, M extends BioModel<T>> extends
             matrices.translate(0.0, entity.getHeight(), 0.0);
             matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees(180f));
         }
+        if (entity.deathTime > 0) {   // collapse: sag and twitch while falling
+            float t = Math.min(entity.deathTime + tickDelta, 20f) / 20f;
+            matrices.scale(1f + 0.12f * t, 1f - 0.3f * t, 1f + 0.12f * t);
+            matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(
+                    net.minecraft.util.math.MathHelper.sin(t * 18f) * 6f * (1f - t)));
+        }
         if (entity.hurtTime > 0) {   // flinch
             matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotationDegrees(
                     net.minecraft.util.math.MathHelper.sin(entity.hurtTime * 1.9f) * 5f));

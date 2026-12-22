@@ -13,12 +13,12 @@ public final class BioModels {
         public Observer(ModelPart root) { super(root, GeneratedModels.BIO_01_PARTS); }
 
         @Override
-        public void setAngles(T e, float limb, float dist, float age, float headYaw, float headPitch) {
+        protected void animate(T e, float limb, float dist, float age, float headYaw, float headPitch) {
             reset();
             int state = st(e);
             boolean frozenState = state == 1;
             float a = limb * 0.5f;
-            if (state == 2) a = Math.round(a * 2f) / 2f;          // jerky, stop-motion gait while bursting
+            if (state == 2) { a = Math.round(a * 2f) / 2f; jerky = true; }          // jerky, stop-motion gait while bursting
             float d = clamp(dist * 1.8f, 0f, 1f);
             if (frozenState) d = 0f;
             boolean moving = dist > 0.03f && !frozenState;
@@ -51,7 +51,7 @@ public final class BioModels {
         public Echo(ModelPart root) { super(root, GeneratedModels.BIO_02_PARTS); }
 
         @Override
-        public void setAngles(T e, float limb, float dist, float age, float headYaw, float headPitch) {
+        protected void animate(T e, float limb, float dist, float age, float headYaw, float headPitch) {
             reset();
             float a = limb * 0.62f;
             float d = clamp(dist * 1.6f, 0f, 1f);
@@ -83,7 +83,7 @@ public final class BioModels {
         public Blind(ModelPart root) { super(root, GeneratedModels.BIO_03_PARTS); }
 
         @Override
-        public void setAngles(T e, float limb, float dist, float age, float headYaw, float headPitch) {
+        protected void animate(T e, float limb, float dist, float age, float headYaw, float headPitch) {
             reset();
             float a = limb * 0.9f;
             float d = clamp(dist * 1.5f, 0f, 1f);
@@ -112,7 +112,7 @@ public final class BioModels {
         public Loader(ModelPart root) { super(root, GeneratedModels.BIO_04_PARTS); }
 
         @Override
-        public void setAngles(T e, float limb, float dist, float age, float headYaw, float headPitch) {
+        protected void animate(T e, float limb, float dist, float age, float headYaw, float headPitch) {
             reset();
             float a = limb * 0.45f;
             float d = clamp(dist * 2.2f, 0f, 1f);
@@ -141,8 +141,9 @@ public final class BioModels {
         private static int state05(HostileEntity e) { return st(e); }
 
         @Override
-        public void setAngles(T e, float limb, float dist, float age, float headYaw, float headPitch) {
+        protected void animate(T e, float limb, float dist, float age, float headYaw, float headPitch) {
             reset();
+            jerky = true;
             boolean moving = dist > 0.03f && st(e) != 0;
             if (moving) {
                 float a = limb * 0.7f;
@@ -174,7 +175,7 @@ public final class BioModels {
         public Incubator(ModelPart root) { super(root, GeneratedModels.BIO_07_PARTS); }
 
         @Override
-        public void setAngles(T e, float limb, float dist, float age, float headYaw, float headPitch) {
+        protected void animate(T e, float limb, float dist, float age, float headYaw, float headPitch) {
             reset();
             float breathe = sin(age * 0.09f);
             move("sac", 0, breathe * 0.6f, 0);
@@ -195,7 +196,7 @@ public final class BioModels {
         public Carrier(ModelPart root) { super(root, GeneratedModels.BIO_08_PARTS); }
 
         @Override
-        public void setAngles(T e, float limb, float dist, float age, float headYaw, float headPitch) {
+        protected void animate(T e, float limb, float dist, float age, float headYaw, float headPitch) {
             reset();
             float a = limb * 0.6662f;
             float d = clamp(dist * 1.6f, 0f, 1f);
@@ -224,7 +225,7 @@ public final class BioModels {
         public Source(ModelPart root) { super(root, GeneratedModels.BIO_09_PARTS); }
 
         @Override
-        public void setAngles(T e, float limb, float dist, float age, float headYaw, float headPitch) {
+        protected void animate(T e, float limb, float dist, float age, float headYaw, float headPitch) {
             reset();
             float rage = e.isAttacking() ? 1.7f : 1f;
             move("mass", 0, sin(age * 0.07f * rage) * 0.8f, 0);
@@ -246,7 +247,7 @@ public final class BioModels {
         public Parasite(ModelPart root) { super(root, GeneratedModels.BIO_PARASITE_PARTS); }
 
         @Override
-        public void setAngles(T e, float limb, float dist, float age, float headYaw, float headPitch) {
+        protected void animate(T e, float limb, float dist, float age, float headYaw, float headPitch) {
             reset();
             float amp = 0.25f + clamp(dist * 3f, 0f, 1f) * 0.45f;
             float speed = 0.5f + clamp(dist * 3f, 0f, 1f) * 0.9f;

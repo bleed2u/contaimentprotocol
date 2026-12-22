@@ -26,6 +26,8 @@ public final class Viewmodel {
 
     private static float yawLag, pitchLag, lastYaw, lastPitch, sprint, move, phase, time;
     private static boolean init;
+    private static float equipT = 1f;
+    private static net.minecraft.item.Item lastHeld;
 
     private Viewmodel() {}
 
@@ -47,7 +49,21 @@ public final class Viewmodel {
     private static void startItem(ItemStack s) {
         if (useT >= 0f && useT < 0.35f) return;
         useStack = s; press = false; useT = 0f;
-        useDur = s.isOf(ModItems.SUPPRESSION_DEVICE) ? 0.7f : s.isOf(ModItems.MEDKIT) ? 0.9f : 0.5f;
+        useDur = s.isOf(ModItems.SUPPRESSION_DEVICE) ? 0.7f : s.isOf(ModItems.MEDKIT) ? 0.9f
+                : s.isOf(ModItems.PROTECTIVE_MASK) ? 0.8f : s.getItem() instanceof ru.containmentprotocol.item.FacilityDocumentItem ? 1.0f
+                : ModItems.getSampleId(s.getItem()) != null ? 0.7f : isCard(s) ? 0.45f : 0.5f;
+    }
+
+    private static boolean isCard(ItemStack s) {
+        return s.isOf(ModItems.ACCESS_CARD_1) || s.isOf(ModItems.ACCESS_CARD_2) || s.isOf(ModItems.ACCESS_CARD_3);
+    }
+
+    private static float ease(float t) { t = MathHelper.clamp(t, 0f, 1f); return t * t * (3f - 2f * t); }
+
+    /** Out-back easing: a small overshoot when an item settles into the hand. */
+    private static float back(float t) {
+        t = MathHelper.clamp(t, 0f, 1f) - 1f;
+        return 1f + t * t * (2.6f * t + 1.6f);
     }
 
     private static void startPress() {
@@ -74,6 +90,9 @@ public final class Viewmodel {
         move = approach(move, p.isOnGround() ? (float) Math.min(1.0, speed / 4.3) : 0.2f, 8f, dt);
         sprint = approach(sprint, p.isSprinting() && speed > 1 ? 1f : 0f, 7f, dt);
         phase += dt * (5.5f + 3f * sprint) * (0.3f + move);
+        net.minecraft.item.Item held = p.getMainHandStack().getItem();
+        if (held != lastHeld) { lastHeld = held; equipT = 0f; }
+        if (equipT < 1f) equipT = Math.min(1f, equipT + dt / 0.38f);
         if (useT >= 0f) { useT += dt / useDur; if (useT >= 1f) useT = -1f; }
     }
 
@@ -90,7 +109,36 @@ public final class Viewmodel {
             m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(14f * sprint));
             m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-8f * sprint));
         }
+        // Equip: the item is raised from below with a slight overshoot.
+        if (equipT < 1f && !item.isEmpty()) {
+            float e = 1f - back(equipT);
+            m.translate(0.04 * e, -0.4 * e, -0.12 * e);
+            m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(45f * e));
+            m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-12f * e));
+        }
+        idle(m, item);
         if (useT >= 0f) pose(m, item);
+    }
+
+    /** Resting hold of each item: breathing, small characteristic motions. */
+    private static void idle(MatrixStack m, ItemStack st) {
+        float br = MathHelper.sin(time * 1.6f);
+        if (st.isOf(ModItems.MOTION_DETECTOR) || st.isOf(ModItems.FIELD_SCANNER)) {
+            m.translate(0, 0.004 * br, 0);
+            m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-6f + 1.2f * br));        // screen tilted towards the eyes
+        } else if (st.isOf(ModItems.FLASHLIGHT)) {
+            m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(time * 0.9f) * 0.8f));
+        } else if (ModItems.getSampleId(st.getItem()) != null) {
+            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MathHelper.sin(time * 0.7f) * 7f));   // vial turning in the fingers
+            m.translate(0, 0.005 * br, 0);
+        } else if (st.getItem() instanceof ru.containmentprotocol.item.FacilityDocumentItem) {
+            m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-14f));
+            m.translate(0, 0.02, 0.02);
+        } else if (st.isOf(ModItems.REINFORCED_CONTAINER)) {
+            m.translate(0, 0.006 * br - 0.01, 0);                                         // heavy, slightly sagging
+        } else if (st.isOf(ModItems.NOISE_LURE)) {
+            m.translate(0, 0.003 * MathHelper.sin(time * 4f), 0);                         // the beacon hums
+        }
     }
 
     private static void pose(MatrixStack m, ItemStack held) {
@@ -125,6 +173,26 @@ public final class Viewmodel {
         } else if (st.isOf(ModItems.REINFORCED_CONTAINER)) {
             m.translate(0, -0.05 * s, -0.05 * s);
             m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(20f * MathHelper.sin(t * (float) Math.PI * 2f)));
+        } else if (st.isOf(ModItems.PROTECTIVE_MASK)) {
+            // raise to the face, hold, lower
+            float up = t < 0.35f ? ease(t / 0.35f) : t < 0.7f ? 1f : 1f - ease((t - 0.7f) / 0.3f);
+            m.translate(-0.05 * up, 0.32 * up, 0.12 * up);
+            m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-55f * up));
+        } else if (st.getItem() instanceof ru.containmentprotocol.item.FacilityDocumentItem) {
+            // lift the page, tilt it into the light, flick
+            float up = t < 0.3f ? ease(t / 0.3f) : t < 0.8f ? 1f : 1f - ease((t - 0.8f) / 0.2f);
+            m.translate(0, 0.1 * up, 0.08 * up);
+            m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-18f * up));
+            m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(6f * MathHelper.sin(t * 9f) * up));
+        } else if (isCard(st)) {
+            // swipe through a reader: forward, sideways, back
+            m.translate(0.14 * MathHelper.sin(t * (float) Math.PI * 2f), 0.02 * s, -0.12 * s);
+            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-25f * MathHelper.sin(t * (float) Math.PI * 2f)));
+        } else if (ModItems.getSampleId(st.getItem()) != null) {
+            // hold the vial up and examine it
+            m.translate(0, 0.07 * s, -0.04 * s);
+            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(360f * ease(t)));
+            m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(14f * s));
         } else {
             m.translate(0, 0.02 * s, -0.08 * s);
             m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-6f * s));
