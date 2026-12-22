@@ -26,7 +26,7 @@ public class FacilityDocumentItem extends Item {
     }
 
     @Override public int getMaxUseTime(ItemStack stack) { return 30; }
-    @Override public net.minecraft.item.UseAction getUseAction(ItemStack stack) { return net.minecraft.item.UseAction.NONE; }
+    @Override public net.minecraft.util.UseAction getUseAction(ItemStack stack) { return net.minecraft.util.UseAction.NONE; }
 
     @Override
     public void usageTick(World world, net.minecraft.entity.LivingEntity user, ItemStack stack, int remaining) {
