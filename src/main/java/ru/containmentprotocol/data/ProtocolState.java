@@ -38,6 +38,12 @@ public class ProtocolState extends PersistentState {
     private boolean quotaAuto = true;
     private boolean lastQuotaMissed = false;
     private String codeWord = "";
+    // Contracts: a bonus job per expedition; forced by the organisation after a missed quota.
+    private String contractSample = "";
+    private int contractCount = 0;
+    private int contractReward = 0;
+    private boolean contractForced = false;
+    private String contractResult = "";
     private String ending = "";
     private FacilityProfile facilityProfile = FacilityProfile.BIOS;
     private final Map<String, Integer> samples = new HashMap<>();
@@ -80,6 +86,30 @@ public class ProtocolState extends PersistentState {
         return expedition <= QUOTA_TABLE.length ? QUOTA_TABLE[expedition - 1] : QUOTA_TABLE[QUOTA_TABLE.length - 1] + 3000 * (expedition - QUOTA_TABLE.length);
     }
     public String getCodeWord() { return codeWord; }
+    public boolean hasContract() { return !contractSample.isEmpty(); }
+    public boolean isContractForced() { return contractForced; }
+    public String getContractSample() { return contractSample; }
+    public int getContractCount() { return contractCount; }
+    public int getContractReward() { return contractReward; }
+    public String getContractResult() { return contractResult; }
+    public int contractProgress() { return samples.getOrDefault(contractSample, 0); }
+    /** Part of the equipment is withheld after a missed quota (expensive items: suppression device, access cards). */
+    public boolean isEquipmentRestricted() { return lastQuotaMissed; }
+    public String contractLine() {
+        if (!hasContract()) return "";
+        SampleRegistry.SampleType t = SampleRegistry.get(contractSample);
+        return (contractForced ? "ПРИНУДИТЕЛЬНЫЙ КОНТРАКТ: " : "КОНТРАКТ: ") + (t == null ? contractSample : t.displayName())
+                + " " + Math.min(contractCount, contractProgress()) + "/" + contractCount + " (+$" + contractReward + ")";
+    }
+    private void rollContract() {
+        String[] pool = {"tissue", "blood", "parasite", "organ"};
+        int max = Math.min(pool.length, 1 + expeditionNumber);
+        contractSample = pool[(int) (Math.random() * max)];
+        SampleRegistry.SampleType t = SampleRegistry.get(contractSample);
+        contractCount = lastQuotaMissed ? 3 : 2;
+        contractReward = (t == null ? 100 : t.value()) * contractCount / 2;
+        contractForced = lastQuotaMissed;
+    }
     public boolean wasLastQuotaMissed() { return lastQuotaMissed; }
     public void startEndingExtraction(int ticks) { if (phase == ExpeditionPhase.EXPLORATION) { phase = ExpeditionPhase.EXTRACTION; extractionTicks = ticks; markDirty(); } }
     public void raiseThreat(int amount) { threatLevel = Math.min(100, threatLevel + amount); markDirty(); }
@@ -164,6 +194,8 @@ public class ProtocolState extends PersistentState {
         if (quotaAuto) quota = quotaFor(expeditionNumber);
         // A missed quota is punished: the next expedition starts with an elevated threat level.
         if (lastQuotaMissed) threatLevel = 15;
+        contractResult = "";
+        rollContract();
         bossDefeated = false;
         ending = "";
         codeWord = CODE_WORDS[(int) (Math.random() * CODE_WORDS.length)];
@@ -211,6 +243,22 @@ public class ProtocolState extends PersistentState {
         lastQuotaMissed = !quotaMet;
         teamMoney += value;
         if (quotaMet) teamMoney += Math.max(100, quota / 10);
+        else {
+            // Penalty for a missed quota.
+            int fine = Math.min(teamMoney, Math.max(100, quota / 10));
+            teamMoney -= fine;
+            contractResult = "Квота не выполнена: штраф $" + fine + ".";
+        }
+        if (hasContract()) {
+            if (contractProgress() >= contractCount) {
+                teamMoney += contractReward;
+                contractResult += " Контракт выполнен: +$" + contractReward + ".";
+            } else if (contractForced) {
+                int fine = Math.min(teamMoney, contractReward / 2);
+                teamMoney -= fine;
+                contractResult += " Принудительный контракт провален: штраф $" + fine + ".";
+            } else contractResult += " Контракт не выполнен.";
+        }
         samples.clear();
         phase = ExpeditionPhase.RESULTS;
         extractionTicks = 0;
@@ -310,6 +358,7 @@ public class ProtocolState extends PersistentState {
                 + " §8| §4УГРОЗА " + threatLevel + "%"
                 + " §8| " + (facilityPowerOnline ? "§aПИТАНИЕ ON" : "§4ПИТАНИЕ OFF")
                 + " §8| " + (facilityLockdown ? "§4БЛОКИРОВКА ON" : "§7БЛОКИРОВКА OFF")
+                + (hasContract() ? " §8| §6" + contractLine() : "")
                 + (activeMajorEvent.isEmpty() ? "" : " §8| §cСОБЫТИЕ " + activeMajorEvent.toUpperCase()) + suffix;
     }
 
@@ -337,6 +386,11 @@ public class ProtocolState extends PersistentState {
         nbt.putBoolean("QuotaAuto", quotaAuto);
         nbt.putBoolean("LastQuotaMissed", lastQuotaMissed);
         nbt.putString("CodeWord", codeWord);
+        nbt.putString("ContractSample", contractSample);
+        nbt.putInt("ContractCount", contractCount);
+        nbt.putInt("ContractReward", contractReward);
+        nbt.putBoolean("ContractForced", contractForced);
+        nbt.putString("ContractResult", contractResult);
         nbt.putLongArray("LootCrates", lootCrates.stream().mapToLong(Long::longValue).toArray());
         nbt.putLongArray("LootedCrates", lootedCrates.stream().mapToLong(Long::longValue).toArray());
         NbtCompound doorsNbt = new NbtCompound();
@@ -371,6 +425,11 @@ public class ProtocolState extends PersistentState {
         state.quotaAuto = !nbt.contains("QuotaAuto") || nbt.getBoolean("QuotaAuto");
         state.lastQuotaMissed = nbt.getBoolean("LastQuotaMissed");
         state.codeWord = nbt.getString("CodeWord");
+        state.contractSample = nbt.getString("ContractSample");
+        state.contractCount = nbt.getInt("ContractCount");
+        state.contractReward = nbt.getInt("ContractReward");
+        state.contractForced = nbt.getBoolean("ContractForced");
+        state.contractResult = nbt.getString("ContractResult");
         if (nbt.contains("FacilityProfile")) {
             FacilityProfile savedProfile = FacilityProfile.byId(nbt.getString("FacilityProfile"));
             state.facilityProfile = savedProfile == null || !savedProfile.isAvailable() ? FacilityProfile.BIOS : savedProfile;

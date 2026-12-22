@@ -36,6 +36,8 @@ public abstract class BioBase extends ZombieEntity {
     protected static final TrackedData<Integer> VARIANT = DataTracker.registerData(BioBase.class, TrackedDataHandlerRegistry.INTEGER);
 
     protected int stateTicks;
+    private Vec3d alertPos;
+    private int alertTicks;
     protected int attackCooldown;
     private Vec3d stuckPos = Vec3d.ZERO;
     private int stuckTicks;
@@ -80,6 +82,9 @@ public abstract class BioBase extends ZombieEntity {
         onStateChanged(s);
     }
 
+    /** External lure (e.g. an unpacked infected core): head towards the position for a few seconds. */
+    public void alertTo(Vec3d pos) { alertPos = pos; alertTicks = 200; }
+
     protected void onStateChanged(int newState) {}
 
     @Override
@@ -90,7 +95,13 @@ public abstract class BioBase extends ZombieEntity {
         if (attackCooldown > 0) attackCooldown--;
         DownedPlayerAvoidance.tick(this);
         brain();
-        if (lureable() && !holdsStill()) NoiseLureSystem.redirect(this);
+        if (lureable() && !holdsStill()) {
+            NoiseLureSystem.redirect(this);
+            if (alertTicks > 0) {
+                alertTicks--;
+                if (alertPos != null && squaredDistanceTo(alertPos) > 9.0 && bioState() != 2 && !(this instanceof Bio03Entity)) goTo(alertPos, 1.1);
+            }
+        }
         detectStuck();
         if (opensDoors() && age % 5 == 0 && !getNavigation().isIdle()) openDoorAhead();
     }

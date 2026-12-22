@@ -152,6 +152,10 @@ public final class ModCommands {
                 return 0;
             }
         }
+        if (state.isEquipmentRestricted() && price >= 600) {
+            source.sendError(net.minecraft.text.Text.literal("ЭЙДОС: доступ к этому оборудованию закрыт до выполнения квоты."));
+            return 0;
+        }
         if (state.getTeamMoney() < price) {
             ;
             return 0;
