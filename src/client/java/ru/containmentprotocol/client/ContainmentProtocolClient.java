@@ -36,6 +36,7 @@ import ru.containmentprotocol.entity.ModEntities;
 import ru.containmentprotocol.expedition.FacilityTerminalSystem;
 
 public class ContainmentProtocolClient implements ClientModInitializer {
+    private static int lastSel;
     private static final Logger LOGGER = LoggerFactory.getLogger("containment_protocol/client");
     private static KeyBinding operatorKey;
 
@@ -78,11 +79,19 @@ public class ContainmentProtocolClient implements ClientModInitializer {
                     int onlinePlayers = buf.readInt();
                     int[] sampleCounts = new int[6];
                     for (int i = 0; i < sampleCounts.length; i++) sampleCounts[i] = buf.readInt();
-                    client.execute(() -> client.setScreen(new FacilityTerminalScreen(
+                    client.execute(() -> Immersion.open(client, terminalPos, () -> client.setScreen(new FacilityTerminalScreen(
                             terminalPos, phase, facilityProfile, expedition, difficulty, threat, samples, quota,
-                            cargo, balance, extractionSeconds, powerOnline, lockdown, onlinePlayers, sampleCounts)));
+                            cargo, balance, extractionSeconds, powerOnline, lockdown, onlinePlayers, sampleCounts))));
                 });
         EntityModelLayerRegistry.registerModelLayer(ModelLayers.MASK, GeneratedModels::protective_mask);
+        EntityModelLayerRegistry.registerModelLayer(ModelLayers.UNIFORM, () -> ru.containmentprotocol.client.model.GearModels.uniform(false));
+        EntityModelLayerRegistry.registerModelLayer(ModelLayers.UNIFORM_SLIM, () -> ru.containmentprotocol.client.model.GearModels.uniform(true));
+        EntityModelLayerRegistry.registerModelLayer(ModelLayers.BAG, ru.containmentprotocol.client.model.GearModels::bag);
+        net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
+            if (renderer instanceof net.minecraft.client.render.entity.PlayerEntityRenderer pr) {
+                helper.register(new ru.containmentprotocol.client.render.UniformFeature(pr));
+            }
+        });
         ArmorRenderer.register(new MaskArmorRenderer(), ModItems.PROTECTIVE_MASK);
         HudRenderer.register();
         operatorKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -97,6 +106,8 @@ public class ContainmentProtocolClient implements ClientModInitializer {
                 if (client.player != null) ClientPlayNetworking.send(OperatorPanelSystem.OPEN_REQUEST, PacketByteBufs.create());
             }
         });
+        CameraMotion.register();
+        Viewmodel.register();
         ItemAnimations.register();
         ItemInfo.register();
         ClientPlayNetworking.registerGlobalReceiver(HudSyncSystem.HUD_SYNC,
@@ -105,10 +116,17 @@ public class ContainmentProtocolClient implements ClientModInitializer {
                 });
         // Replace the vanilla survival inventory by the tactical one.
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            // three hand slots: the selected hotbar slot stays within 0..2 (scrolling wraps around)
+            if (client.player != null && !client.player.isCreative() && !client.player.isSpectator()) {
+                var inv = client.player.getInventory();
+                if (inv.selectedSlot > 2) inv.selectedSlot = lastSel == 0 ? 2 : 0;
+                lastSel = inv.selectedSlot;
+            }
             if (client.player != null && client.currentScreen != null
                     && client.currentScreen.getClass() == InventoryScreen.class
                     && !client.player.isCreative() && !client.player.isSpectator()) {
-                client.setScreen(new TacticalInventoryScreen(client.player));
+                client.setScreen(null);
+                BagAnimation.open(client);
             }
         });
         LOGGER.info("CONTAINMENT PROTOCOL client initialized.");

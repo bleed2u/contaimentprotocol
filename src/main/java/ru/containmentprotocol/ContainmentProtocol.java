@@ -51,13 +51,18 @@ public class ContainmentProtocol implements ModInitializer {
         FieldEquipmentSystem.register();
         PlayerInjurySystem.register();
         NoiseLureSystem.register();
+        ru.containmentprotocol.expedition.VisitMemory.register();
+        ru.containmentprotocol.world.ExpeditionFlow.register();
         GenesisPurificationSystem.register();
         FlashlightSystem.register();
         HudSyncSystem.register();
         ru.containmentprotocol.operator.OperatorPanelSystem.register();
+        ru.containmentprotocol.inventory.GridRules.register();
         ru.containmentprotocol.expedition.CarrySystem.register();
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
-                ModCommands.register(dispatcher));
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+            ModCommands.register(dispatcher);
+            ru.containmentprotocol.world.ExpeditionFlow.registerCommands(dispatcher);
+        });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             ProtocolState state = ProtocolState.get(server);
             LOGGER.info("CONTAINMENT PROTOCOL initialized. Phase: {}", state.getPhase().id());
@@ -90,6 +95,7 @@ public class ContainmentProtocol implements ModInitializer {
             }
             if (hasParticipants && !hasLivingParticipant) {
                 state.failExpedition();
+                ru.containmentprotocol.world.ExpeditionFlow.onWipe(server);
                 return;
             }
         }
@@ -97,7 +103,7 @@ public class ContainmentProtocol implements ModInitializer {
         if (state.getPhase().isActive()) {
             boolean extractionComplete = state.tickExpedition();
             if (extractionComplete) {
-                state.completeExtraction();
+                ru.containmentprotocol.world.ExpeditionFlow.onExtractionEnd(server, state);
             }
         }
     }

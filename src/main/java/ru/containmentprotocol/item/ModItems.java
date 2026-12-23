@@ -13,6 +13,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import ru.containmentprotocol.ContainmentProtocol;
 import ru.containmentprotocol.block.ModBlocks;
+import ru.containmentprotocol.expedition.FieldEquipmentSystem;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -34,14 +35,18 @@ public final class ModItems {
     public static final Item FLASHLIGHT = Registry.register(Registries.ITEM,
             new Identifier(ContainmentProtocol.MOD_ID, "flashlight"),
             new Item(new Item.Settings().maxCount(1).maxDamage(FLASHLIGHT_CHARGE)));
-    public static final Item MEDKIT = registerEquipment("medkit");
-    public static final Item MOTION_DETECTOR = registerEquipment("motion_detector");
-    public static final Item SUPPRESSION_DEVICE = registerEquipment("suppression_device");
+    public static final Item MEDKIT = registerTimed("medkit", 60, FieldEquipmentSystem::canMedkit,
+            FieldEquipmentSystem::useMedkit, net.minecraft.sound.SoundEvents.ITEM_BOTTLE_FILL, 1.2f);
+    public static final Item MOTION_DETECTOR = registerTimed("motion_detector", 25, FieldEquipmentSystem::canScan,
+            FieldEquipmentSystem::useScan, net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_HAT.value(), 1.4f);
+    public static final Item SUPPRESSION_DEVICE = registerTimed("suppression_device", 20, (w, p, s) -> true,
+            FieldEquipmentSystem::useSuppression, net.minecraft.sound.SoundEvents.BLOCK_BEACON_POWER_SELECT, 0.8f);
     public static final Item NOISE_LURE = registerEquipment("noise_lure");
-    public static final Item REINFORCED_CONTAINER = registerEquipment("reinforced_container");
+    public static final Item REINFORCED_CONTAINER = registerTimed("reinforced_container", 40, FieldEquipmentSystem::canPack,
+            FieldEquipmentSystem::usePack, net.minecraft.sound.SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, 0.7f);
     public static final Item PROTECTIVE_MASK = Registry.register(Registries.ITEM,
             new Identifier(ContainmentProtocol.MOD_ID, "protective_mask"),
-            new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET, new Item.Settings().maxCount(1)));
+            new TimedMaskItem(ArmorMaterials.IRON, new Item.Settings().maxCount(1)));
     public static final Item FIELD_SCANNER = Registry.register(Registries.ITEM,
             new Identifier(ContainmentProtocol.MOD_ID, "field_scanner"),
             new Item(new Item.Settings().maxCount(1)));
@@ -66,6 +71,32 @@ public final class ModItems {
             "Карты доступа не передавать посторонним.",
             "При отключении основного питания аварийные светильники",
             "должны активироваться автоматически. Проверять камеры каждые 10 минут.");
+
+    public static final Item ARCHIVE_03 = registerDocument("archive_03",
+            "Служебная записка №03: запертые камеры",
+            "Журнал замков показывает: камеры БИОС открывались изнутри.",
+            "Команды на открытие поступали с терминала внутри блока содержания.",
+            "Кто-то из сотрудников хотел, чтобы они вышли.");
+    public static final Item ARCHIVE_04 = registerDocument("archive_04",
+            "Протокол ГЕНЕЗИС: искусственные организмы",
+            "Организмы серии BIO не возникли в природе.",
+            "Их конструировали из тканей сотрудников и Первичной культуры.",
+            "Цель проекта в документах скрыта красной полосой.");
+    public static final Item ARCHIVE_05 = registerDocument("archive_05",
+            "Медицинская карта МЕДЕЯ",
+            "Испытуемые: сотрудники смен 11–19. Согласия не оформлялись.",
+            "Носитель сохраняет речь и привычки. Заражение скрывается неделями.",
+            "Рекомендация: не доверять персоналу, прошедшему лечение.");
+    public static final Item ARCHIVE_06 = registerDocument("archive_06",
+            "Скрытый архив: Первичная культура",
+            "Первичная культура — не угроза, а инструмент.",
+            "ЭЙДОС собирает образцы, чтобы вырастить управляемый вариант.",
+            "Комплекс НУЛЬ — не хранилище. Это инкубатор.");
+    public static final Item ARCHIVE_07 = registerDocument("archive_07",
+            "Комплекс НУЛЬ: заметка оператора",
+            "Источник реагирует на шум и свет.",
+            "Если ядро извлечь, ответ последует немедленно.",
+            "Решение о судьбе культуры примет последняя команда.");
 
     public static final ItemGroup ITEM_GROUP = Registry.register(Registries.ITEM_GROUP,
             new Identifier(ContainmentProtocol.MOD_ID, "samples"),
@@ -102,12 +133,23 @@ public final class ModItems {
                         entries.add(SAMPLE_PRIMARY_CULTURE);
                         entries.add(SAMPLE_REACTOR);
                         entries.add(RESEARCH_LOG_01);
+                        entries.add(ARCHIVE_03);
+                        entries.add(ARCHIVE_04);
+                        entries.add(ARCHIVE_05);
+                        entries.add(ARCHIVE_06);
+                        entries.add(ARCHIVE_07);
                         entries.add(RESEARCH_LOG_02);
                         entries.add(INCIDENT_REPORT_01);
                         entries.add(SECURITY_MEMO_01);
                     }).build());
 
     private ModItems() {}
+
+    private static Item registerTimed(String id, int ticks, TimedUseItem.Check check, TimedUseItem.Effect effect,
+                                      net.minecraft.sound.SoundEvent loop, float pitch) {
+        return Registry.register(Registries.ITEM, new Identifier(ContainmentProtocol.MOD_ID, id),
+                new TimedUseItem(new Item.Settings().maxCount(1), ticks, check, effect, loop, pitch));
+    }
 
     private static Item registerEquipment(String id) {
         return Registry.register(Registries.ITEM,

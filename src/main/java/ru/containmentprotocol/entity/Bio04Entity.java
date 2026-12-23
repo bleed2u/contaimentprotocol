@@ -1,100 +1,132 @@
 package ru.containmentprotocol.entity;
 
-import net.minecraft.entity.Entity;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.thrown.SnowballEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import net.minecraft.block.Blocks;
 import ru.containmentprotocol.expedition.DownedPlayerAvoidance;
-import ru.containmentprotocol.expedition.NoiseLureSystem;
 
-/** BIO-04 "Грузчик": slow, sound-reactive heavy mutant. */
-public class Bio04Entity extends ZombieEntity {
-    private int doorBreakTicks;
-    private int throwCooldown = 100;
+/**
+ * BIO-04 "Грузчик". Slowly patrols large rooms, investigates noise, smashes weak (wooden) doors and throws debris.
+ * Starts a chase only after it actually sees somebody.
+ */
+public class Bio04Entity extends BioBase {
+    public static final int PATROL = 0, INVESTIGATE = 1, CHASE = 2, THROW = 3, SMASH = 4;
+    private Vec3d noise;
+    private int noiseAge;
+    private int throwCooldown = 60;
+    private int smash;
+    private int loseSight;
 
-    public Bio04Entity(EntityType<? extends ZombieEntity> type, World world) {
-        super(type, world);
-        setCanPickUpLoot(false);
+    public Bio04Entity(EntityType<? extends ZombieEntity> type, World world) { super(type, world); }
+
+    private boolean sees(PlayerEntity p) {
+        Vec3d to = p.getEyePos().subtract(getEyePos());
+        double d = to.length();
+        if (d > 26.0 || d < 0.01) return d < 0.01;
+        if (getRotationVec(1f).dotProduct(to.normalize()) < 0.2) return false;
+        return clearLine(getWorld(), getEyePos(), p.getEyePos(), this);
     }
 
     @Override
-    protected boolean burnsInDaylight() { return false; }
-
-    @Override
-    public void tick() {
-        super.tick();
-        if (getWorld().isClient || !isAlive()) return;
-
-        DownedPlayerAvoidance.tick(this);
-        NoiseLureSystem.redirect(this);
-
+    protected void brain() {
         if (throwCooldown > 0) throwCooldown--;
-        if (age % 5 == 0) {
-            PlayerEntity soundSource = getWorld().getPlayers().stream()
-                    .filter(p -> p.isAlive() && !p.isSpectator()
-                            && !DownedPlayerAvoidance.shouldAvoid(this, p))
-                    .filter(p -> squaredDistanceTo(p) <= 22.0 * 22.0)
-                    .filter(p -> p.getVelocity().horizontalLengthSquared() > 0.012
-                            || p.isSprinting() || p.isOnGround() && p.getVelocity().y < -0.08)
-                    .min((a, b) -> Double.compare(squaredDistanceTo(a), squaredDistanceTo(b)))
-                    .orElse(null);
-            if (soundSource != null) setTarget(soundSource);
+        if (noiseAge > 0 && --noiseAge == 0) noise = null;
+
+        PlayerEntity seen = null;
+        for (PlayerEntity p : employees(26.0)) if (sees(p)) { seen = p; break; }
+        if (seen == null) {
+            for (PlayerEntity p : employees(30.0)) if (hears(p)) { noise = p.getPos(); noiseAge = 200; break; }
+            Vec3d item = droppedItemNoise(20.0);
+            if (item != null) { noise = item; noiseAge = 200; }
         }
 
-        PlayerEntity target = getTarget() instanceof PlayerEntity p ? p : null;
-        if (target != null && target.isAlive() && !DownedPlayerAvoidance.shouldAvoid(this, target)) {
-            tryBreakWeakDoor(target);
-            if (squaredDistanceTo(target) >= 36.0 && squaredDistanceTo(target) <= 18.0 * 18.0
-                    && throwCooldown <= 0) {
-                throwDebris(target);
-                throwCooldown = 100;
+        if (seen != null) {
+            loseSight = 100;
+        } else if (loseSight > 0) loseSight--;
+
+        if (seen != null || (loseSight > 0 && bioState() == CHASE)) {
+            PlayerEntity t = seen != null ? seen : nearestEmployee(26.0);
+            if (t == null) { setBioState(PATROL); return; }
+            double d = Math.sqrt(squaredDistanceTo(t));
+            if (d > 5.0 && d < 15.0 && throwCooldown <= 0 && seen != null && random.nextInt(25) == 0) {
+                setBioState(THROW);
+                throwDebris(t);
+                throwCooldown = 110 + random.nextInt(60);
+                return;
             }
-        } else {
-            doorBreakTicks = 0;
-        }
-    }
-
-    private void tryBreakWeakDoor(PlayerEntity target) {
-        Vec3d direction = target.getPos().subtract(getPos()).normalize();
-        BlockPos doorPos = getBlockPos().add((int)Math.round(direction.x), 0,
-                (int)Math.round(direction.z));
-        var state = getWorld().getBlockState(doorPos);
-        boolean weakDoor = state.isOf(Blocks.OAK_DOOR) || state.isOf(Blocks.SPRUCE_DOOR)
-                || state.isOf(Blocks.BIRCH_DOOR) || state.isOf(Blocks.JUNGLE_DOOR)
-                || state.isOf(Blocks.ACACIA_DOOR) || state.isOf(Blocks.DARK_OAK_DOOR);
-        if (!weakDoor) {
-            doorBreakTicks = 0;
+            setBioState(CHASE);
+            goTo(t.getPos(), 1.5);
+            meleeIfClose(t, 2.6, 24);
+            breakDoorsAhead();
             return;
         }
-        doorBreakTicks++;
-        if (doorBreakTicks >= 60 && getWorld() instanceof ServerWorld serverWorld) {
-            serverWorld.breakBlock(doorPos, true, this);
-            doorBreakTicks = 0;
+
+        if (noise != null) {
+            if (squaredDistanceTo(noise) < 3.0 * 3.0) { noise = null; getNavigation().stop(); return; }
+            setBioState(INVESTIGATE);
+            goTo(noise, 1.0);
+            breakDoorsAhead();
+            return;
         }
+
+        setBioState(PATROL);
+        smash = 0;
+        if (getNavigation().isIdle() && age % 80 == 0) {
+            BlockPos p = standableNear(getBlockPos(), 14, 10, 0);
+            if (p != null) goTo(Vec3d.ofBottomCenter(p), 0.7);
+        }
+    }
+
+    private void breakDoorsAhead() {
+        if (age % 5 != 0) return;
+        Vec3d f = getRotationVec(1f).multiply(1, 0, 1).normalize();
+        for (int dy = 0; dy <= 1; dy++) {
+            BlockPos p = BlockPos.ofFloored(getX() + f.x * 1.1, getY() + dy, getZ() + f.z * 1.1);
+            BlockState s = getWorld().getBlockState(p);
+            Block b = s.getBlock();
+            if (isDoor(s) && b != Blocks.IRON_DOOR) {   // only weak (wooden) doors
+                if (++smash >= 8) {
+                    getWorld().breakBlock(p, false, this);
+                    getWorld().playSound(null, p, SoundEvents.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR, SoundCategory.HOSTILE, 1.0f, 0.7f);
+                    smash = 0;
+                } else {
+                    setBioState(SMASH);
+                    getNavigation().stop();
+                    swingHand(net.minecraft.util.Hand.MAIN_HAND);
+                    getWorld().playSound(null, p, SoundEvents.ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR, SoundCategory.HOSTILE, 0.8f, 0.6f);
+                }
+                return;
+            }
+        }
+        smash = 0;
     }
 
     private void throwDebris(PlayerEntity target) {
-        if (!(getWorld() instanceof ServerWorld)) return;
-        SnowballEntity projectile = new SnowballEntity(getWorld(), this);
-        projectile.setItem(new ItemStack(Items.COBBLESTONE));
-        projectile.setPosition(getX(), getBodyY(0.65), getZ());
-        projectile.setVelocity(target.getX() - getX(),
-                target.getBodyY(0.45) - getBodyY(0.65),
-                target.getZ() - getZ(), 1.15f, 3.0f);
-        getWorld().spawnEntity(projectile);
-    }
-
-    @Override
-    public boolean tryAttack(Entity target) {
-        if (DownedPlayerAvoidance.shouldAvoid(this, target)) return false;
-        return super.tryAttack(target);
+        final BioBase self = this;
+        SnowballEntity debris = new SnowballEntity(getWorld(), this) {
+            @Override
+            protected void onEntityHit(EntityHitResult hit) {
+                if (hit.getEntity() == self || DownedPlayerAvoidance.shouldAvoid(self, hit.getEntity())) return;
+                hit.getEntity().damage(getDamageSources().mobProjectile(this, self), 5.0f);
+            }
+        };
+        debris.setItem(new ItemStack(Items.COBBLESTONE));
+        Vec3d to = target.getEyePos().subtract(debris.getPos());
+        debris.setVelocity(to.x, to.y + Math.sqrt(to.x * to.x + to.z * to.z) * 0.18, to.z, 1.3f, 3.0f);
+        getWorld().spawnEntity(debris);
+        swingHand(net.minecraft.util.Hand.MAIN_HAND);
+        getWorld().playSound(null, getBlockPos(), SoundEvents.ENTITY_SNOWBALL_THROW, SoundCategory.HOSTILE, 1.0f, 0.5f);
     }
 }

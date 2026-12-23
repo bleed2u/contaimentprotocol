@@ -11,6 +11,8 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import ru.containmentprotocol.expedition.FacilityTerminalSystem;
 
+import ru.containmentprotocol.client.hud.Ui;
+
 public class FacilityTerminalScreen extends Screen {
     private final BlockPos terminalPos;
     private final String phase;
@@ -65,9 +67,15 @@ public class FacilityTerminalScreen extends Screen {
 
         ButtonWidget shop = ButtonWidget.builder(Text.literal("ОТКРЫТЬ АРСЕНАЛ / МАГАЗИН"),
                 button -> MinecraftClient.getInstance().setScreen(new FacilityTerminalShopScreen(terminalPos, balance)))
-                .dimensions(left + 14, top + 280, 308, 20).build();
+                .dimensions(left + 14, top + 280, 150, 20).build();
         shop.active = !isActivePhase();
         addDrawableChild(shop);
+
+        ButtonWidget profile = ButtonWidget.builder(Text.literal("КОМПЛЕКС: " + facilityProfile.toUpperCase() + " ▶"),
+                button -> sendAction("profile_next"))
+                .dimensions(left + 14 + buttonWidth + gap, top + 280, buttonWidth, 20).build();
+        profile.active = !isActivePhase();
+        addDrawableChild(profile);
 
         ButtonWidget start = ButtonWidget.builder(Text.literal("ЗАПУСТИТЬ ЭКСПЕДИЦИЮ"),
                 button -> sendAction("start"))
@@ -75,10 +83,11 @@ public class FacilityTerminalScreen extends Screen {
         start.active = !isActivePhase();
         addDrawableChild(start);
 
-        ButtonWidget explore = ButtonWidget.builder(Text.literal("НАЧАТЬ ИССЛЕДОВАНИЕ"),
-                button -> sendAction("explore"))
+        boolean results = "results".equals(phase);
+        ButtonWidget explore = ButtonWidget.builder(Text.literal(results ? "СДАТЬ ОБРАЗЦЫ" : "НАЧАТЬ ИССЛЕДОВАНИЕ"),
+                button -> sendAction(results ? "deliver" : "explore"))
                 .dimensions(left + 14 + buttonWidth + gap, top + 304, buttonWidth, 20).build();
-        explore.active = "deployment".equals(phase);
+        explore.active = "deployment".equals(phase) || results;
         addDrawableChild(explore);
 
         ButtonWidget extract = ButtonWidget.builder(Text.literal("НАЧАТЬ ЭВАКУАЦИЮ"),
@@ -120,61 +129,62 @@ public class FacilityTerminalScreen extends Screen {
         renderBackground(context);
         int left = (width - 336) / 2;
         int top = (height - 376) / 2;
-        context.fill(left - 2, top - 2, left + 338, top + 378, 0xFF080B10);
-        context.fill(left, top, left + 336, top + 376, 0xFF151B23);
-        context.fill(left, top, left + 336, top + 3, 0xFFB52B36);
-        context.fill(left + 14, top + 43, left + 322, top + 44, 0xFF39434F);
+        context.fill(left - 2, top - 2, left + 338, top + 378, Ui.BG);
+        context.fill(left, top, left + 336, top + 376, Ui.SURFACE);
+        context.fill(left, top, left + 336, top + 3, Ui.AMBER);
+        context.fill(left + 14, top + 43, left + 322, top + 44, Ui.LINE);
 
-        context.drawTextWithShadow(textRenderer, "CONTAINMENT PROTOCOL", left + 14, top + 12, 0xFFE7E9EC);
+        context.drawTextWithShadow(textRenderer, "CONTAINMENT PROTOCOL", left + 14, top + 12, Ui.WHITE);
         context.drawTextWithShadow(textRenderer, "FACILITY " + facilityProfile.toUpperCase() + "  /  EXPEDITION #" + expedition,
-                left + 14, top + 28, 0xFF9AA6B2);
-        context.drawTextWithShadow(textRenderer, "EXPEDITION STATUS", left + 14, top + 53, 0xFF8F9BA8);
-        context.drawTextWithShadow(textRenderer, phase.replace('_', ' ').toUpperCase(), left + 14, top + 67, 0xFFFFFFFF);
-        context.drawTextWithShadow(textRenderer, "LEVEL  " + difficulty + " / 10", left + 190, top + 67, 0xFFE6C66B);
+                left + 14, top + 28, Ui.GREY);
+        context.drawTextWithShadow(textRenderer, "EXPEDITION STATUS", left + 14, top + 53, Ui.GREY);
+        context.drawTextWithShadow(textRenderer, phase.replace('_', ' ').toUpperCase(), left + 14, top + 67, Ui.WHITE);
+        context.drawTextWithShadow(textRenderer, "LEVEL  " + difficulty + " / 10", left + 190, top + 67, Ui.AMBER);
 
-        context.drawTextWithShadow(textRenderer, "FACILITY POWER", left + 14, top + 91, 0xFF8F9BA8);
+        context.drawTextWithShadow(textRenderer, "FACILITY POWER", left + 14, top + 91, Ui.GREY);
         context.drawTextWithShadow(textRenderer, powerOnline ? "ONLINE" : "OFFLINE", left + 14, top + 105,
-                powerOnline ? 0xFF72D69A : 0xFFFF626B);
+                powerOnline ? Ui.GREEN : Ui.RED);
         context.drawTextWithShadow(textRenderer, "BIOLOGICAL THREAT  " + threat + "%",
-                left + 190, top + 91, 0xFF8F9BA8);
-        context.fill(left + 190, top + 108, left + 322, top + 114, 0xFF303943);
+                left + 190, top + 91, Ui.GREY);
+        context.fill(left + 190, top + 108, left + 322, top + 114, Ui.TRACK);
         int threatWidth = (int)(132 * Math.max(0, Math.min(100, threat)) / 100.0);
         if (threatWidth > 0) context.fill(left + 190, top + 108, left + 190 + threatWidth, top + 114,
-                threat >= 75 ? 0xFFE34B55 : 0xFFC58A45);
+                threat >= 75 ? Ui.RED : Ui.AMBER_DIM);
 
-        context.fill(left + 14, top + 126, left + 322, top + 127, 0xFF39434F);
-        context.drawTextWithShadow(textRenderer, "ОБРАЗЦЫ: " + samples, left + 14, top + 137, 0xFF8F9BA8);
-        context.drawTextWithShadow(textRenderer, "СТОИМОСТЬ ГРУЗА: $" + cargo, left + 112, top + 137, 0xFF72D69A);
-        context.drawTextWithShadow(textRenderer, "КВОТА: $" + quota, left + 244, top + 137, 0xFFE6C66B);
+        context.fill(left + 14, top + 126, left + 322, top + 127, Ui.LINE);
+        context.drawTextWithShadow(textRenderer, "ОБРАЗЦЫ: " + samples, left + 14, top + 137, Ui.GREY);
+        context.drawTextWithShadow(textRenderer, "СТОИМОСТЬ ГРУЗА: $" + cargo, left + 112, top + 137, Ui.GREEN);
+        context.drawTextWithShadow(textRenderer, "КВОТА: $" + quota, left + 244, top + 137, Ui.AMBER);
 
         int quotaProgress = quota <= 0 ? 100 : (int)Math.max(0, Math.min(100, (long)cargo * 100 / quota));
-        context.fill(left + 14, top + 158, left + 322, top + 165, 0xFF303943);
+        context.fill(left + 14, top + 158, left + 322, top + 165, Ui.TRACK);
         int quotaWidth = 308 * quotaProgress / 100;
         if (quotaWidth > 0) context.fill(left + 14, top + 158, left + 14 + quotaWidth, top + 165,
-                quotaProgress >= 100 ? 0xFF72D69A : 0xFFC58A45);
+                quotaProgress >= 100 ? Ui.GREEN : Ui.AMBER_DIM);
         context.drawTextWithShadow(textRenderer, "ВЫПОЛНЕНИЕ КВОТЫ: " + quotaProgress + "%",
-                left + 14, top + 170, 0xFF9AA6B2);
+                left + 14, top + 170, Ui.GREY);
 
-        context.drawTextWithShadow(textRenderer, "БАЛАНС КОМАНДЫ  $" + balance, left + 14, top + 188, 0xFFD8DDE3);
+        context.drawTextWithShadow(textRenderer, "БАЛАНС КОМАНДЫ  $" + balance, left + 14, top + 188, Ui.WHITE);
         context.drawTextWithShadow(textRenderer, "СОТРУДНИКОВ В СЕТИ: " + onlinePlayers,
-                left + 190, top + 188, 0xFF9AA6B2);
+                left + 190, top + 188, Ui.GREY);
         context.drawTextWithShadow(textRenderer, lockdown ? "LOCKDOWN: ACTIVE" : "LOCKDOWN: INACTIVE",
-                left + 14, top + 202, lockdown ? 0xFFFF626B : 0xFF72D69A);
+                left + 14, top + 202, lockdown ? Ui.RED : Ui.GREEN);
         if ("extraction".equalsIgnoreCase(phase))
             context.drawTextWithShadow(textRenderer, "ЭВАКУАЦИЯ: " + extractionSeconds + " сек.",
-                    left + 190, top + 202, 0xFFFF7777);
+                    left + 190, top + 202, Ui.RED);
 
-        context.fill(left + 14, top + 216, left + 322, top + 217, 0xFF39434F);
-        context.drawTextWithShadow(textRenderer, "МАНИФЕСТ ОБРАЗЦОВ", left + 14, top + 222, 0xFF8F9BA8);
+        context.fill(left + 14, top + 216, left + 322, top + 217, Ui.LINE);
+        context.drawTextWithShadow(textRenderer, "МАНИФЕСТ ОБРАЗЦОВ", left + 14, top + 222, Ui.GREY);
         drawManifestLine(context, left + 14, top + 237, "ТКАНЬ", sampleCounts[0], "КРОВЬ", sampleCounts[1]);
         drawManifestLine(context, left + 14, top + 250, "ПАРАЗИТ", sampleCounts[2], "ОРГАН", sampleCounts[3]);
         drawManifestLine(context, left + 14, top + 263, "ИНФИЦИРОВАННОЕ ЯДРО", sampleCounts[4], "КУЛЬТУРА", sampleCounts[5]);
         super.render(context, mouseX, mouseY, delta);
+        Immersion.bootOverlay(context, width, height);
     }
 
     private void drawManifestLine(DrawContext context, int x, int y,
                                   String firstName, int firstCount, String secondName, int secondCount) {
-        context.drawTextWithShadow(textRenderer, firstName + " x" + firstCount, x, y, 0xFFD8DDE3);
-        context.drawTextWithShadow(textRenderer, secondName + " x" + secondCount, x + 164, y, 0xFFD8DDE3);
+        context.drawTextWithShadow(textRenderer, firstName + " x" + firstCount, x, y, Ui.WHITE);
+        context.drawTextWithShadow(textRenderer, secondName + " x" + secondCount, x + 164, y, Ui.WHITE);
     }
 }

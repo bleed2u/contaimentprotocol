@@ -74,12 +74,30 @@ public final class FacilityTerminalSystem {
                     player.getCommandSource().withSilent(), "arsenal buy " + equipment);
             return;
         }
+        if (action.equals("upgrade_bleedout") || action.equals("upgrade_carry")) {
+            server.getCommandManager().executeWithPrefix(player.getCommandSource(), "base upgrade " + action.substring(8));
+            sendSnapshot(player, pos);
+            return;
+        }
+        if (action.equals("profile_next")) {
+            if (!state.getPhase().isActive()) {
+                FacilityProfile[] all = FacilityProfile.values();
+                state.setFacilityProfile(all[(state.getFacilityProfile().ordinal() + 1) % all.length]);
+            }
+            sendSnapshot(player, pos);
+            return;
+        }
+        if (action.equals("deliver")) {
+            ru.containmentprotocol.world.ExpeditionFlow.deliver(server, player);
+            sendSnapshot(player, pos);
+            return;
+        }
         switch (action) {
             case "start" -> {
                 if (state.getPhase().isActive()) {
                     ;
                 } else {
-                    state.startExpedition();
+                    ru.containmentprotocol.world.ExpeditionFlow.launch(server, player);
                     server.getPlayerManager();
                 }
             }
@@ -91,7 +109,7 @@ public final class FacilityTerminalSystem {
             }
             case "extract" -> {
                 if (state.getPhase() == ExpeditionPhase.EXPLORATION) {
-                    int collected = state.collectPlayerInventories(server);
+                    int collected = ru.containmentprotocol.world.ExpeditionFlow.isLevelActive() ? 0 : state.collectPlayerInventories(server);
                     state.beginExtraction();
                     server.getPlayerManager();
                 } else {}

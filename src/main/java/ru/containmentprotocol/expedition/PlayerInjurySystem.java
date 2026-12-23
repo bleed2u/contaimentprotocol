@@ -41,7 +41,8 @@ public final class PlayerInjurySystem {
 
             // A downed employee cannot be killed instantly by follow-up damage.
             if (!DOWNED.containsKey(id)) {
-                DOWNED.put(id, BLEEDOUT_TICKS);
+                DOWNED.put(id, BLEEDOUT_TICKS + 200 * ProtocolState.get(server).upgradeLevel("bleedout"));
+                ProtocolState.get(server).bumpStat(id, player.getName().getString(), 0);
                 player.setSwimming(true);
             }
             player.setHealth(1.0f);
@@ -62,6 +63,7 @@ public final class PlayerInjurySystem {
             if (!ProtocolState.get(rescuer.getServer()).getPhase().isActive()) return ActionResult.PASS;
 
             DOWNED.remove(downedPlayer.getUuid());
+            ProtocolState.get(rescuer.getServer()).bumpStat(rescuer.getUuid(), rescuer.getName().getString(), 1);
             downedPlayer.setHealth(Math.min(8.0f, downedPlayer.getMaxHealth()));
             downedPlayer.setSwimming(false);
             downedPlayer.removeStatusEffect(StatusEffects.SLOWNESS);
@@ -110,6 +112,7 @@ public final class PlayerInjurySystem {
                 UUID id = player.getUuid();
                 iterator.remove();
                 FINAL_DEATHS.add(id);
+                ProtocolState.get(server).bumpStat(id, player.getName().getString(), 2);
                 player.damage(player.getServerWorld().getDamageSources().genericKill(), 1000.0f);
             } else {
                 entry.setValue(remaining);

@@ -28,6 +28,25 @@ public class BioRenderer<T extends HostileEntity, M extends BioModel<T>> extends
     public Identifier getTexture(T entity) { return texture; }
 
     @Override
+    protected void setupTransforms(T entity, MatrixStack matrices, float animationProgress, float bodyYaw, float tickDelta) {
+        super.setupTransforms(entity, matrices, animationProgress, bodyYaw, tickDelta);
+        if (entity instanceof ru.containmentprotocol.entity.Bio07Entity inc && inc.onCeiling()) {
+            matrices.translate(0.0, entity.getHeight(), 0.0);
+            matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees(180f));
+        }
+        if (entity.deathTime > 0) {   // collapse: sag and twitch while falling
+            float t = Math.min(entity.deathTime + tickDelta, 20f) / 20f;
+            matrices.scale(1f + 0.12f * t, 1f - 0.3f * t, 1f + 0.12f * t);
+            matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(
+                    net.minecraft.util.math.MathHelper.sin(t * 18f) * 6f * (1f - t)));
+        }
+        if (entity.hurtTime > 0) {   // flinch
+            matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotationDegrees(
+                    net.minecraft.util.math.MathHelper.sin(entity.hurtTime * 1.9f) * 5f));
+        }
+    }
+
+    @Override
     protected void scale(T entity, MatrixStack matrices, float amount) {
         if (scale != 1.0f) matrices.scale(scale, scale, scale);
     }

@@ -1,5 +1,6 @@
 package ru.containmentprotocol.client;
 
+import ru.containmentprotocol.client.hud.Ui;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.gui.DrawContext;
@@ -9,8 +10,8 @@ import net.minecraft.text.Text;
 import ru.containmentprotocol.operator.OperatorPanelSystem;
 
 public final class OperatorPanelScreen extends Screen {
-    private static final int BG = 0xF0090D12, PANEL = 0xFF151B23, LINE = 0xFF35414D;
-    private static final int AMBER = 0xFFE0AD52, MUTED = 0xFF8B98A5, WHITE = 0xFFE6E9ED;
+    private static final int BG = 0xF0101418, PANEL = Ui.SURFACE, LINE = Ui.LINE;
+    private static final int AMBER = Ui.AMBER, MUTED = Ui.GREY, WHITE = Ui.WHITE;
     private int page = 0;
 
     public OperatorPanelScreen() { super(Text.literal("EIDOS // OPERATOR CONTROL")); }
@@ -95,8 +96,8 @@ public final class OperatorPanelScreen extends Screen {
     public void render(DrawContext c,int mouseX,int mouseY,float delta) {
         renderBackground(c);
         int panelW=Math.min(520,width-32), left=(width-panelW)/2, top=Math.max(28,(height-320)/2);
-        c.fill(0,0,width,height,0x9903070B);
-        c.fill(left-2,top-2,left+panelW+2,top+322,0xFF05080C);
+        c.fill(0,0,width,height,0x99101418);
+        c.fill(left-2,top-2,left+panelW+2,top+322,Ui.BG);
         c.fill(left,top,left+panelW,top+320,BG);
         c.fill(left,top,left+panelW,top+3,AMBER);
         c.fill(left+1,top+31,left+panelW-1,top+32,LINE);

@@ -29,6 +29,11 @@
   "block.containment_protocol.containment_door_3": "Containment Door — Level 3",
   "block.containment_protocol.facility_camera": "Facility Security Camera",
   "block.containment_protocol.emergency_light": "Emergency Light",
+  "item.containment_protocol.archive_03": "Service Memo #03: Locked Cells",
+  "item.containment_protocol.archive_04": "Genesis Protocol: Artificial Organisms",
+  "item.containment_protocol.archive_05": "Medical Record: Medea",
+  "item.containment_protocol.archive_06": "Hidden Archive: Primary Culture",
+  "item.containment_protocol.archive_07": "Complex ZERO: Operator Note",
   "item.containment_protocol.research_log_01": "Research Log #01",
   "item.containment_protocol.research_log_02": "Research Log #02",
   "item.containment_protocol.incident_report_01": "Incident Report #07",
@@ -42,5 +47,7 @@
   "item.containment_protocol.sample_reactor": "Experimental Reactor",
   "entity.containment_protocol.bio_09": "BIO-09 — PRIMARY SOURCE",
   "key.containment_protocol.operator": "Открыть панель оператора (F8)",
-  "category.containment_protocol": "CONTAINMENT PROTOCOL"
+  "category.containment_protocol": "CONTAINMENT PROTOCOL",
+  "key.containment_protocol.lean_left": "Lean left",
+  "key.containment_protocol.lean_right": "Lean right"
 }

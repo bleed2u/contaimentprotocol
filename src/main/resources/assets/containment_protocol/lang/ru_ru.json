@@ -29,6 +29,11 @@
   "block.containment_protocol.containment_door_3": "Защитная дверь — уровень 3",
   "block.containment_protocol.facility_camera": "Камера наблюдения комплекса",
   "block.containment_protocol.emergency_light": "Аварийный светильник",
+  "item.containment_protocol.archive_03": "Служебная записка №03: запертые камеры",
+  "item.containment_protocol.archive_04": "Протокол ГЕНЕЗИС: искусственные организмы",
+  "item.containment_protocol.archive_05": "Медицинская карта МЕДЕЯ",
+  "item.containment_protocol.archive_06": "Скрытый архив: Первичная культура",
+  "item.containment_protocol.archive_07": "Комплекс НУЛЬ: заметка оператора",
   "item.containment_protocol.research_log_01": "Журнал исследователя №01",
   "item.containment_protocol.research_log_02": "Журнал исследователя №02",
   "item.containment_protocol.incident_report_01": "Отчёт об инциденте №07",
@@ -42,5 +47,7 @@
   "item.containment_protocol.sample_reactor": "Экспериментальный реактор",
   "entity.containment_protocol.bio_09": "BIO-09 — ПЕРВОИСТОЧНИК",
   "key.containment_protocol.operator": "Открыть панель оператора (F8)",
-  "category.containment_protocol": "CONTAINMENT PROTOCOL"
+  "category.containment_protocol": "CONTAINMENT PROTOCOL",
+  "key.containment_protocol.lean_left": "Наклон влево",
+  "key.containment_protocol.lean_right": "Наклон вправо"
 }

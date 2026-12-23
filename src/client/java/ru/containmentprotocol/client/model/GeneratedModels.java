@@ -25,19 +25,19 @@ public final class GeneratedModels {
     public static TexturedModelData bio_01() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
-        ModelPartData p0_body = root.addChild("body", ModelPartBuilder.create().uv(64, 16).cuboid(-3F, -3F, -2F, 6F, 3F, 4F).uv(0, 0).cuboid(-3.5F, -14F, -2.2F, 7F, 11F, 4.4F).uv(0, 16).cuboid(-3.9F, -6F, -2.6F, 7.8F, 5F, 5.2F).uv(60, 27).cuboid(-0.6F, -13F, 2.2F, 1.2F, 1.4F, 1.2F).uv(68, 27).cuboid(-0.6F, -10F, 2.2F, 1.2F, 1.4F, 1.2F).uv(76, 27).cuboid(-0.6F, -7F, 2.2F, 1.2F, 1.4F, 1.2F).uv(84, 27).cuboid(-0.6F, -4F, 2.2F, 1.2F, 1.4F, 1.2F), ModelTransform.of(0F, 7F, 0F, 0.38F, 0F, 0F));
-        ModelPartData p1_neck = p0_body.addChild("neck", ModelPartBuilder.create().uv(52, 16).cuboid(-1.2F, -5F, -1.2F, 2.4F, 5F, 2.4F), ModelTransform.of(0F, -14F, 0F, -0.25F, 0F, 0F));
-        ModelPartData p2_head = p1_neck.addChild("head", ModelPartBuilder.create().uv(24, 0).cuboid(-2.6F, -9F, -3F, 5.2F, 9F, 5.6F).uv(20, 27).cuboid(-1.6F, -9.6F, -2F, 3.2F, 1.2F, 3.6F), ModelTransform.pivot(0F, -5F, 0F));
-        ModelPartData p1_arm_l = p0_body.addChild("arm_l", ModelPartBuilder.create().uv(104, 0).cuboid(-1.4F, 0F, -1.4F, 2.8F, 9F, 2.8F), ModelTransform.pivot(5F, -12F, 0F));
+        ModelPartData p0_body = root.addChild("body", ModelPartBuilder.create().uv(0, 27).cuboid(-3F, -3F, -2F, 6F, 3F, 4F).uv(0, 0).cuboid(-3.5F, -14F, -2.2F, 7F, 11F, 4.4F).uv(0, 16).cuboid(-3.9F, -6F, -2.6F, 7.8F, 5F, 5.2F).uv(104, 34).cuboid(-0.6F, -13F, 2.2F, 1.2F, 1.4F, 1.2F).uv(112, 34).cuboid(-0.6F, -10F, 2.2F, 1.2F, 1.4F, 1.2F).uv(120, 34).cuboid(-0.6F, -7F, 2.2F, 1.2F, 1.4F, 1.2F).uv(0, 40).cuboid(-0.6F, -4F, 2.2F, 1.2F, 1.4F, 1.2F).uv(24, 34).cuboid(-4.6F, -12.6F, -1.6F, 1F, 0.9F, 3.4F).uv(34, 34).cuboid(-4.6F, -10.1F, -1.6F, 1F, 0.9F, 3.4F).uv(44, 34).cuboid(-4.6F, -7.6F, -1.6F, 1F, 0.9F, 3.4F).uv(54, 34).cuboid(-4.6F, -5.1F, -1.6F, 1F, 0.9F, 3.4F).uv(64, 34).cuboid(3.6F, -12.6F, -1.6F, 1F, 0.9F, 3.4F).uv(74, 34).cuboid(3.6F, -10.1F, -1.6F, 1F, 0.9F, 3.4F).uv(84, 34).cuboid(3.6F, -7.6F, -1.6F, 1F, 0.9F, 3.4F).uv(94, 34).cuboid(3.6F, -5.1F, -1.6F, 1F, 0.9F, 3.4F).uv(60, 27).cuboid(-3.7F, -9F, -2.5F, 7.4F, 0.8F, 5F).uv(86, 27).cuboid(-3.7F, -5.5F, -2.5F, 7.4F, 0.8F, 5F), ModelTransform.of(0F, 7F, 0F, 0.38F, 0F, 0F));
+        ModelPartData p1_neck = p0_body.addChild("neck", ModelPartBuilder.create().uv(76, 16).cuboid(-1.2F, -5F, -1.2F, 2.4F, 5F, 2.4F), ModelTransform.of(0F, -14F, 0F, -0.25F, 0F, 0F));
+        ModelPartData p2_head = p1_neck.addChild("head", ModelPartBuilder.create().uv(24, 0).cuboid(-2.6F, -9F, -3F, 5.2F, 9F, 5.6F).uv(112, 27).cuboid(-1.6F, -9.6F, -2F, 3.2F, 1.2F, 3.6F), ModelTransform.pivot(0F, -5F, 0F));
+        ModelPartData p1_arm_l = p0_body.addChild("arm_l", ModelPartBuilder.create().uv(104, 0).cuboid(-1.4F, 0F, -1.4F, 2.8F, 9F, 2.8F).uv(88, 16).cuboid(-2.2F, -1.6F, -2.2F, 4.4F, 2.2F, 4.4F), ModelTransform.pivot(5F, -12F, 0F));
         ModelPartData p2_arm_l2 = p1_arm_l.addChild("arm_l2", ModelPartBuilder.create().uv(48, 0).cuboid(-1.2F, 0F, -1.2F, 2.4F, 10F, 2.4F), ModelTransform.pivot(0F, 9F, 0F));
-        ModelPartData p3_arm_l3 = p2_arm_l2.addChild("arm_l3", ModelPartBuilder.create().uv(36, 27).cuboid(-1.3F, 0F, -1.3F, 2.6F, 3F, 2.6F).uv(84, 16).cuboid(-1.45F, 3F, -0.35F, 0.7F, 6F, 0.7F).uv(88, 16).cuboid(-0.35F, 3F, -0.35F, 0.7F, 6F, 0.7F).uv(92, 16).cuboid(0.75F, 3F, -0.35F, 0.7F, 6F, 0.7F), ModelTransform.pivot(0F, 10F, 0F));
-        ModelPartData p1_arm_r = p0_body.addChild("arm_r", ModelPartBuilder.create().uv(116, 0).cuboid(-1.4F, 0F, -1.4F, 2.8F, 9F, 2.8F), ModelTransform.pivot(-5F, -12F, 0F));
+        ModelPartData p3_arm_l3 = p2_arm_l2.addChild("arm_l3", ModelPartBuilder.create().uv(0, 34).cuboid(-1.3F, 0F, -1.3F, 2.6F, 3F, 2.6F).uv(28, 16).cuboid(-1.45F, 3F, -0.35F, 0.7F, 9F, 0.7F).uv(32, 16).cuboid(-0.35F, 3F, -0.35F, 0.7F, 9F, 0.7F).uv(36, 16).cuboid(0.75F, 3F, -0.35F, 0.7F, 9F, 0.7F), ModelTransform.pivot(0F, 10F, 0F));
+        ModelPartData p1_arm_r = p0_body.addChild("arm_r", ModelPartBuilder.create().uv(116, 0).cuboid(-1.4F, 0F, -1.4F, 2.8F, 9F, 2.8F).uv(108, 16).cuboid(-2.2F, -1.6F, -2.2F, 4.4F, 2.2F, 4.4F), ModelTransform.pivot(-5F, -12F, 0F));
         ModelPartData p2_arm_r2 = p1_arm_r.addChild("arm_r2", ModelPartBuilder.create().uv(60, 0).cuboid(-1.2F, 0F, -1.2F, 2.4F, 10F, 2.4F), ModelTransform.pivot(0F, 9F, 0F));
-        ModelPartData p3_arm_r3 = p2_arm_r2.addChild("arm_r3", ModelPartBuilder.create().uv(48, 27).cuboid(-1.3F, 0F, -1.3F, 2.6F, 3F, 2.6F).uv(96, 16).cuboid(-1.45F, 3F, -0.35F, 0.7F, 6F, 0.7F).uv(100, 16).cuboid(-0.35F, 3F, -0.35F, 0.7F, 6F, 0.7F).uv(104, 16).cuboid(0.75F, 3F, -0.35F, 0.7F, 6F, 0.7F), ModelTransform.pivot(0F, 10F, 0F));
+        ModelPartData p3_arm_r3 = p2_arm_r2.addChild("arm_r3", ModelPartBuilder.create().uv(12, 34).cuboid(-1.3F, 0F, -1.3F, 2.6F, 3F, 2.6F).uv(40, 16).cuboid(-1.45F, 3F, -0.35F, 0.7F, 9F, 0.7F).uv(44, 16).cuboid(-0.35F, 3F, -0.35F, 0.7F, 9F, 0.7F).uv(48, 16).cuboid(0.75F, 3F, -0.35F, 0.7F, 9F, 0.7F), ModelTransform.pivot(0F, 10F, 0F));
         ModelPartData p0_leg_l = root.addChild("leg_l", ModelPartBuilder.create().uv(72, 0).cuboid(-1.7F, 0F, -1.7F, 3.4F, 9F, 3.4F), ModelTransform.pivot(2.4F, 7F, 0F));
-        ModelPartData p1_leg_l2 = p0_leg_l.addChild("leg_l2", ModelPartBuilder.create().uv(28, 16).cuboid(-1.4F, 0F, -1.4F, 2.8F, 7F, 2.8F).uv(108, 16).cuboid(-1.6F, 6.2F, -3.2F, 3.2F, 1F, 5.2F), ModelTransform.pivot(0F, 9F, 0F));
+        ModelPartData p1_leg_l2 = p0_leg_l.addChild("leg_l2", ModelPartBuilder.create().uv(52, 16).cuboid(-1.4F, 0F, -1.4F, 2.8F, 7F, 2.8F).uv(20, 27).cuboid(-1.6F, 6.2F, -3.2F, 3.2F, 1F, 5.2F), ModelTransform.pivot(0F, 9F, 0F));
         ModelPartData p0_leg_r = root.addChild("leg_r", ModelPartBuilder.create().uv(88, 0).cuboid(-1.7F, 0F, -1.7F, 3.4F, 9F, 3.4F), ModelTransform.pivot(-2.4F, 7F, 0F));
-        ModelPartData p1_leg_r2 = p0_leg_r.addChild("leg_r2", ModelPartBuilder.create().uv(40, 16).cuboid(-1.4F, 0F, -1.4F, 2.8F, 7F, 2.8F).uv(0, 27).cuboid(-1.6F, 6.2F, -3.2F, 3.2F, 1F, 5.2F), ModelTransform.pivot(0F, 9F, 0F));
+        ModelPartData p1_leg_r2 = p0_leg_r.addChild("leg_r2", ModelPartBuilder.create().uv(64, 16).cuboid(-1.4F, 0F, -1.4F, 2.8F, 7F, 2.8F).uv(40, 27).cuboid(-1.6F, 6.2F, -3.2F, 3.2F, 1F, 5.2F), ModelTransform.pivot(0F, 9F, 0F));
         return TexturedModelData.of(data, 128, 128);
     }
 
@@ -104,24 +104,25 @@ public final class GeneratedModels {
         return TexturedModelData.of(data, 192, 192);
     }
 
-    public static final String[] BIO_05_PARTS = {"body", "body/head", "body/neck", "body/arm_l", "body/arm_l/arm_l2", "body/arm_l/arm_l2/arm_l3", "body/arm_r", "body/arm_r/arm_r2", "body/arm_r/arm_r2/arm_r3", "leg_l", "leg_l/leg_l2", "leg_r", "leg_r/leg_r2"};
+    public static final String[] BIO_05_PARTS = {"body", "body/head", "body/head/jaw", "body/neck", "body/arm_l", "body/arm_l/arm_l2", "body/arm_l/arm_l2/arm_l3", "body/arm_r", "body/arm_r/arm_r2", "body/arm_r/arm_r2/arm_r3", "leg_l", "leg_l/leg_l2", "leg_r", "leg_r/leg_r2"};
 
     public static TexturedModelData bio_05() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
-        ModelPartData p0_body = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-4F, -12F, -2F, 8F, 12F, 4F).uv(36, 16).cuboid(-3.6F, -1F, -2.2F, 7.2F, 3F, 4.4F), ModelTransform.pivot(0F, 8F, 0F));
-        ModelPartData p1_head = p0_body.addChild("head", ModelPartBuilder.create().uv(24, 0).cuboid(-3.5F, -8F, -3.5F, 7F, 8F, 7F), ModelTransform.pivot(0F, -12F, 0F));
-        ModelPartData p1_neck = p0_body.addChild("neck", ModelPartBuilder.create().uv(40, 25).cuboid(-1.5F, -3F, -1.5F, 3F, 3F, 3F), ModelTransform.pivot(0F, -12F, 0F));
-        ModelPartData p1_arm_l = p0_body.addChild("arm_l", ModelPartBuilder.create().uv(116, 0).cuboid(-1.5F, 0F, -1.5F, 3F, 6F, 3F).uv(62, 16).cuboid(-1.7F, -1.7F, -1.7F, 3.4F, 3.4F, 3.4F), ModelTransform.pivot(5.6F, -11F, 0F));
-        ModelPartData p2_arm_l2 = p1_arm_l.addChild("arm_l2", ModelPartBuilder.create().uv(0, 16).cuboid(-1.4F, 0F, -1.4F, 2.8F, 6F, 2.8F), ModelTransform.pivot(0F, 6F, 0F));
-        ModelPartData p3_arm_l3 = p2_arm_l2.addChild("arm_l3", ModelPartBuilder.create().uv(94, 16).cuboid(-1.5F, 0F, -1.5F, 3F, 3.4F, 3F), ModelTransform.pivot(0F, 6F, 0F));
-        ModelPartData p1_arm_r = p0_body.addChild("arm_r", ModelPartBuilder.create().uv(12, 16).cuboid(-1.5F, 0F, -1.5F, 3F, 6F, 3F).uv(78, 16).cuboid(-1.7F, -1.7F, -1.7F, 3.4F, 3.4F, 3.4F), ModelTransform.pivot(-5.6F, -11F, 0F));
-        ModelPartData p2_arm_r2 = p1_arm_r.addChild("arm_r2", ModelPartBuilder.create().uv(24, 16).cuboid(-1.4F, 0F, -1.4F, 2.8F, 6F, 2.8F), ModelTransform.pivot(0F, 6F, 0F));
-        ModelPartData p3_arm_r3 = p2_arm_r2.addChild("arm_r3", ModelPartBuilder.create().uv(106, 16).cuboid(-1.5F, 0F, -1.5F, 3F, 3.4F, 3F), ModelTransform.pivot(0F, 6F, 0F));
-        ModelPartData p0_leg_l = root.addChild("leg_l", ModelPartBuilder.create().uv(52, 0).cuboid(-1.9F, 0F, -1.9F, 3.8F, 8F, 3.8F).uv(52, 25).cuboid(-2F, -1F, -2F, 4F, 2F, 4F), ModelTransform.pivot(2F, 8F, 0F));
-        ModelPartData p1_leg_l2 = p0_leg_l.addChild("leg_l2", ModelPartBuilder.create().uv(68, 0).cuboid(-1.7F, 0F, -1.7F, 3.4F, 8F, 3.4F).uv(0, 25).cuboid(-1.8F, 7F, -3.4F, 3.6F, 1F, 5.2F), ModelTransform.pivot(0F, 8F, 0F));
-        ModelPartData p0_leg_r = root.addChild("leg_r", ModelPartBuilder.create().uv(84, 0).cuboid(-1.9F, 0F, -1.9F, 3.8F, 8F, 3.8F).uv(68, 25).cuboid(-2F, -1F, -2F, 4F, 2F, 4F), ModelTransform.pivot(-2F, 8F, 0F));
-        ModelPartData p1_leg_r2 = p0_leg_r.addChild("leg_r2", ModelPartBuilder.create().uv(100, 0).cuboid(-1.7F, 0F, -1.7F, 3.4F, 8F, 3.4F).uv(20, 25).cuboid(-1.8F, 7F, -3.4F, 3.6F, 1F, 5.2F), ModelTransform.pivot(0F, 8F, 0F));
+        ModelPartData p0_body = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-4F, -12F, -2F, 8F, 12F, 4F).uv(82, 16).cuboid(-3.6F, -1F, -2.2F, 7.2F, 3F, 4.4F).uv(108, 16).cuboid(-2.6F, -10.4F, -2.3F, 5.2F, 6.4F, 0.5F).uv(122, 16).cuboid(-3F, -10.8F, -2.9F, 0.5F, 7F, 0.5F).uv(0, 28).cuboid(-1.7F, -10.8F, -2.9F, 0.5F, 7F, 0.5F).uv(4, 28).cuboid(-0.4F, -10.8F, -2.9F, 0.5F, 7F, 0.5F).uv(8, 28).cuboid(0.9F, -10.8F, -2.9F, 0.5F, 7F, 0.5F).uv(12, 28).cuboid(2.2F, -10.8F, -2.9F, 0.5F, 7F, 0.5F).uv(40, 36).cuboid(-0.4F, -12.2F, -2.35F, 0.8F, 4F, 0.3F).uv(72, 36).cuboid(-1.7F, -8.4F, -2.5F, 3.4F, 2.2F, 0.3F), ModelTransform.pivot(0F, 8F, 0F));
+        ModelPartData p1_head = p0_body.addChild("head", ModelPartBuilder.create().uv(24, 0).cuboid(-3.5F, -8F, -3.5F, 7F, 8F, 7F).uv(52, 0).cuboid(-3.8F, -8.6F, -3.8F, 3.6F, 3.2F, 7.6F), ModelTransform.of(0F, -15F, 0F, 0F, 0F, 0.14F));
+        ModelPartData p2_jaw = p1_head.addChild("jaw", ModelPartBuilder.create().uv(36, 16).cuboid(-2.6F, 0F, -1F, 5.2F, 3.4F, 4.2F), ModelTransform.of(0F, -1.2F, -2.6F, 0.55F, 0F, 0F));
+        ModelPartData p1_neck = p0_body.addChild("neck", ModelPartBuilder.create().uv(16, 28).cuboid(-1.3F, -5F, -1.3F, 2.6F, 5F, 2.6F).uv(44, 36).cuboid(-0.4F, -4.5F, 1.1F, 0.8F, 4F, 0.5F), ModelTransform.pivot(0F, -12F, 0F));
+        ModelPartData p1_arm_l = p0_body.addChild("arm_l", ModelPartBuilder.create().uv(58, 16).cuboid(-1.5F, 0F, -1.5F, 3F, 6F, 3F).uv(28, 28).cuboid(-1.7F, -1.7F, -1.7F, 3.4F, 3.4F, 3.4F), ModelTransform.pivot(5.6F, -11F, 0F));
+        ModelPartData p2_arm_l2 = p1_arm_l.addChild("arm_l2", ModelPartBuilder.create().uv(70, 16).cuboid(-1.4F, 0F, -1.4F, 2.8F, 6F, 2.8F).uv(48, 36).cuboid(-1.4F, -0.8F, -1.4F, 2.8F, 1.6F, 2.8F), ModelTransform.pivot(0F, 6F, 0F));
+        ModelPartData p3_arm_l3 = p2_arm_l2.addChild("arm_l3", ModelPartBuilder.create().uv(60, 28).cuboid(-1.5F, 0F, -1.5F, 3F, 3.4F, 3F).uv(82, 36).cuboid(-1.3F, 3.4F, -0.3F, 0.6F, 3F, 0.6F).uv(86, 36).cuboid(-0.3F, 3.4F, -0.3F, 0.6F, 3F, 0.6F).uv(90, 36).cuboid(0.7F, 3.4F, -0.3F, 0.6F, 3F, 0.6F), ModelTransform.pivot(0F, 6F, 0F));
+        ModelPartData p1_arm_r = p0_body.addChild("arm_r", ModelPartBuilder.create().uv(16, 16).cuboid(-1.3F, 0F, -1.3F, 2.6F, 8F, 2.6F).uv(44, 28).cuboid(-1.7F, -1.7F, -1.7F, 3.4F, 3.4F, 3.4F), ModelTransform.pivot(-5.6F, -11F, 0F));
+        ModelPartData p2_arm_r2 = p1_arm_r.addChild("arm_r2", ModelPartBuilder.create().uv(28, 16).cuboid(-1F, 0F, -1F, 2F, 9F, 2F).uv(60, 36).cuboid(-1.4F, -0.8F, -1.4F, 2.8F, 1.6F, 2.8F), ModelTransform.pivot(0F, 8F, 0F));
+        ModelPartData p3_arm_r3 = p2_arm_r2.addChild("arm_r3", ModelPartBuilder.create().uv(72, 28).cuboid(-1.3F, 0F, -1.3F, 2.6F, 4F, 2.6F).uv(124, 28).cuboid(-1.3F, 4F, -0.3F, 0.6F, 5F, 0.6F).uv(0, 36).cuboid(-0.3F, 4F, -0.3F, 0.6F, 5F, 0.6F).uv(4, 36).cuboid(0.7F, 4F, -0.3F, 0.6F, 5F, 0.6F), ModelTransform.pivot(0F, 9F, 0F));
+        ModelPartData p0_leg_l = root.addChild("leg_l", ModelPartBuilder.create().uv(76, 0).cuboid(-1.9F, 0F, -1.9F, 3.8F, 8F, 3.8F).uv(8, 36).cuboid(-2F, -1F, -2F, 4F, 2F, 4F), ModelTransform.pivot(2F, 8F, 0F));
+        ModelPartData p1_leg_l2 = p0_leg_l.addChild("leg_l2", ModelPartBuilder.create().uv(92, 0).cuboid(-1.7F, 0F, -1.7F, 3.4F, 8F, 3.4F).uv(84, 28).cuboid(-1.8F, 7F, -3.4F, 3.6F, 1F, 5.2F), ModelTransform.pivot(0F, 8F, 0F));
+        ModelPartData p0_leg_r = root.addChild("leg_r", ModelPartBuilder.create().uv(108, 0).cuboid(-1.9F, 0F, -1.9F, 3.8F, 8F, 3.8F).uv(24, 36).cuboid(-2F, -1F, -2F, 4F, 2F, 4F), ModelTransform.pivot(-2F, 8F, 0F));
+        ModelPartData p1_leg_r2 = p0_leg_r.addChild("leg_r2", ModelPartBuilder.create().uv(0, 16).cuboid(-1.7F, 0F, -1.7F, 3.4F, 8F, 3.4F).uv(104, 28).cuboid(-1.8F, 7F, -3.4F, 3.6F, 1F, 5.2F), ModelTransform.pivot(0F, 8F, 0F));
         return TexturedModelData.of(data, 128, 128);
     }
 

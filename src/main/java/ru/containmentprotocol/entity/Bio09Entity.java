@@ -122,7 +122,7 @@ public class Bio09Entity extends HostileEntity {
         if (nearby.isEmpty()) return;
 
         if (--lashTimer <= 0) { lash(world); lashTimer = 70 + random.nextInt(60); }
-        if (--spawnTimer <= 0) { spawnParasites(world, shielded ? 2 : 3); spawnTimer = 240 + random.nextInt(120); }
+        if (--spawnTimer <= 0) { spawnParasites(world, shielded ? 1 : 2); spawnTimer = 520 + random.nextInt(200); }
         if (--blackoutTimer <= 0) { blackout(world, nearby); blackoutTimer = 520 + random.nextInt(260); }
         if (--sealTimer <= 0) { sealPassage(world, nearby); sealTimer = 260 + random.nextInt(160); }
 
@@ -176,7 +176,7 @@ public class Bio09Entity extends HostileEntity {
             }
             heal(getMaxHealth() * 0.12f);
             shielded = true;
-            spawnParasites(world, 4);
+            spawnParasites(world, 2);
             world.getServer().getPlayerManager().broadcast(Text.literal(
                     "§4[ПЕРВОИСТОЧНИК] Организм восстанавливает защитный контур и регенерирует! Отключите реле снова."), false);
             world.playSound(null, getBlockPos(), SoundEvents.ENTITY_WARDEN_ROAR, SoundCategory.HOSTILE, 3.0f, 0.6f);
@@ -200,7 +200,7 @@ public class Bio09Entity extends HostileEntity {
 
     private void spawnParasites(ServerWorld world, int count) {
         long active = world.getEntitiesByClass(BioParasiteEntity.class, getBoundingBox().expand(30.0), Entity_isAlive()).size();
-        if (active > 10) return;
+        if (active > 5) return;
         for (int i = 0; i < count; i++) {
             for (int attempt = 0; attempt < 10; attempt++) {
                 BlockPos pos = getBlockPos().add(random.nextBetween(-9, 9), 0, random.nextBetween(-9, 9));

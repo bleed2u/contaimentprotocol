@@ -207,7 +207,8 @@ public final class SampleLootSystem {
         boolean documentFound = false;
         if (level >= 2 && !emptySlots.isEmpty() && world.getRandom().nextFloat() < (genesis ? 0.30f : 0.22f)) {
             Item[] archive = {ModItems.RESEARCH_LOG_01, ModItems.RESEARCH_LOG_02,
-                    ModItems.INCIDENT_REPORT_01, ModItems.SECURITY_MEMO_01};
+                    ModItems.INCIDENT_REPORT_01, ModItems.SECURITY_MEMO_01, ModItems.ARCHIVE_03,
+                    genesis ? ModItems.ARCHIVE_04 : ModItems.ARCHIVE_05, ModItems.ARCHIVE_06, ModItems.ARCHIVE_07};
             Item document = archive[world.getRandom().nextInt(archive.length)];
             int slot = emptySlots.remove(world.getRandom().nextInt(emptySlots.size()));
             inventory.setStack(slot, new ItemStack(document, 1));

@@ -112,6 +112,19 @@ public final class ModCommands {
 
         dispatcher.register(root);
         ru.containmentprotocol.expedition.EndingSystem.register(dispatcher);
+        ru.containmentprotocol.expedition.LabSystem.register(dispatcher);
+        dispatcher.register(CommandManager.literal("base")
+                .then(CommandManager.literal("stats").executes(c -> {
+                    ProtocolState st = ProtocolState.get(c.getSource().getServer());
+                    c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("§6[ЭЙДОС] Статистика сотрудников:"), false);
+                    for (String l : st.statLines()) c.getSource().sendFeedback(() -> net.minecraft.text.Text.literal("§7" + l), false);
+                    return 1;
+                }))
+                .then(CommandManager.literal("upgrade")
+                        .then(CommandManager.argument("id", StringArgumentType.word()).executes(c -> buyUpgrade(c.getSource(), StringArgumentType.getString(c, "id")))))
+                .then(CommandManager.literal("revive")
+                        .then(CommandManager.argument("player", net.minecraft.command.argument.EntityArgumentType.player())
+                                .executes(c -> reviveService(c.getSource(), net.minecraft.command.argument.EntityArgumentType.getPlayer(c, "player"))))));
         dispatcher.register(CommandManager.literal("arsenal")
                 .then(CommandManager.literal("buy")
                         .then(CommandManager.argument("equipment", StringArgumentType.word())
@@ -119,6 +132,40 @@ public final class ModCommands {
     }
 
 
+
+    private static int buyUpgrade(ServerCommandSource source, String id) {
+        ProtocolState state = ProtocolState.get(source.getServer());
+        if (state.getPhase().isActive()) { source.sendError(net.minecraft.text.Text.literal("Улучшения покупаются только на базе.")); return 0; }
+        String name;
+        switch (id) {
+            case "bleedout" -> name = "Аварийные стимуляторы (+10 с до гибели)";
+            case "carry" -> name = "Экзоскелет (меньше замедление от тяжёлых образцов)";
+            default -> { source.sendError(net.minecraft.text.Text.literal("Улучшения: bleedout, carry")); return 0; }
+        }
+        int level = state.upgradeLevel(id);
+        if (level >= 3) { source.sendError(net.minecraft.text.Text.literal("Максимальный уровень.")); return 0; }
+        int price = 700 * (level + 1);
+        if (state.getTeamMoney() < price) { source.sendError(net.minecraft.text.Text.literal("Недостаточно средств: $" + price)); return 0; }
+        state.addMoney(-price);
+        state.setUpgradeLevel(id, level + 1);
+        source.sendFeedback(() -> net.minecraft.text.Text.literal("§a[ЭЙДОС] " + name + " — уровень " + (level + 1) + " (−$" + price + ")"), true);
+        return 1;
+    }
+
+    private static int reviveService(ServerCommandSource source, ServerPlayerEntity target) {
+        ProtocolState state = ProtocolState.get(source.getServer());
+        if (state.getPhase().isActive()) { source.sendError(net.minecraft.text.Text.literal("Услуга доступна только на базе.")); return 0; }
+        if (target.interactionManager.getGameMode() != net.minecraft.world.GameMode.SPECTATOR) {
+            source.sendError(net.minecraft.text.Text.literal("Сотрудник не нуждается в восстановлении.")); return 0;
+        }
+        int price = 800;
+        if (state.getTeamMoney() < price) { source.sendError(net.minecraft.text.Text.literal("Недостаточно средств: $" + price)); return 0; }
+        state.addMoney(-price);
+        target.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+        target.setHealth(target.getMaxHealth());
+        source.sendFeedback(() -> net.minecraft.text.Text.literal("§a[ЭЙДОС] Сотрудник " + target.getName().getString() + " восстановлен (−$" + price + ")"), true);
+        return 1;
+    }
 
     private static int buyEquipment(ServerCommandSource source, String id) {
         ServerPlayerEntity player = source.getPlayer();
@@ -151,6 +198,10 @@ public final class ModCommands {
                 ;
                 return 0;
             }
+        }
+        if (state.isEquipmentRestricted() && price >= 600) {
+            source.sendError(net.minecraft.text.Text.literal("ЭЙДОС: доступ к этому оборудованию закрыт до выполнения квоты."));
+            return 0;
         }
         if (state.getTeamMoney() < price) {
             ;

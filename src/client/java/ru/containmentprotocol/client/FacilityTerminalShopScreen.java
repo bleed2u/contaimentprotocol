@@ -1,5 +1,6 @@
 package ru.containmentprotocol.client;
 
+import ru.containmentprotocol.client.hud.Ui;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.gui.DrawContext;
@@ -40,7 +41,7 @@ public final class FacilityTerminalShopScreen extends Screen {
         for (int i = 0; i < NAMES.length; i++) {
             final int index = i;
             int x = left + 14 + (i % 2) * 184;
-            int y = top + 64 + (i / 2) * 31;
+            int y = top + 64 + (i / 2) * 27;
             addDrawableChild(ButtonWidget.builder(
                     Text.literal(NAMES[i] + "  /  $" + PRICES[i]),
                     button -> {
@@ -48,10 +49,17 @@ public final class FacilityTerminalShopScreen extends Screen {
                             send(IDS[index]);
                             balance -= PRICES[index];
                         }
-                    }).dimensions(x, y, 176, 24).build());
+                    }).dimensions(x, y, 176, 22).build());
+        }
+        String[] upNames = {"УЛУЧШ.: СТИМУЛЯТОРЫ", "УЛУЧШ.: ЭКЗОСКЕЛЕТ"};
+        String[] upIds = {"upgrade_bleedout", "upgrade_carry"};
+        for (int u = 0; u < 2; u++) {
+            final String id = upIds[u];
+            addDrawableChild(ButtonWidget.builder(Text.literal(upNames[u] + "  /  от $700"), button -> send(id))
+                    .dimensions(left + 14 + u * 184, top + 64 + 6 * 27, 176, 22).build());
         }
         addDrawableChild(ButtonWidget.builder(Text.literal("НАЗАД К ТЕРМИНАЛУ"),
-                button -> close()).dimensions(left + 14, top + 250, 362, 22).build());
+                button -> close()).dimensions(left + 14, top + 252, 362, 22).build());
     }
 
     private void send(String action) {
@@ -66,13 +74,14 @@ public final class FacilityTerminalShopScreen extends Screen {
         renderBackground(context);
         int left = (width - 390) / 2;
         int top = (height - 300) / 2;
-        context.fill(left - 2, top - 2, left + 392, top + 302, 0xFF05080C);
-        context.fill(left, top, left + 390, top + 300, 0xFF151B23);
-        context.fill(left, top, left + 390, top + 3, 0xFFE0AD52);
-        context.drawTextWithShadow(textRenderer, "EIDOS  /  АРСЕНАЛ КОМПЛЕКСА", left + 14, top + 14, 0xFFE6E9ED);
-        context.drawTextWithShadow(textRenderer, "СНАРЯЖЕНИЕ ДЛЯ СЛЕДУЮЩЕЙ ЭКСПЕДИЦИИ", left + 14, top + 31, 0xFF8B98A5);
-        context.drawTextWithShadow(textRenderer, "БАЛАНС КОМАНДЫ: $" + balance, left + 14, top + 48, 0xFF72D69A);
+        context.fill(left - 2, top - 2, left + 392, top + 302, Ui.BG);
+        context.fill(left, top, left + 390, top + 300, Ui.SURFACE);
+        context.fill(left, top, left + 390, top + 3, Ui.AMBER);
+        context.drawTextWithShadow(textRenderer, "EIDOS  /  АРСЕНАЛ КОМПЛЕКСА", left + 14, top + 14, Ui.WHITE);
+        context.drawTextWithShadow(textRenderer, "СНАРЯЖЕНИЕ ДЛЯ СЛЕДУЮЩЕЙ ЭКСПЕДИЦИИ", left + 14, top + 31, Ui.GREY);
+        context.drawTextWithShadow(textRenderer, "БАЛАНС КОМАНДЫ: $" + balance, left + 14, top + 48, Ui.GREEN);
         super.render(context, mouseX, mouseY, delta);
+        Immersion.bootOverlay(context, width, height);
     }
 
     @Override

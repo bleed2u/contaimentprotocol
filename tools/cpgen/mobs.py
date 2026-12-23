@@ -23,6 +23,7 @@ mat('labcoat',     (206, 210, 212), var=.04, blotch=.10, stain=((140, 30, 30), .
 mat('trousers',    (58, 66, 80), var=.06, blotch=.12, stain=((40, 20, 24), .2))
 mat('boot',        (36, 36, 40), var=.06, blotch=.1)
 mat('carrier_skin', (170, 150, 140), var=.06, blotch=.14, veins=((100, 40, 60), .18, 0), stain=((130, 70, 70), .28))
+mat('void_c',     (16, 12, 18), var=.05, blotch=.1, veins=((170, 40, 50), .12, 0.7), glow=0.10)
 mat('core',        (255, 90, 70), var=.08, blotch=.25, veins=((255, 220, 140), .2, 1.0), glow=0.9)
 mat('eyeglow',     (255, 60, 50), var=.04, blotch=.05, glow=1.0, ao=0)
 mat('mucus',       (92, 128, 70), var=.08, blotch=.2, veins=((190, 240, 120), .12, .6), stain=((60, 90, 50), .3))
@@ -85,6 +86,17 @@ def loader_face(rgba, glow, w, h, rng):
     _rect(rgba, glow, 1, h // 3, 3, h // 3 + 1, (255, 150, 40), 1)
     _rect(rgba, glow, w - 3, h // 3, w - 1, h // 3 + 1, (255, 150, 40), 1)
     _rect(rgba, glow, 1, h * 2 // 3, w - 1, h * 2 // 3 + 2, (50, 20, 24))
+
+
+@decor
+def crack(rgba, glow, w, h, rng):
+    # a jagged hairline fracture through the porcelain
+    x, y = rng.randrange(w // 4, 3 * w // 4), 0
+    while y < h:
+        _put(rgba, glow, x, y, (58, 46, 52))
+        if rng.random() < .35: _put(rgba, glow, x + 1, y, (88, 70, 74))
+        x = max(0, min(w - 1, x + rng.choice((-1, 0, 0, 1))))
+        y += 1
 
 
 @decor
@@ -190,9 +202,10 @@ def bio01():
         a = chain(f"arm_{s}", (sx, -12, 0), [(2.8, 9, 2.8, 'pale'), (2.4, 10, 2.4, 'pale'), (2.6, 3, 2.6, 'pale_dark')])
         hand = a.children[0].children[0]
         for fx in (-1.1, 0, 1.1):
-            hand.boxes.append(B(fx - .35, 3, -.35, .7, 6, .7, 'pale_dark'))
+            hand.boxes.append(B(fx - .35, 3, -.35, .7, 9, .7, 'bone'))
+        a.boxes.append(B(-2.2, -1.6, -2.2, 4.4, 2.2, 4.4, 'pale_dark'))   # swollen shoulder joint
         arms.append(a)
-    head = Part('head', (0, -5, 0), [B(-2.6, -9, -3, 5.2, 9, 5.6, 'pale', decor=[('front', 'obs_face')]),
+    head = Part('head', (0, -5, 0), [B(-2.6, -9, -3, 5.2, 9, 5.6, 'pale', decor=[('front', 'obs_face'), ('top', 'crack'), ('left', 'crack')]),
                                        B(-1.6, -9.6, -2, 3.2, 1.2, 3.6, 'pale_dark')])
     neck = Part('neck', (0, -14, 0), [B(-1.2, -5, -1.2, 2.4, 5, 2.4, 'pale_dark')], [head], rot=(-0.25, 0, 0))
     body = Part('body', (0, 7, 0), [
@@ -200,6 +213,11 @@ def bio01():
         B(-3.5, -14, -2.2, 7, 11, 4.4, 'pale', decor=[('front', 'ribs')]),
         B(-3.9, -6, -2.6, 7.8, 5, 5.2, 'gown'),
         *[B(-.6, -13 + 3 * i, 2.2, 1.2, 1.4, 1.2, 'bone') for i in range(4)],
+        # exposed, splayed ribs on both flanks
+        *[B(-4.6, -12.6 + 2.5 * i, -1.6, 1.0, .9, 3.4, 'bone') for i in range(4)],
+        *[B(3.6, -12.6 + 2.5 * i, -1.6, 1.0, .9, 3.4, 'bone') for i in range(4)],
+        # straps that hold the gown together
+        B(-3.7, -9, -2.5, 7.4, .8, 5.0, 'metal_dark'), B(-3.7, -5.5, -2.5, 7.4, .8, 5.0, 'metal_dark'),
     ], [neck] + arms, rot=(0.38, 0, 0))
     return Model('bio_01', (128, 128), [body] + legs, seed=101)
 
@@ -280,16 +298,31 @@ def bio04():
 
 # ------------------------------------------------------------------ BIO-05
 def bio05():
-    head = Part('head', (0, -12, 0), [B(-3.5, -8, -3.5, 7, 8, 7, 'mannequin', decor=[('front', 'mannequin_face')])])
-    neck = Part('neck', (0, -12, 0), [B(-1.5, -3, -1.5, 3, 3, 3, 'mannequin_d')])
+    jaw = Part('jaw', (0, -1.2, -2.6), [B(-2.6, 0, -1.0, 5.2, 3.4, 4.2, 'mannequin_d')], rot=(0.55, 0, 0))   # hangs open
+    head = Part('head', (0, -15, 0), [B(-3.5, -8, -3.5, 7, 8, 7, 'mannequin', decor=[('front', 'mannequin_face'), ('front', 'crack'), ('top', 'crack'), ('right', 'crack')]),
+                                      B(-3.8, -8.6, -3.8, 3.6, 3.2, 7.6, 'mannequin_d')], [jaw], rot=(0.0, 0, 0.14))
+    neck = Part('neck', (0, -12, 0), [B(-1.3, -5, -1.3, 2.6, 5, 2.6, 'mannequin_d'), B(-.4, -4.5, 1.1, .8, 4, .5, 'metal_dark')])
     arms = []
     for s, sx in (('l', 5.6), ('r', -5.6)):
-        a = chain(f"arm_{s}", (sx, -11, 0), [(3, 6, 3, 'mannequin', [('front', 'seam')]), (2.8, 6, 2.8, 'mannequin'), (3, 3.4, 3, 'mannequin_d')])
+        if s == 'r':   # the longer, thinner, wrongly jointed arm
+            segs = [(2.6, 8, 2.6, 'mannequin', [('front', 'seam')]), (2.0, 9, 2.0, 'mannequin'), (2.6, 4, 2.6, 'mannequin_d')]
+        else:
+            segs = [(3, 6, 3, 'mannequin', [('front', 'seam')]), (2.8, 6, 2.8, 'mannequin'), (3, 3.4, 3, 'mannequin_d')]
+        a = chain(f"arm_{s}", (sx, -11, 0), segs)
         a.boxes.append(B(-1.7, -1.7, -1.7, 3.4, 3.4, 3.4, 'mannequin_d'))
+        hand = a.children[0].children[0]
+        for fx in (-1.0, 0, 1.0):
+            hand.boxes.append(B(fx - .3, segs[2][1], -.3, .6, 5 if s == 'r' else 3, .6, 'mannequin_d'))
+        a.children[0].boxes.append(B(-1.4, -.8, -1.4, 2.8, 1.6, 2.8, 'metal_dark'))   # exposed wire joint
         arms.append(a)
     body = Part('body', (0, 8, 0), [
-        B(-4, -12, -2, 8, 12, 4, 'mannequin', decor=[('front', 'fissure'), ('back', 'seam')]),
+        B(-4, -12, -2, 8, 12, 4, 'mannequin', decor=[('back', 'seam'), ('right', 'crack')]),
         B(-3.6, -1, -2.2, 7.2, 3, 4.4, 'mannequin_d'),
+        # the hollow: an open cavity in the chest with a faint glow and snapped rib-fibres
+        B(-2.6, -10.4, -2.3, 5.2, 6.4, .5, 'void_c', decor=[('front', 'fissure')]),
+        *[B(-3.0 + 1.3 * k, -10.8, -2.9, .5, 7.0, .5, 'bone') for k in range(5)],
+        # a stolen EIDOS lanyard badge
+        B(-.4, -12.2, -2.35, .8, 4.0, .3, 'metal_dark'), B(-1.7, -8.4, -2.5, 3.4, 2.2, .3, 'mannequin_d', decor=[('front', 'badge')]),
     ], [head, neck] + arms)
     legs = []
     for s, sx in (('l', 2), ('r', -2)):

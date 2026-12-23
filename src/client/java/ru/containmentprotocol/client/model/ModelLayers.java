@@ -16,6 +16,9 @@ public final class ModelLayers {
     public static final EntityModelLayer BIO_09 = layer("bio_09");
     public static final EntityModelLayer MASK = layer("protective_mask");
     public static final EntityModelLayer PARASITE = layer("bio_parasite");
+    public static final EntityModelLayer UNIFORM = layer("uniform");
+    public static final EntityModelLayer UNIFORM_SLIM = layer("uniform_slim");
+    public static final EntityModelLayer BAG = layer("eidos_bag");
 
     private ModelLayers() {}
 
