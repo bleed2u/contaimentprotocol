@@ -22,6 +22,8 @@ import ru.containmentprotocol.data.ProtocolState;
 import ru.containmentprotocol.expedition.ExpeditionPhase;
 import ru.containmentprotocol.expedition.FacilityProfile;
 import ru.containmentprotocol.item.ModItems;
+import ru.containmentprotocol.facility.FacilityRun;
+import ru.containmentprotocol.economy.SampleRegistry;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -37,6 +39,11 @@ public final class SampleLootSystem {
     private static final Set<String> RESERVED_CONTAINERS = new HashSet<>();
 
     private SampleLootSystem() {}
+
+    private static long key(World world,BlockPos pos) {
+        return world.getRegistryKey().equals(FacilityRun.WORLD)
+                ? FacilityRun.get(world.getServer()).lootKey(pos):pos.asLong();
+    }
 
     public static void register() {
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
@@ -58,7 +65,7 @@ public final class SampleLootSystem {
                     return ActionResult.SUCCESS;
                 }
 
-                long packedPos = hit.getBlockPos().asLong();
+                long packedPos = key(world,hit.getBlockPos());
                 if (state.isLootedCrate(packedPos)) {
                     ;
                     return ActionResult.SUCCESS;
@@ -90,7 +97,7 @@ public final class SampleLootSystem {
                 return ActionResult.SUCCESS;
             }
 
-            long packedPos = hit.getBlockPos().asLong();
+            long packedPos = key(world,hit.getBlockPos());
             if (state.getPhase() != ExpeditionPhase.EXPLORATION
                     || !state.isLootCrate(packedPos) || state.isLootedCrate(packedPos)) {
                 return ActionResult.PASS;
@@ -138,7 +145,7 @@ public final class SampleLootSystem {
 
             if (task.elapsed >= SCAN_DURATION_TICKS) {
                 BlockEntity blockEntity = world.getBlockEntity(task.pos);
-                if (blockEntity instanceof Inventory inventory && !state.isLootedCrate(task.pos.asLong())) {
+                if (blockEntity instanceof Inventory inventory && !state.isLootedCrate(key(world,task.pos))) {
                     fillContainer(player, world, inventory, task.pos, state);
                     world.playSound(null, task.pos, SoundEvents.BLOCK_BEACON_ACTIVATE,
                             SoundCategory.PLAYERS, 0.45F, 1.6F);
@@ -162,7 +169,7 @@ public final class SampleLootSystem {
 
     private static void fillContainer(ServerPlayerEntity player, ServerWorld world, Inventory inventory,
                                       BlockPos pos, ProtocolState state) {
-        long packedPos = pos.asLong();
+        long packedPos = key(world,pos);
         if (state.isLootedCrate(packedPos)) return;
 
         List<Integer> emptySlots = new ArrayList<>();
@@ -189,27 +196,32 @@ public final class SampleLootSystem {
         if (level >= 7) add(weightedPool, "primary_culture", (genesis ? 4 : 1) + threat / 50);
         if (level >= 9) add(weightedPool, "reactor", 1 + threat / 60);
 
-        int maxFinds = Math.min(emptySlots.size(), 1 + world.getRandom().nextInt(4));
-        int filled = 0;
-        for (int i = 0; i < maxFinds; i++) {
-            int slotIndex = world.getRandom().nextInt(emptySlots.size());
+        var run=world.getRegistryKey().equals(FacilityRun.WORLD)?FacilityRun.get(world.getServer()):null;
+        var rng=run==null?world.getRandom():run.lootRandom(pos);
+        int minimum=run==null?0:run.minimumValue(pos);
+        int value=0;
+        int maxFinds = Math.min(emptySlots.size(), 1 + rng.nextInt(4));
+        // Keep the normal weighted rolls. Only supplement a shortfall in an unlocked generated cache.
+        for (int i = 0; i < maxFinds || value < minimum && emptySlots.size()>1; i++) {
+            int slotIndex = rng.nextInt(emptySlots.size());
             int slot = emptySlots.remove(slotIndex);
 
-            String id = weightedPool.get(world.getRandom().nextInt(weightedPool.size()));
+            String id = weightedPool.get(rng.nextInt(weightedPool.size()));
             Item item = ModItems.getSampleItem(id);
             if (item == null) continue;
 
-            int count = 1 + world.getRandom().nextInt(2);
+            int count = 1 + rng.nextInt(2);
+            if(value<minimum && minimum-value>emptySlots.size()*200-100) count=2;
             inventory.setStack(slot, new ItemStack(item, count));
-            filled++;
+            value+=SampleRegistry.get(id).value()*count;
         }
 
         boolean documentFound = false;
-        if (level >= 2 && !emptySlots.isEmpty() && world.getRandom().nextFloat() < (genesis ? 0.30f : 0.22f)) {
+        if (level >= 2 && !emptySlots.isEmpty() && rng.nextFloat() < (genesis ? 0.30f : 0.22f)) {
             Item[] archive = {ModItems.RESEARCH_LOG_01, ModItems.RESEARCH_LOG_02,
                     ModItems.INCIDENT_REPORT_01, ModItems.SECURITY_MEMO_01};
-            Item document = archive[world.getRandom().nextInt(archive.length)];
-            int slot = emptySlots.remove(world.getRandom().nextInt(emptySlots.size()));
+            Item document = archive[rng.nextInt(archive.length)];
+            int slot = emptySlots.remove(rng.nextInt(emptySlots.size()));
             inventory.setStack(slot, new ItemStack(document, 1));
             documentFound = true;
         }

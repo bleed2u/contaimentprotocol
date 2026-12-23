@@ -1,4 +1,5 @@
 package ru.containmentprotocol.command;
+import ru.containmentprotocol.facility.FacilityRun;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -31,7 +32,37 @@ public final class ModCommands {
                 CommandManager.literal("cp").requires(s -> s.hasPermissionLevel(2));
 
         root.then(CommandManager.literal("status").executes(c -> status(c.getSource())));
-        root.then(CommandManager.literal("start").executes(c -> start(c.getSource())));
+        root.then(CommandManager.literal("start")
+                .executes(c -> start(c.getSource(),null,false))
+                .then(CommandManager.literal("manual").executes(c -> start(c.getSource(),null,true)))
+                .then(CommandManager.argument("seed",com.mojang.brigadier.arguments.LongArgumentType.longArg())
+                        .executes(c -> start(c.getSource(),c.getArgument("seed",Long.class),false))));
+        root.then(CommandManager.literal("debug")
+                .then(CommandManager.literal("gallery").executes(c -> FacilityRun.get(c.getSource().getServer())
+                        .preview(c.getSource().getPlayerOrThrow(),"gallery")))
+                .then(CommandManager.literal("leave").executes(c -> FacilityRun.get(c.getSource().getServer())
+                        .preview(c.getSource().getPlayerOrThrow(),"leave")))
+                .then(CommandManager.literal("room").then(CommandManager.argument("suite",StringArgumentType.word())
+                        .suggests((c,b) -> net.minecraft.command.CommandSource.suggestMatching(
+                                java.util.Arrays.stream(ru.containmentprotocol.facility.Suite.values()).map(Enum::name),b))
+                        .executes(c -> FacilityRun.get(c.getSource().getServer()).preview(
+                                c.getSource().getPlayerOrThrow(),StringArgumentType.getString(c,"suite")))))
+                .then(CommandManager.literal("stats").executes(c -> {
+                    c.getSource().sendFeedback(() -> Text.literal(FacilityRun.get(c.getSource().getServer()).stats()),false);
+                    return 1;
+                }))
+                .then(CommandManager.literal("validate").executes(c -> {
+                    var server=c.getSource().getServer();
+                    boolean valid=FacilityRun.get(server).validate(server.getWorld(FacilityRun.WORLD));
+                    c.getSource().sendFeedback(() -> Text.literal("CP validation: "+valid),false);
+                    return valid?1:0;
+                }))
+                .then(CommandManager.literal("teleportroom")
+                    .then(CommandManager.argument("id",IntegerArgumentType.integer(0)).executes(c -> {
+                        var server=c.getSource().getServer();
+                        return FacilityRun.get(server).enter(c.getSource().getPlayerOrThrow(),server.getWorld(FacilityRun.WORLD),
+                                IntegerArgumentType.getInteger(c,"id"))?1:0;
+                    }))));
         root.then(CommandManager.literal("explore").executes(c -> explore(c.getSource())));
         root.then(CommandManager.literal("extract").executes(c -> extract(c.getSource())));
         root.then(CommandManager.literal("reset").executes(c -> reset(c.getSource())));
@@ -230,20 +261,13 @@ public final class ModCommands {
         return 1;
     }
 
-    private static int start(ServerCommandSource source) {
-        ProtocolState s = ProtocolState.get(source.getServer());
-        if (s.getPhase().isActive()) {
-            ;
-            return 0;
-        }
-        s.startExpedition();
-        ;
-        return 1;
+    private static int start(ServerCommandSource source,Long seed,boolean manual) {
+        return FacilityRun.get(source.getServer()).start(source.getServer(),seed,manual)?1:0;
     }
 
     private static int explore(ServerCommandSource source) {
         ProtocolState s = ProtocolState.get(source.getServer());
-        if (s.getPhase() != ExpeditionPhase.DEPLOYMENT) {
+        if (s.getPhase() != ExpeditionPhase.DEPLOYMENT || FacilityRun.get(source.getServer()).busy()) {
             ;
             return 0;
         }

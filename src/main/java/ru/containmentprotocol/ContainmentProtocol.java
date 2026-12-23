@@ -68,6 +68,7 @@ public class ContainmentProtocol implements ModInitializer {
 
     private void tickServer(MinecraftServer server) {
         ProtocolState state = ProtocolState.get(server);
+        ru.containmentprotocol.facility.FacilityRun.get(server).tick(server,state);
 
         // The director must tick independently of the expedition HUD/timer.
         // It internally handles phase transitions and spawn scheduling.

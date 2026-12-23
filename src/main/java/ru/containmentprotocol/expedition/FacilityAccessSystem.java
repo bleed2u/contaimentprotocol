@@ -23,8 +23,9 @@ public final class FacilityAccessSystem {
   if(!state.isFacilityPowerOnline()){;return ActionResult.FAIL;}
   int card=getCardLevel(sp);if(card<required){;world.playSound(null,pos,net.minecraft.sound.SoundEvents.BLOCK_IRON_DOOR_CLOSE,net.minecraft.sound.SoundCategory.BLOCKS,.5f,.7f);return ActionResult.FAIL;}
   boolean opening=!block.get(DoorBlock.OPEN);((ServerWorld)world).spawnParticles(ParticleTypes.ELECTRIC_SPARK,pos.getX()+.5,pos.getY()+1.0,pos.getZ()+.5,5,.12,.18,.12,.01);
-  ;
-  return ActionResult.PASS;
+  BlockPos lower=block.get(DoorBlock.HALF)==DoubleBlockHalf.UPPER?pos.down():pos;
+  ((DoorBlock)block.getBlock()).setOpen(player,world,world.getBlockState(lower),lower,opening);
+  return ActionResult.SUCCESS;
  });}
  private static int getRequiredLevel(net.minecraft.block.Block b){if(b==ModBlocks.CONTAINMENT_DOOR_1)return 1;if(b==ModBlocks.CONTAINMENT_DOOR_2)return 2;if(b==ModBlocks.CONTAINMENT_DOOR_3)return 3;return 0;}
  private static void closeDoorIfOpen(net.minecraft.world.World w,BlockPos p,BlockState s){if(!(s.getBlock() instanceof DoorBlock)||!s.get(DoorBlock.OPEN))return;BlockPos low=s.get(DoorBlock.HALF)==DoubleBlockHalf.UPPER?p.down():p;BlockPos up=low.up();BlockState a=w.getBlockState(low),b=w.getBlockState(up);if(a.getBlock() instanceof DoorBlock&&a.get(DoorBlock.OPEN))w.setBlockState(low,a.with(DoorBlock.OPEN,false),3);if(b.getBlock() instanceof DoorBlock&&b.get(DoorBlock.OPEN))w.setBlockState(up,b.with(DoorBlock.OPEN,false),3);}

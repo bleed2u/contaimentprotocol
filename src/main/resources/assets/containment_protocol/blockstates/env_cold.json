@@ -1,0 +1,1 @@
+{"variants": {"facing=south": {"model": "containment_protocol:block/env_cold", "y": 0}, "facing=west": {"model": "containment_protocol:block/env_cold", "y": 90}, "facing=north": {"model": "containment_protocol:block/env_cold", "y": 180}, "facing=east": {"model": "containment_protocol:block/env_cold", "y": 270}}}

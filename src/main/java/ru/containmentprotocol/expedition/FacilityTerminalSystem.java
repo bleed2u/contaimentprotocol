@@ -1,4 +1,5 @@
 package ru.containmentprotocol.expedition;
+import ru.containmentprotocol.facility.FacilityRun;
 
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.BlockState;
@@ -79,12 +80,12 @@ public final class FacilityTerminalSystem {
                 if (state.getPhase().isActive()) {
                     ;
                 } else {
-                    state.startExpedition();
+                    FacilityRun.get(server).start(server,null,false);
                     server.getPlayerManager();
                 }
             }
             case "explore" -> {
-                if (state.getPhase() == ExpeditionPhase.DEPLOYMENT) {
+                if (state.getPhase() == ExpeditionPhase.DEPLOYMENT && !FacilityRun.get(server).busy()) {
                     state.beginExploration();
                     server.getPlayerManager();
                 } else {}

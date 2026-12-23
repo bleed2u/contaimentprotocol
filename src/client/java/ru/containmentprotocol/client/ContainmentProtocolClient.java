@@ -41,6 +41,9 @@ public class ContainmentProtocolClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(
+                ru.containmentprotocol.block.Environment.state("window", net.minecraft.util.math.Direction.SOUTH).getBlock(),
+                net.minecraft.client.render.RenderLayer.getTranslucent());
         EntityRendererRegistry.register(ModEntities.BIO_01, Bio01EntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.BIO_02, Bio02EntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.BIO_03, Bio03EntityRenderer::new);

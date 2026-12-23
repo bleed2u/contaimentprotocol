@@ -1,0 +1,1 @@
+{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "containment_protocol:env_printer"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]}

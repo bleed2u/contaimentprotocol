@@ -1,0 +1,1 @@
+{"variants": {"facing=south": {"model": "containment_protocol:block/env_cctv", "y": 0}, "facing=west": {"model": "containment_protocol:block/env_cctv", "y": 90}, "facing=north": {"model": "containment_protocol:block/env_cctv", "y": 180}, "facing=east": {"model": "containment_protocol:block/env_cctv", "y": 270}}}

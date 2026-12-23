@@ -49,3 +49,15 @@ jar {
         rename { "${it}_${project.base.archivesName.get()}" }
     }
 }
+
+loom {
+    runs {
+        gametest {
+            inherit server
+            name "Facility GameTest"
+            vmArg "-Dfabric-api.gametest"
+            vmArg "-Dfabric-api.gametest.report-file=${project.buildDir}/facility-tests.xml"
+            runDir "build/facility-test-world"
+        }
+    }
+}

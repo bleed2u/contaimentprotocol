@@ -51,7 +51,7 @@ public final class ModBlocks {
 
     private ModBlocks() {}
 
-    private static Block register(String id, Block block) {
+    static Block register(String id, Block block) {
         Identifier identifier = new Identifier(ContainmentProtocol.MOD_ID, id);
         Registry.register(Registries.BLOCK, identifier, block);
         Registry.register(Registries.ITEM, identifier, new BlockItem(block, new Item.Settings()));
@@ -75,6 +75,7 @@ public final class ModBlocks {
     }
 
     public static void register() {
+        Environment.registerAll();
         ContainmentProtocol.LOGGER.info("Registered facility blocks, cameras, emergency lights and access doors.");
     }
 }

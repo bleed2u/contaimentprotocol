@@ -135,7 +135,7 @@ public final class FacilityEmergencySystem {
                             || !world.getBlockState(pos).isAir() || !world.getBlockState(pos.up()).isAir()) continue;
                     entity.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5,
                             world.getRandom().nextFloat() * 360.0f, 0.0f);
-                    if (world.spawnEntity(entity)) placed = true;
+                    if (world.isSpaceEmpty(entity,entity.getBoundingBox()) && world.spawnEntity(entity)) placed = true;
                 }
             }
         }
