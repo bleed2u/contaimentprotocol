@@ -44,6 +44,8 @@ public class ProtocolState extends PersistentState {
     private final Map<String, int[]> stats = new HashMap<>();   // downs, revives, deaths
     private final Set<String> studied = new HashSet<>();
     private String researchRequest = "";
+    private boolean deliveryPending;
+    private boolean hubBuilt;
     private String contractSample = "";
     private int contractCount = 0;
     private int contractReward = 0;
@@ -109,6 +111,21 @@ public class ProtocolState extends PersistentState {
     public void setResearchRequest(String id) { researchRequest = id; markDirty(); }
     /** Story stage of the base: grows with finished expeditions. */
     public int baseStage() { return Math.min(5, Math.max(1, expeditionNumber - (phase.isActive() ? 1 : 0))); }
+    public boolean isDeliveryPending() { return deliveryPending; }
+    public boolean isHubBuilt() { return hubBuilt; }
+    public void markHubBuilt() { hubBuilt = true; markDirty(); }
+    public void resetLoot() { lootCrates.clear(); lootedCrates.clear(); markDirty(); }
+    /** The team is back at the base with its cargo; payout happens when the samples are handed in. */
+    public void toPendingDelivery() {
+        if (phase != ExpeditionPhase.EXTRACTION && phase != ExpeditionPhase.EXPLORATION) return;
+        phase = ExpeditionPhase.RESULTS; extractionTicks = 0; deliveryPending = true; quotaMet = false; lastPayout = 0; markDirty();
+    }
+    public void settleDelivery() {
+        if (!deliveryPending) return;
+        deliveryPending = false;
+        phase = ExpeditionPhase.EXTRACTION;
+        completeExtraction();
+    }
     public boolean hasContract() { return !contractSample.isEmpty(); }
     public boolean isContractForced() { return contractForced; }
     public String getContractSample() { return contractSample; }
@@ -417,6 +434,8 @@ public class ProtocolState extends PersistentState {
         NbtCompound stNbt = new NbtCompound();
         stats.forEach((k, v) -> { stNbt.putIntArray(k, v); stNbt.putString("n_" + k, statNames.getOrDefault(k, k)); });
         nbt.put("Stats", stNbt);
+        nbt.putBoolean("DeliveryPending", deliveryPending);
+        nbt.putBoolean("HubBuilt", hubBuilt);
         nbt.putString("ResearchRequest", researchRequest);
         net.minecraft.nbt.NbtList studiedList = new net.minecraft.nbt.NbtList();
         for (String x : studied) studiedList.add(net.minecraft.nbt.NbtString.of(x));
@@ -468,6 +487,8 @@ public class ProtocolState extends PersistentState {
             int[] v = stN.getIntArray(k);
             if (v.length == 3) { state.stats.put(k, v); state.statNames.put(k, stN.getString("n_" + k)); }
         }
+        state.deliveryPending = nbt.getBoolean("DeliveryPending");
+        state.hubBuilt = nbt.getBoolean("HubBuilt");
         state.researchRequest = nbt.getString("ResearchRequest");
         net.minecraft.nbt.NbtList sl = nbt.getList("Studied", 8);
         for (int i = 0; i < sl.size(); i++) state.studied.add(sl.getString(i));

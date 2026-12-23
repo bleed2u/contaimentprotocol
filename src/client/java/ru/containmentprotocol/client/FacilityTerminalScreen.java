@@ -67,9 +67,15 @@ public class FacilityTerminalScreen extends Screen {
 
         ButtonWidget shop = ButtonWidget.builder(Text.literal("ОТКРЫТЬ АРСЕНАЛ / МАГАЗИН"),
                 button -> MinecraftClient.getInstance().setScreen(new FacilityTerminalShopScreen(terminalPos, balance)))
-                .dimensions(left + 14, top + 280, 308, 20).build();
+                .dimensions(left + 14, top + 280, 150, 20).build();
         shop.active = !isActivePhase();
         addDrawableChild(shop);
+
+        ButtonWidget profile = ButtonWidget.builder(Text.literal("КОМПЛЕКС: " + facilityProfile.toUpperCase() + " ▶"),
+                button -> sendAction("profile_next"))
+                .dimensions(left + 14 + buttonWidth + gap, top + 280, buttonWidth, 20).build();
+        profile.active = !isActivePhase();
+        addDrawableChild(profile);
 
         ButtonWidget start = ButtonWidget.builder(Text.literal("ЗАПУСТИТЬ ЭКСПЕДИЦИЮ"),
                 button -> sendAction("start"))
@@ -77,10 +83,11 @@ public class FacilityTerminalScreen extends Screen {
         start.active = !isActivePhase();
         addDrawableChild(start);
 
-        ButtonWidget explore = ButtonWidget.builder(Text.literal("НАЧАТЬ ИССЛЕДОВАНИЕ"),
-                button -> sendAction("explore"))
+        boolean results = "results".equals(phase);
+        ButtonWidget explore = ButtonWidget.builder(Text.literal(results ? "СДАТЬ ОБРАЗЦЫ" : "НАЧАТЬ ИССЛЕДОВАНИЕ"),
+                button -> sendAction(results ? "deliver" : "explore"))
                 .dimensions(left + 14 + buttonWidth + gap, top + 304, buttonWidth, 20).build();
-        explore.active = "deployment".equals(phase);
+        explore.active = "deployment".equals(phase) || results;
         addDrawableChild(explore);
 
         ButtonWidget extract = ButtonWidget.builder(Text.literal("НАЧАТЬ ЭВАКУАЦИЮ"),
