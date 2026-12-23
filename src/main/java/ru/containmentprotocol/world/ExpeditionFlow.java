@@ -156,10 +156,13 @@ public final class ExpeditionFlow {
     // ------------------------------------------------------------------ tick
     private static void tick(MinecraftServer server) {
         clock++;
+        // tasks may schedule further tasks: run due ones from a snapshot
+        List<Task> due = new ArrayList<>();
         for (Iterator<Task> it = TASKS.iterator(); it.hasNext(); ) {
             Task t = it.next();
-            if (clock >= t.at) { it.remove(); t.run.run(); }
+            if (clock >= t.at) { it.remove(); due.add(t); }
         }
+        for (Task t : due) t.run.run();
         ServerWorld w = FacilityDimension.get(server);
         if (w == null) return;
         if (stage == Stage.GENERATING && level != null) {
