@@ -114,7 +114,7 @@ public class ProtocolState extends PersistentState {
     public boolean isDeliveryPending() { return deliveryPending; }
     public boolean isHubBuilt() { return hubBuilt; }
     public void markHubBuilt() { hubBuilt = true; markDirty(); }
-    public void resetLoot() { lootCrates.clear(); lootedCrates.clear(); markDirty(); }
+    public void resetLoot() { lootCrates.clear(); lootedCrates.clear(); securedDoors.clear(); markDirty(); }
     /** The team is back at the base with its cargo; payout happens when the samples are handed in. */
     public void toPendingDelivery() {
         if (phase != ExpeditionPhase.EXTRACTION && phase != ExpeditionPhase.EXPLORATION) return;

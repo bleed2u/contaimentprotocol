@@ -215,6 +215,7 @@ public final class ExpeditionFlow {
         cleanup(server);
         st.toPendingDelivery();
         openDoors(w, HUB_DOORS);
+        restoreAll(server);
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList())
             p.sendMessage(Text.literal("§6[ЭЙДОС] Лифт вернулся на базу. Сдайте образцы на терминале в кабине."), false);
     }
@@ -224,8 +225,19 @@ public final class ExpeditionFlow {
         ServerWorld w = FacilityDimension.get(server);
         if (w != null) for (ServerPlayerEntity p : new ArrayList<>(w.getPlayers())) if (p.getX() > 500) backToHub(server, p);
         cleanup(server);
+        restoreAll(server);
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList())
             p.sendMessage(Text.literal("§4[ЭЙДОС] Команда потеряна. Экспедиция провалена."), false);
+    }
+
+    /** Fallen employees watched from the hub as spectators; after the run they are back on their feet. */
+    private static void restoreAll(MinecraftServer server) {
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (p.interactionManager.getGameMode() == GameMode.SPECTATOR) {
+                p.changeGameMode(GameMode.SURVIVAL);
+                if (p.getWorld().getRegistryKey() != FacilityDimension.KEY || p.getX() > 500) toHub(server, p);
+            }
+        }
     }
 
     private static void backToHub(MinecraftServer server, ServerPlayerEntity p) {
